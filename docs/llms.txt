@@ -2,7 +2,7 @@
 
 > Find weak, legacy and misused cryptography in one repository or in hundreds, and report only what holds up when someone reads the code. A single Python file with no dependencies runs 56 regular-expression rules over any branch, tag or commit of one or many git repositories, without checking anything out, and writes the raw hits as tab-separated text. A skill for Claude turns those hits into verified findings.
 
-Raw hits are leads, not findings: most are harmless until someone has read the code around them. The scanner does no data-flow analysis and reads one commit, not git history. It is not a replacement for a SAST tool, a secret scanner or a dependency scanner. This file describes version 1.0.1. Licence: MIT. Source: https://github.com/sectoolsmith/weak-crypto-scan
+Raw hits are leads, not findings: most are harmless until someone has read the code around them. The scanner does no data-flow analysis and reads one commit, not git history. It is not a replacement for a SAST tool, a secret scanner or a dependency scanner. This file describes version 1.0.2. Licence: MIT. Source: https://github.com/sectoolsmith/weak-crypto-scan
 
 ## Start here
 
@@ -100,7 +100,7 @@ Raw hits are leads, not findings: most are harmless until someone has read the c
 
 ## Optional
 
-- [Triage guide as one Markdown file](https://raw.githubusercontent.com/sectoolsmith/weak-crypto-scan/v1.0.1/skills/weak-crypto-scan/references/triage.md): the text of the guide pages above, in one file
-- [SKILL.md](https://raw.githubusercontent.com/sectoolsmith/weak-crypto-scan/v1.0.1/skills/weak-crypto-scan/SKILL.md): the steps the skill makes Claude follow
-- [README](https://raw.githubusercontent.com/sectoolsmith/weak-crypto-scan/v1.0.1/README.md): the repository's own introduction
-- [Changelog](https://raw.githubusercontent.com/sectoolsmith/weak-crypto-scan/v1.0.1/CHANGELOG.md): what changed in each release
+- [Triage guide as one Markdown file](https://raw.githubusercontent.com/sectoolsmith/weak-crypto-scan/v1.0.2/skills/weak-crypto-scan/references/triage.md): the text of the guide pages above, in one file
+- [SKILL.md](https://raw.githubusercontent.com/sectoolsmith/weak-crypto-scan/v1.0.2/skills/weak-crypto-scan/SKILL.md): the steps the skill makes Claude follow
+- [README](https://raw.githubusercontent.com/sectoolsmith/weak-crypto-scan/v1.0.2/README.md): the repository's own introduction
+- [Changelog](https://raw.githubusercontent.com/sectoolsmith/weak-crypto-scan/v1.0.2/CHANGELOG.md): what changed in each release

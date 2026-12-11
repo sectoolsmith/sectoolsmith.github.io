@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Triage guide","item":"https://sectoolsmith.github.io/weak-crypto-scan/guide/"},{"@type":"ListItem","position":4,"name":"Signatures and comparisons","item":"https://sectoolsmith.github.io/weak-crypto-scan/guide/signatures/"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Signatures and comparisons: SHA-1 signatures and == on MACs","description":"How to judge SHA-1 and MD5 based signature algorithms, signatures compared with ==, and whether the signature is checked at all.","url":"https://sectoolsmith.github.io/weak-crypto-scan/guide/signatures/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/guide/signatures/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Signatures and comparisons: SHA-1 signatures and == on MACs","description":"How to judge SHA-1 and MD5 based signature algorithms, signatures compared with ==, and whether the signature is checked at all.","url":"https://sectoolsmith.github.io/weak-crypto-scan/guide/signatures/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/guide/signatures/","inLanguage":"en-GB","dateModified":"2026-12-12","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
 </head>
 <body class="kind-guide">
 <a class="skip" href="#main">Skip to the content</a>
@@ -55,7 +55,7 @@
 <h1>Signatures and comparisons: SHA-1 signatures and == on MACs</h1>
 </header>
 <div class="prose">
-<p class="note">One chapter of the <a href="/weak-crypto-scan/guide/">triage guide</a> that ships with weak-crypto-scan 1.0.1.</p>
+<p class="note">One chapter of the <a href="/weak-crypto-scan/guide/">triage guide</a> that ships with weak-crypto-scan 1.0.2.</p>
 <p><a class="rule-ref" href="/weak-crypto-scan/rules/sig-alg-weak/"><code>SIG_ALG_WEAK</code></a> is <code>weak</code>; <a class="rule-ref" href="/weak-crypto-scan/rules/sig-compare/"><code>SIG_COMPARE</code></a> is <code>review</code>; <a class="rule-ref" href="/weak-crypto-scan/rules/sign/"><code>SIGN</code></a> is <code>inventory</code>; <a class="rule-ref" href="/weak-crypto-scan/rules/timing-good/"><code>TIMING_GOOD</code></a> is <code>good</code>.</p>
 <ul>
 <li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/sig-alg-weak/"><code>SIG_ALG_WEAK</code></a></strong>: <code>RSA-SHA1</code>, <code>SHA1withRSA</code>, <code>HMAC-SHA1</code>, XML-DSig <code>rsa-sha1</code>, SAML <code>signatureAlgorithm: 'sha1'</code>, DKIM <code>rsa-sha1</code>. SHA-1 signatures are a finding where the attacker influences the signed content. Very often the peer dictates the algorithm (an identity provider, a payment or logistics API, OAuth 1.0a): report those under "forced by a third party", and check whether the peer already supports SHA-256 so the fix is a configuration change.</li>
@@ -91,7 +91,7 @@
 <a class="prev" href="/weak-crypto-scan/guide/jwt/"><span>Previous</span>JWT</a>
 <a class="next" href="/weak-crypto-scan/guide/public-key/"><span>Next</span>Public-key crypto</a>
 </nav>
-<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.1/skills/weak-crypto-scan/references/triage.md">source of this page</a></p>
+<p class="page-meta">Last changed <time datetime="2026-12-12">12 December 2026</time> · describes weak-crypto-scan 1.0.2 · <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.2/skills/weak-crypto-scan/references/triage.md">source of this page</a></p>
 </main>
 <nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
 <p class="nav-heading">weak-crypto-scan</p>

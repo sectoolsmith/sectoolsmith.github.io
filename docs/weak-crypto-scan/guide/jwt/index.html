@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Triage guide","item":"https://sectoolsmith.github.io/weak-crypto-scan/guide/"},{"@type":"ListItem","position":4,"name":"JWT","item":"https://sectoolsmith.github.io/weak-crypto-scan/guide/jwt/"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"JWT: verification, decode, the none algorithm and expiry","description":"Four things to check at every JWT verification call, when a decode without verification is an authentication bypass, and how to read none and expiry settings.","url":"https://sectoolsmith.github.io/weak-crypto-scan/guide/jwt/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/guide/jwt/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"JWT: verification, decode, the none algorithm and expiry","description":"Four things to check at every JWT verification call, when a decode without verification is an authentication bypass, and how to read none and expiry settings.","url":"https://sectoolsmith.github.io/weak-crypto-scan/guide/jwt/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/guide/jwt/","inLanguage":"en-GB","dateModified":"2026-12-12","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
 </head>
 <body class="kind-guide">
 <a class="skip" href="#main">Skip to the content</a>
@@ -55,7 +55,7 @@
 <h1>JWT: verification, decode, the none algorithm and expiry</h1>
 </header>
 <div class="prose">
-<p class="note">One chapter of the <a href="/weak-crypto-scan/guide/">triage guide</a> that ships with weak-crypto-scan 1.0.1.</p>
+<p class="note">One chapter of the <a href="/weak-crypto-scan/guide/">triage guide</a> that ships with weak-crypto-scan 1.0.2.</p>
 <p><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-none/"><code>JWT_NONE</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/jwt-ignore-exp/"><code>JWT_IGNORE_EXP</code></a> are <code>weak</code>; <a class="rule-ref" href="/weak-crypto-scan/rules/jwt-decode/"><code>JWT_DECODE</code></a> is <code>review</code>; <a class="rule-ref" href="/weak-crypto-scan/rules/jwt-verify/"><code>JWT_VERIFY</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/jwt-sign/"><code>JWT_SIGN</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/jwt-alg/"><code>JWT_ALG</code></a> are <code>inventory</code>.</p>
 <p>For every <a class="rule-ref" href="/weak-crypto-scan/rules/jwt-verify/"><code>JWT_VERIFY</code></a> hit, check four things:</p>
 <ol>
@@ -91,7 +91,7 @@
 <a class="prev" href="/weak-crypto-scan/guide/randomness/"><span>Previous</span>Randomness</a>
 <a class="next" href="/weak-crypto-scan/guide/signatures/"><span>Next</span>Signatures and comparisons</a>
 </nav>
-<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.1/skills/weak-crypto-scan/references/triage.md">source of this page</a></p>
+<p class="page-meta">Last changed <time datetime="2026-12-12">12 December 2026</time> · describes weak-crypto-scan 1.0.2 · <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.2/skills/weak-crypto-scan/references/triage.md">source of this page</a></p>
 </main>
 <nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
 <p class="nav-heading">weak-crypto-scan</p>

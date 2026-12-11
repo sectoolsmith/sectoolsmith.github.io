@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"weak-crypto-scan","description":"Find weak, legacy and misused cryptography in one repository or in hundreds, and report only what holds up when someone reads the code.","url":"https://sectoolsmith.github.io/weak-crypto-scan/","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan","programmingLanguage":"Python","runtimePlatform":"Python 3.9 or newer","license":"https://spdx.org/licenses/MIT.html","version":"1.0.1","author":{"@type":"Person","name":"Sandeep Gupta","url":"https://github.com/sk-gupta"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"weak-crypto-scan","description":"Find weak, legacy and misused cryptography in one repository or in hundreds, and report only what holds up when someone reads the code.","url":"https://sectoolsmith.github.io/weak-crypto-scan/","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan","programmingLanguage":"Python","runtimePlatform":"Python 3.9 or newer","license":"https://spdx.org/licenses/MIT.html","version":"1.0.2","author":{"@type":"Person","name":"Sandeep Gupta","url":"https://github.com/sk-gupta"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"}}</script>
 </head>
 <body class="kind-doc">
 <a class="skip" href="#main">Skip to the content</a>
@@ -120,7 +120,7 @@
 </tbody>
 </table></div>
 <p>Each finding says what the code does, why it matters, how to fix it and how it was checked. The report also lists what was looked at and left out, with the reason: MD5 as a cache key, <code>Math.random()</code> for retry jitter, UUID v1 as an order number, a secret literal in a unit test. One MD5 signature is kept apart because the payment provider's API dictates it, and four questions go to the owners because the code alone cannot answer them.</p>
-<p>The <a href="/weak-crypto-scan/example-report/">whole report</a> can be read on this site. It is in the repository <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.1/examples/shop-api-crypto-review.md">exactly as it was written</a> in one test run, next to <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.1/examples/README.md">three more answers</a> and a list of what a reviewer found wrong with them. On real code the gap is usually wider than here: ten raw hits or more for every finding.</p>
+<p>The <a href="/weak-crypto-scan/example-report/">whole report</a> can be read on this site. It is in the repository <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.2/examples/shop-api-crypto-review.md">exactly as it was written</a> in one test run, next to <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.2/examples/README.md">three more answers</a> and a list of what a reviewer found wrong with them. On real code the gap is usually wider than here: ten raw hits or more for every finding.</p>
 <h2 id="quick-start">Quick start</h2>
 <p>The scanner needs git and Python 3.9 or newer, and nothing else.</p>
 <pre data-lang="bash" tabindex="0"><code class="language-bash">git clone https://github.com/sectoolsmith/weak-crypto-scan
@@ -152,7 +152,7 @@ python3 weak-crypto-scan/skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/w
 </ul>
 </div>
 </article>
-<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/pages/weak-crypto-scan/index.md">source of this page</a></p>
+<p class="page-meta">Last changed <time datetime="2026-12-12">12 December 2026</time> · describes weak-crypto-scan 1.0.2 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/pages/weak-crypto-scan/index.md">source of this page</a></p>
 </main>
 <nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
 <p class="nav-heading">weak-crypto-scan</p>

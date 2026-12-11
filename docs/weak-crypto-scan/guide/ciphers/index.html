@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Triage guide","item":"https://sectoolsmith.github.io/weak-crypto-scan/guide/"},{"@type":"ListItem","position":4,"name":"Ciphers","item":"https://sectoolsmith.github.io/weak-crypto-scan/guide/ciphers/"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Ciphers: DES, RC4, ECB, fixed IVs and modes without integrity","description":"How to judge hits on legacy ciphers, ECB mode, createCipher, constant IVs, CryptoJS passphrases and base64 passed off as encryption.","url":"https://sectoolsmith.github.io/weak-crypto-scan/guide/ciphers/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/guide/ciphers/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Ciphers: DES, RC4, ECB, fixed IVs and modes without integrity","description":"How to judge hits on legacy ciphers, ECB mode, createCipher, constant IVs, CryptoJS passphrases and base64 passed off as encryption.","url":"https://sectoolsmith.github.io/weak-crypto-scan/guide/ciphers/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/guide/ciphers/","inLanguage":"en-GB","dateModified":"2026-12-12","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
 </head>
 <body class="kind-guide">
 <a class="skip" href="#main">Skip to the content</a>
@@ -55,7 +55,7 @@
 <h1>Ciphers: DES, RC4, ECB, fixed IVs and modes without integrity</h1>
 </header>
 <div class="prose">
-<p class="note">One chapter of the <a href="/weak-crypto-scan/guide/">triage guide</a> that ships with weak-crypto-scan 1.0.1.</p>
+<p class="note">One chapter of the <a href="/weak-crypto-scan/guide/">triage guide</a> that ships with weak-crypto-scan 1.0.2.</p>
 <p><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-noiv/"><code>CIPHER_NOIV</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/ecb/"><code>ECB</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/basic-b64/"><code>BASIC_B64</code></a> are <code>weak</code>; <a class="rule-ref" href="/weak-crypto-scan/rules/cipher-algo/"><code>CIPHER_ALGO</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/cryptojs-aes/"><code>CRYPTOJS_AES</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/static-iv/"><code>STATIC_IV</code></a> are <code>review</code>; <a class="rule-ref" href="/weak-crypto-scan/rules/cipher-iv/"><code>CIPHER_IV</code></a> is <code>inventory</code>.</p>
 <ul>
 <li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-noiv/"><code>CIPHER_NOIV</code></a></strong>: Node's <code>createCipher</code> / <code>createDecipher</code> derive the key from the password with one round of MD5 and use no IV. Deprecated for years and removed in current Node releases. Always a finding when it protects anything; also a reliability risk on upgrade.</li>
@@ -95,7 +95,7 @@
 <a class="prev" href="/weak-crypto-scan/guide/password-hashing/"><span>Previous</span>Password hashing and key derivation</a>
 <a class="next" href="/weak-crypto-scan/guide/keys-and-secrets/"><span>Next</span>Keys and secrets</a>
 </nav>
-<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.1/skills/weak-crypto-scan/references/triage.md">source of this page</a></p>
+<p class="page-meta">Last changed <time datetime="2026-12-12">12 December 2026</time> · describes weak-crypto-scan 1.0.2 · <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.2/skills/weak-crypto-scan/references/triage.md">source of this page</a></p>
 </main>
 <nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
 <p class="nav-heading">weak-crypto-scan</p>

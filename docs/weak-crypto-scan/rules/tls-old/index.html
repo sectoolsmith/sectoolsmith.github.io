@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"TLS_OLD","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/tls-old/"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"minVersion and ssl_protocols: is TLS 1.0 or 1.1 still on?","description":"minVersion, ssl_protocols and ELBSecurityPolicy settings: when one still allows SSLv3, TLS 1.0, TLS 1.1 or weak ciphers, when it is fine, and the fix.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/tls-old/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/tls-old/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"minVersion and ssl_protocols: is TLS 1.0 or 1.1 still on?","description":"minVersion, ssl_protocols and ELBSecurityPolicy settings: when one still allows SSLv3, TLS 1.0, TLS 1.1 or weak ciphers, when it is fine, and the fix.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/tls-old/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/tls-old/","inLanguage":"en-GB","dateModified":"2026-12-12","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
 </head>
 <body class="kind-rule">
 <a class="skip" href="#main">Skip to the content</a>
@@ -113,7 +113,7 @@ ctx = ssl.SSLContext(ssl.PROTOCOL_TLSv1_1)</code></pre>
 <details>
 <summary>The pattern</summary>
 <pre class="regex" tabindex="0"><code>TLSv1(_1)?_method|SSLv[23]_method|minVersion\s*:|maxVersion\s*:|secureProtocol|secureOptions|ssl_protocols|ssl_ciphers|ssl-policy|ELBSecurityPolicy|MinimumProtocolVersion|minimum_protocol_version|SSLv3|TLSv1([._][01])?\b|SSL_OP_NO_|ciphers\s*:\s*&lt;Q&gt;|SSLProtocol|SSLCipherSuite|ssl-min-ver|ssl-default-bind|(?i:min(imum)?_?tls_?version)</code></pre>
-<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+<p>A regular expression, as it stands in the rule pack of version 1.0.2. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
 </details>
 <h2 id="run-this-rule-alone">Run this rule alone</h2>
 <pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules TLS_OLD --out /tmp/tls-old-hits.tsv</code></pre>
@@ -144,7 +144,7 @@ ctx = ssl.SSLContext(ssl.PROTOCOL_TLSv1_1)</code></pre>
 <a class="prev" href="/weak-crypto-scan/rules/tls-off/"><span>Previous</span>TLS_OFF</a>
 <a class="next" href="/weak-crypto-scan/rules/ssh-algo/"><span>Next</span>SSH_ALGO</a>
 </nav>
-<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/TLS_OLD.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+<p class="page-meta">Last changed <time datetime="2026-12-12">12 December 2026</time> · describes weak-crypto-scan 1.0.2 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/TLS_OLD.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
 </main>
 <nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
 <p class="nav-heading">weak-crypto-scan</p>

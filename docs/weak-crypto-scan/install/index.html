@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Install","item":"https://sectoolsmith.github.io/weak-crypto-scan/install/"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Install weak-crypto-scan: one Python file or a Claude skill","description":"Install the weak-crypto-scan scanner or its Claude skill: one Python file with no dependencies, a Claude Code plugin, a skill folder or an upload.","url":"https://sectoolsmith.github.io/weak-crypto-scan/install/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/install/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Install weak-crypto-scan: one Python file or a Claude skill","description":"Install the weak-crypto-scan scanner or its Claude skill: one Python file with no dependencies, a Claude Code plugin, a skill folder or an upload.","url":"https://sectoolsmith.github.io/weak-crypto-scan/install/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/install/","inLanguage":"en-GB","dateModified":"2026-12-12","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
 </head>
 <body class="kind-doc">
 <a class="skip" href="#main">Skip to the content</a>
@@ -75,12 +75,12 @@
 <p>There are no other dependencies and no account to create, and the scanner runs on Linux, macOS and Windows. It needs network access only when you pass <code>--fetch</code> or scan a partial clone: see <a href="/weak-crypto-scan/usage/#which-commit-is-scanned">Which commit is scanned</a>.</p>
 <h2 id="the-scanner-on-its-own">The scanner on its own</h2>
 <p>Clone the repository at the release:</p>
-<pre data-lang="bash" tabindex="0"><code class="language-bash">git clone --branch v1.0.1 https://github.com/sectoolsmith/weak-crypto-scan
+<pre data-lang="bash" tabindex="0"><code class="language-bash">git clone --branch v1.0.2 https://github.com/sectoolsmith/weak-crypto-scan
 python3 weak-crypto-scan/skills/weak-crypto-scan/scripts/scan_weak_crypto.py --version</code></pre>
-<p>Or fetch the one file, here from release 1.0.1:</p>
-<pre data-lang="bash" tabindex="0"><code class="language-bash">curl -fsSLo scan_weak_crypto.py https://raw.githubusercontent.com/sectoolsmith/weak-crypto-scan/v1.0.1/skills/weak-crypto-scan/scripts/scan_weak_crypto.py
+<p>Or fetch the one file, here from release 1.0.2:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">curl -fsSLo scan_weak_crypto.py https://raw.githubusercontent.com/sectoolsmith/weak-crypto-scan/v1.0.2/skills/weak-crypto-scan/scripts/scan_weak_crypto.py
 python3 scan_weak_crypto.py --version</code></pre>
-<p>Both print <code>1.0.1</code>. In Windows PowerShell, type <code>curl.exe</code> in place of <code>curl</code>. A tag can be moved by whoever controls the repository. To be sure that the file never changes under you, put a commit hash in the address in place of <code>v1.0.1</code>.</p>
+<p>Both print <code>1.0.2</code>. In Windows PowerShell, type <code>curl.exe</code> in place of <code>curl</code>. A tag can be moved by whoever controls the repository. To be sure that the file never changes under you, put a commit hash in the address in place of <code>v1.0.2</code>.</p>
 <p>To check that every rule works with the git and Python on your machine, run the self-test:</p>
 <pre data-lang="bash" tabindex="0"><code class="language-bash">python3 weak-crypto-scan/skills/weak-crypto-scan/scripts/scan_weak_crypto.py --self-test</code></pre>
 <p>If you fetched the file on its own, run <code>python3 scan_weak_crypto.py --self-test</code> in its folder.</p>
@@ -95,7 +95,7 @@ python3 scan_weak_crypto.py --version</code></pre>
 <p>The first adds the repository as a source of plugins and the second installs the plugin from it. After that, ask in your own words. The skill is picked up for requests such as "are we still using MD5 or SHA-1 anywhere in this service?".</p>
 <h2 id="claude-code-or-another-agent-as-a-skill-folder">Claude Code or another agent, as a skill folder</h2>
 <p>A skill is a folder with a <code>SKILL.md</code> file in it. Copy the folder to where your agent looks for skills. For Claude Code that is <code>~/.claude/skills/</code>:</p>
-<pre data-lang="bash" tabindex="0"><code class="language-bash">git clone --branch v1.0.1 https://github.com/sectoolsmith/weak-crypto-scan
+<pre data-lang="bash" tabindex="0"><code class="language-bash">git clone --branch v1.0.2 https://github.com/sectoolsmith/weak-crypto-scan
 mkdir -p ~/.claude/skills
 cp -R weak-crypto-scan/skills/weak-crypto-scan ~/.claude/skills/</code></pre>
 <p>The <code>mkdir</code> matters on a machine that has no skills folder yet: without it, <code>cp</code> would put the contents of the skill straight into <code>~/.claude/skills/</code>. Use <code>.claude/skills/</code> inside a project instead, to share the skill with everyone who works on that project.</p>
@@ -114,7 +114,7 @@ cp -R weak-crypto-scan/skills/weak-crypto-scan ~/.claude/skills/</code></pre>
 </ul>
 </div>
 </article>
-<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/pages/weak-crypto-scan/install.md">source of this page</a></p>
+<p class="page-meta">Last changed <time datetime="2026-12-12">12 December 2026</time> · describes weak-crypto-scan 1.0.2 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/pages/weak-crypto-scan/install.md">source of this page</a></p>
 </main>
 <nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
 <p class="nav-heading">weak-crypto-scan</p>

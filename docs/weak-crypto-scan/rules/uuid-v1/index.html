@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"UUID_V1","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/uuid-v1/"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"uuid.v1() as a reset token or secret link: is it guessable?","description":"uuid.v1() holds a timestamp and a node ID. When a version 1 UUID used as a token or link is a finding, when it is a harmless database key, and the fix.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/uuid-v1/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/uuid-v1/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"uuid.v1() as a reset token or secret link: is it guessable?","description":"uuid.v1() holds a timestamp and a node ID. When a version 1 UUID used as a token or link is a finding, when it is a harmless database key, and the fix.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/uuid-v1/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/uuid-v1/","inLanguage":"en-GB","dateModified":"2026-12-12","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
 </head>
 <body class="kind-rule">
 <a class="skip" href="#main">Skip to the content</a>
@@ -113,7 +113,7 @@ const { v1: uuidv1 } = require('uuid')</code></pre>
 <details>
 <summary>The pattern</summary>
 <pre class="regex" tabindex="0"><code>uuid\.v1\(|uuidv1\(|v1\s+as\s+uuid|uuid/v1|[{,]\s*v1\s*[:,}]</code></pre>
-<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+<p>A regular expression, as it stands in the rule pack of version 1.0.2. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
 </details>
 <h2 id="run-this-rule-alone">Run this rule alone</h2>
 <pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules UUID_V1 --out /tmp/uuid-v1-hits.tsv</code></pre>
@@ -144,7 +144,7 @@ const { v1: uuidv1 } = require('uuid')</code></pre>
 <a class="prev" href="/weak-crypto-scan/rules/random-lib/"><span>Previous</span>RANDOM_LIB</a>
 <a class="next" href="/weak-crypto-scan/rules/lodash-random/"><span>Next</span>LODASH_RANDOM</a>
 </nav>
-<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/UUID_V1.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+<p class="page-meta">Last changed <time datetime="2026-12-12">12 December 2026</time> · describes weak-crypto-scan 1.0.2 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/UUID_V1.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
 </main>
 <nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
 <p class="nav-heading">weak-crypto-scan</p>

@@ -8,20 +8,20 @@
   "hash": "336330d381535da0"
  },
  "/weak-crypto-scan/": {
-  "date": "2026-12-11",
-  "hash": "a3b3a8053841c05a"
+  "date": "2026-12-12",
+  "hash": "43472ef9f44bfcd7"
  },
  "/weak-crypto-scan/changelog/": {
-  "date": "2026-12-11",
-  "hash": "8b9432ec92052fb8"
+  "date": "2026-12-12",
+  "hash": "0e0a2cd23ace100e"
  },
  "/weak-crypto-scan/ci/": {
-  "date": "2026-12-11",
-  "hash": "a1e7dbe45df423ca"
+  "date": "2026-12-12",
+  "hash": "2dd251ef9418d7b9"
  },
  "/weak-crypto-scan/claude-skill/": {
-  "date": "2026-12-11",
-  "hash": "231c26a137a34d96"
+  "date": "2026-12-12",
+  "hash": "a682145805036761"
  },
  "/weak-crypto-scan/compare/": {
   "date": "2026-12-11",
@@ -32,307 +32,307 @@
   "hash": "8a68e85fae22945e"
  },
  "/weak-crypto-scan/example-report/": {
-  "date": "2026-12-11",
-  "hash": "db1d02ab3060bc42"
+  "date": "2026-12-12",
+  "hash": "a1ddfa909394b9a2"
  },
  "/weak-crypto-scan/faq/": {
-  "date": "2026-12-11",
-  "hash": "78a38ae0149d7694"
+  "date": "2026-12-12",
+  "hash": "bc91fe00da24606f"
  },
  "/weak-crypto-scan/guide/": {
-  "date": "2026-12-11",
-  "hash": "2e21d0ce3c47396b"
+  "date": "2026-12-12",
+  "hash": "8f798338f44add28"
  },
  "/weak-crypto-scan/guide/ciphers/": {
-  "date": "2026-12-11",
-  "hash": "60a8afc80a34bceb"
+  "date": "2026-12-12",
+  "hash": "698cd5006b030394"
  },
  "/weak-crypto-scan/guide/hashing/": {
-  "date": "2026-12-11",
-  "hash": "39a3141fc5949875"
+  "date": "2026-12-12",
+  "hash": "90cbfbdeffd93e47"
  },
  "/weak-crypto-scan/guide/jwt/": {
-  "date": "2026-12-11",
-  "hash": "013df687c5bc34ef"
+  "date": "2026-12-12",
+  "hash": "2b75ea914f39904a"
  },
  "/weak-crypto-scan/guide/keys-and-secrets/": {
-  "date": "2026-12-11",
-  "hash": "673b876eae69f288"
+  "date": "2026-12-12",
+  "hash": "0e64e8e8556a49dd"
  },
  "/weak-crypto-scan/guide/other-languages/": {
-  "date": "2026-12-11",
-  "hash": "ee0ff7834b6bd370"
+  "date": "2026-12-12",
+  "hash": "4abe7773f74c9656"
  },
  "/weak-crypto-scan/guide/password-hashing/": {
-  "date": "2026-12-11",
-  "hash": "8cdd24a664b740d7"
+  "date": "2026-12-12",
+  "hash": "43273c883cfa6d99"
  },
  "/weak-crypto-scan/guide/public-key/": {
-  "date": "2026-12-11",
-  "hash": "902ce88c8af5451e"
+  "date": "2026-12-12",
+  "hash": "4836b6281eadba67"
  },
  "/weak-crypto-scan/guide/randomness/": {
-  "date": "2026-12-11",
-  "hash": "df1a0846529e3031"
+  "date": "2026-12-12",
+  "hash": "2a098e03808f8fbe"
  },
  "/weak-crypto-scan/guide/signatures/": {
-  "date": "2026-12-11",
-  "hash": "9ae848a36f7a0856"
+  "date": "2026-12-12",
+  "hash": "633a6fc2febadaf9"
  },
  "/weak-crypto-scan/guide/transport/": {
-  "date": "2026-12-11",
-  "hash": "503c80ff8add668b"
+  "date": "2026-12-12",
+  "hash": "8abc7fc82539ad40"
  },
  "/weak-crypto-scan/guide/what-to-use-instead/": {
-  "date": "2026-12-11",
-  "hash": "6ecea780b9803e2e"
+  "date": "2026-12-12",
+  "hash": "a5d83bb14413243c"
  },
  "/weak-crypto-scan/install/": {
-  "date": "2026-12-11",
-  "hash": "915e67b4c8194351"
+  "date": "2026-12-12",
+  "hash": "86ab4a243b8a69c3"
  },
  "/weak-crypto-scan/migrate-password-hashes/": {
   "date": "2026-12-11",
   "hash": "e4a088a73ac995f0"
  },
  "/weak-crypto-scan/rules/": {
-  "date": "2026-12-11",
-  "hash": "ab4df6bee8a92c20"
+  "date": "2026-12-12",
+  "hash": "7721b04d12158708"
  },
  "/weak-crypto-scan/rules/apple-crypto/": {
-  "date": "2026-12-11",
-  "hash": "9ada0463ace1ac5b"
+  "date": "2026-12-12",
+  "hash": "89b96c944d297641"
  },
  "/weak-crypto-scan/rules/basic-b64/": {
-  "date": "2026-12-11",
-  "hash": "03d682ed01859e2c"
+  "date": "2026-12-12",
+  "hash": "9e7835fd82fda27e"
  },
  "/weak-crypto-scan/rules/cipher-algo/": {
-  "date": "2026-12-11",
-  "hash": "750059606eb8b004"
+  "date": "2026-12-12",
+  "hash": "de366e25659b973d"
  },
  "/weak-crypto-scan/rules/cipher-iv/": {
-  "date": "2026-12-11",
-  "hash": "10081a6bbd6e0536"
+  "date": "2026-12-12",
+  "hash": "a22881fbffb46a14"
  },
  "/weak-crypto-scan/rules/cipher-noiv/": {
-  "date": "2026-12-11",
-  "hash": "d20cc4533902fa27"
+  "date": "2026-12-12",
+  "hash": "b722563546587557"
  },
  "/weak-crypto-scan/rules/crypto-fn/": {
-  "date": "2026-12-11",
-  "hash": "45e53fe90054afd0"
+  "date": "2026-12-12",
+  "hash": "e139b415344a9d85"
  },
  "/weak-crypto-scan/rules/cryptojs-aes/": {
-  "date": "2026-12-11",
-  "hash": "6b8b0076994dbb36"
+  "date": "2026-12-12",
+  "hash": "c6bfd38a2b8a838d"
  },
  "/weak-crypto-scan/rules/cryptojs-weak/": {
-  "date": "2026-12-11",
-  "hash": "0f707935f5ae2c63"
+  "date": "2026-12-12",
+  "hash": "39391cbf5b499c38"
  },
  "/weak-crypto-scan/rules/csprng-good/": {
-  "date": "2026-12-11",
-  "hash": "24c4b41ff36f29ee"
+  "date": "2026-12-12",
+  "hash": "f0a0931f5767ba1f"
  },
  "/weak-crypto-scan/rules/date-token/": {
-  "date": "2026-12-11",
-  "hash": "363dfb3323d3d1ef"
+  "date": "2026-12-12",
+  "hash": "364f61e7b2fb4b8e"
  },
  "/weak-crypto-scan/rules/ecb/": {
-  "date": "2026-12-11",
-  "hash": "80797700ef362df0"
+  "date": "2026-12-12",
+  "hash": "1061d421c542e3a4"
  },
  "/weak-crypto-scan/rules/go-crypto/": {
-  "date": "2026-12-11",
-  "hash": "11974bce9cde93d9"
+  "date": "2026-12-12",
+  "hash": "7936a5a1c327e8fa"
  },
  "/weak-crypto-scan/rules/hard-key/": {
-  "date": "2026-12-11",
-  "hash": "baacde06e56ec80d"
+  "date": "2026-12-12",
+  "hash": "15c328a655e0f01e"
  },
  "/weak-crypto-scan/rules/hash-md5/": {
-  "date": "2026-12-11",
-  "hash": "17ce4116884fbcc0"
+  "date": "2026-12-12",
+  "hash": "99b02f5a5dd83952"
  },
  "/weak-crypto-scan/rules/hash-name/": {
-  "date": "2026-12-11",
-  "hash": "acf1d4fd9f3365f6"
+  "date": "2026-12-12",
+  "hash": "0a8535df6c1be2a8"
  },
  "/weak-crypto-scan/rules/hash-other/": {
-  "date": "2026-12-11",
-  "hash": "0ceea99a96f1f85e"
+  "date": "2026-12-12",
+  "hash": "15cc7128e34392f0"
  },
  "/weak-crypto-scan/rules/hash-sha1/": {
-  "date": "2026-12-11",
-  "hash": "15a59c0b67b14d73"
+  "date": "2026-12-12",
+  "hash": "f683f59b76c63448"
  },
  "/weak-crypto-scan/rules/hmac-weak/": {
-  "date": "2026-12-11",
-  "hash": "b975fba12426f339"
+  "date": "2026-12-12",
+  "hash": "7a50f7662a8c3a27"
  },
  "/weak-crypto-scan/rules/java-dotnet-crypto/": {
-  "date": "2026-12-11",
-  "hash": "c74b26c132d9e2fb"
+  "date": "2026-12-12",
+  "hash": "16d51171f7789719"
  },
  "/weak-crypto-scan/rules/jwt-alg/": {
-  "date": "2026-12-11",
-  "hash": "d4e9aab6a357a53f"
+  "date": "2026-12-12",
+  "hash": "030c075109550249"
  },
  "/weak-crypto-scan/rules/jwt-decode/": {
-  "date": "2026-12-11",
-  "hash": "821bcfad738aff49"
+  "date": "2026-12-12",
+  "hash": "c369165e9eea6534"
  },
  "/weak-crypto-scan/rules/jwt-ignore-exp/": {
-  "date": "2026-12-11",
-  "hash": "fd241fd67f9b7720"
+  "date": "2026-12-12",
+  "hash": "2174b421e2480fc3"
  },
  "/weak-crypto-scan/rules/jwt-none/": {
-  "date": "2026-12-11",
-  "hash": "17af27d2748b352d"
+  "date": "2026-12-12",
+  "hash": "c5e9a32888573a2a"
  },
  "/weak-crypto-scan/rules/jwt-sign/": {
-  "date": "2026-12-11",
-  "hash": "e13db3a28348e789"
+  "date": "2026-12-12",
+  "hash": "823df97d910e4029"
  },
  "/weak-crypto-scan/rules/jwt-verify/": {
-  "date": "2026-12-11",
-  "hash": "63a2a1cd9bc4a0ba"
+  "date": "2026-12-12",
+  "hash": "50428395aa43f1cd"
  },
  "/weak-crypto-scan/rules/kdf/": {
-  "date": "2026-12-11",
-  "hash": "95a4f3c7244174bf"
+  "date": "2026-12-12",
+  "hash": "4a76623222972782"
  },
  "/weak-crypto-scan/rules/key-assign/": {
-  "date": "2026-12-11",
-  "hash": "40e6b81f1e2d93c6"
+  "date": "2026-12-12",
+  "hash": "425cbd5a8d76bb0e"
  },
  "/weak-crypto-scan/rules/key-literal/": {
-  "date": "2026-12-11",
-  "hash": "2f4a1db1e0767b52"
+  "date": "2026-12-12",
+  "hash": "84b64f644ae49085"
  },
  "/weak-crypto-scan/rules/key-size/": {
-  "date": "2026-12-11",
-  "hash": "8e9f980a4788d677"
+  "date": "2026-12-12",
+  "hash": "e5990062ecc73356"
  },
  "/weak-crypto-scan/rules/lodash-random/": {
-  "date": "2026-12-11",
-  "hash": "32f7cfa63333b4b3"
+  "date": "2026-12-12",
+  "hash": "7ca58c3db275511f"
  },
  "/weak-crypto-scan/rules/longline/": {
   "date": "2026-12-11",
   "hash": "470528235c76f8d4"
  },
  "/weak-crypto-scan/rules/math-random/": {
-  "date": "2026-12-11",
-  "hash": "7dce7dbcead5d19b"
+  "date": "2026-12-12",
+  "hash": "6e80f6f163a995c6"
  },
  "/weak-crypto-scan/rules/md5-call/": {
-  "date": "2026-12-11",
-  "hash": "858d4d474d1f3335"
+  "date": "2026-12-12",
+  "hash": "c4f3d72f8e24fdd4"
  },
  "/weak-crypto-scan/rules/md5-lib/": {
-  "date": "2026-12-11",
-  "hash": "70c8a7e3fbe398c6"
+  "date": "2026-12-12",
+  "hash": "ab1378459a16fd2f"
  },
  "/weak-crypto-scan/rules/openssl-cli/": {
-  "date": "2026-12-11",
-  "hash": "d446e01b1cb525d6"
+  "date": "2026-12-12",
+  "hash": "d3929c0b21968411"
  },
  "/weak-crypto-scan/rules/php-crypto/": {
-  "date": "2026-12-11",
-  "hash": "e6d85ac199c9e4b6"
+  "date": "2026-12-12",
+  "hash": "0d6988ea72175ba7"
  },
  "/weak-crypto-scan/rules/privkey/": {
-  "date": "2026-12-11",
-  "hash": "e69332c459c1a821"
+  "date": "2026-12-12",
+  "hash": "5ccad47fbcbfa957"
  },
  "/weak-crypto-scan/rules/pseudo-random/": {
-  "date": "2026-12-11",
-  "hash": "c5ac9bea13464894"
+  "date": "2026-12-12",
+  "hash": "5bd7418d2b23c53d"
  },
  "/weak-crypto-scan/rules/py-crypto/": {
-  "date": "2026-12-11",
-  "hash": "b120308c589750a3"
+  "date": "2026-12-12",
+  "hash": "0f214f01ef6603e6"
  },
  "/weak-crypto-scan/rules/py-hash/": {
-  "date": "2026-12-11",
-  "hash": "bfbc5392c2a70dc3"
+  "date": "2026-12-12",
+  "hash": "28357ec696c19bc1"
  },
  "/weak-crypto-scan/rules/py-random/": {
-  "date": "2026-12-11",
-  "hash": "c5fca21b67775bab"
+  "date": "2026-12-12",
+  "hash": "f0431be7f31a5f05"
  },
  "/weak-crypto-scan/rules/rand-call/": {
-  "date": "2026-12-11",
-  "hash": "0dfd1f6b20b62594"
+  "date": "2026-12-12",
+  "hash": "46f0ebbfb0c6baac"
  },
  "/weak-crypto-scan/rules/random-lib/": {
-  "date": "2026-12-11",
-  "hash": "6e1b68b580414cb4"
+  "date": "2026-12-12",
+  "hash": "37caf362f1066f57"
  },
  "/weak-crypto-scan/rules/rsa/": {
-  "date": "2026-12-11",
-  "hash": "777bbf6dccd19d2c"
+  "date": "2026-12-12",
+  "hash": "e206988407ed6f18"
  },
  "/weak-crypto-scan/rules/ruby-crypto/": {
-  "date": "2026-12-11",
-  "hash": "8b0af9282aefcec4"
+  "date": "2026-12-12",
+  "hash": "375e927b209ffa3b"
  },
  "/weak-crypto-scan/rules/secret-default/": {
-  "date": "2026-12-11",
-  "hash": "6cdfb3d4c7ac1c89"
+  "date": "2026-12-12",
+  "hash": "882fe92c8e5d10a7"
  },
  "/weak-crypto-scan/rules/sig-alg-weak/": {
-  "date": "2026-12-11",
-  "hash": "76f76a5c51dda248"
+  "date": "2026-12-12",
+  "hash": "7f0003f47ed08c21"
  },
  "/weak-crypto-scan/rules/sig-compare/": {
-  "date": "2026-12-11",
-  "hash": "3ea3f41241982474"
+  "date": "2026-12-12",
+  "hash": "764a1d60bed09dc5"
  },
  "/weak-crypto-scan/rules/sign/": {
-  "date": "2026-12-11",
-  "hash": "11b45b216764f5e5"
+  "date": "2026-12-12",
+  "hash": "5e80cf78a897cba6"
  },
  "/weak-crypto-scan/rules/sql-crypto/": {
-  "date": "2026-12-11",
-  "hash": "da01b6275aa4a4e0"
+  "date": "2026-12-12",
+  "hash": "43fb2583cf1dcfa0"
  },
  "/weak-crypto-scan/rules/ssh-algo/": {
-  "date": "2026-12-11",
-  "hash": "86b71f062c6bd48c"
+  "date": "2026-12-12",
+  "hash": "c554acdec47d659f"
  },
  "/weak-crypto-scan/rules/ssh-hostkey-off/": {
-  "date": "2026-12-11",
-  "hash": "f054a7d4639c2387"
+  "date": "2026-12-12",
+  "hash": "cb8820750ed78e2b"
  },
  "/weak-crypto-scan/rules/static-iv/": {
-  "date": "2026-12-11",
-  "hash": "0d01924452ec8042"
+  "date": "2026-12-12",
+  "hash": "2f650ebc389ac0fc"
  },
  "/weak-crypto-scan/rules/timing-good/": {
-  "date": "2026-12-11",
-  "hash": "6f1ec5756c43dfc8"
+  "date": "2026-12-12",
+  "hash": "caf27dd8c43e51fe"
  },
  "/weak-crypto-scan/rules/tls-off/": {
-  "date": "2026-12-11",
-  "hash": "e0edd2303acdd5ba"
+  "date": "2026-12-12",
+  "hash": "e4dcddfe10e04b0f"
  },
  "/weak-crypto-scan/rules/tls-old/": {
-  "date": "2026-12-11",
-  "hash": "34113601d2205742"
+  "date": "2026-12-12",
+  "hash": "98260804e2e4e7a8"
  },
  "/weak-crypto-scan/rules/unlabeled/": {
   "date": "2026-12-11",
   "hash": "554529756c638d35"
  },
  "/weak-crypto-scan/rules/uuid-v1/": {
-  "date": "2026-12-11",
-  "hash": "689c8e7cd7032ec3"
+  "date": "2026-12-12",
+  "hash": "e6155113fa171270"
  },
  "/weak-crypto-scan/usage/": {
-  "date": "2026-12-11",
-  "hash": "5a9b2de2e8879747"
+  "date": "2026-12-12",
+  "hash": "567566f84d8f8ee5"
  }
 }

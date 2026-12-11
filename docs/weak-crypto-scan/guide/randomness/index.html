@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Triage guide","item":"https://sectoolsmith.github.io/weak-crypto-scan/guide/"},{"@type":"ListItem","position":4,"name":"Randomness","item":"https://sectoolsmith.github.io/weak-crypto-scan/guide/randomness/"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Insecure randomness in code: tokens, OTPs, IDs and draws","description":"One question for every random value: is it a secret, or does someone gain by predicting it? Tokens, OTPs and codes are findings; jitter and sampling are not.","url":"https://sectoolsmith.github.io/weak-crypto-scan/guide/randomness/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/guide/randomness/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Insecure randomness in code: tokens, OTPs, IDs and draws","description":"One question for every random value: is it a secret, or does someone gain by predicting it? Tokens, OTPs and codes are findings; jitter and sampling are not.","url":"https://sectoolsmith.github.io/weak-crypto-scan/guide/randomness/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/guide/randomness/","inLanguage":"en-GB","dateModified":"2026-12-12","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
 </head>
 <body class="kind-guide">
 <a class="skip" href="#main">Skip to the content</a>
@@ -55,7 +55,7 @@
 <h1>Insecure randomness in code: tokens, OTPs, IDs and draws</h1>
 </header>
 <div class="prose">
-<p class="note">One chapter of the <a href="/weak-crypto-scan/guide/">triage guide</a> that ships with weak-crypto-scan 1.0.1.</p>
+<p class="note">One chapter of the <a href="/weak-crypto-scan/guide/">triage guide</a> that ships with weak-crypto-scan 1.0.2.</p>
 <p><a class="rule-ref" href="/weak-crypto-scan/rules/pseudo-random/"><code>PSEUDO_RANDOM</code></a> is <code>weak</code>; <a class="rule-ref" href="/weak-crypto-scan/rules/math-random/"><code>MATH_RANDOM</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/random-lib/"><code>RANDOM_LIB</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/uuid-v1/"><code>UUID_V1</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/lodash-random/"><code>LODASH_RANDOM</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/date-token/"><code>DATE_TOKEN</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/rand-call/"><code>RAND_CALL</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/py-random/"><code>PY_RANDOM</code></a> are <code>review</code>; <a class="rule-ref" href="/weak-crypto-scan/rules/csprng-good/"><code>CSPRNG_GOOD</code></a> is <code>good</code>.</p>
 <p>The question is always: <strong>is the value a secret, or does someone gain by predicting it?</strong> If yes, it must come from a CSPRNG.</p>
 <p>Findings:</p>
@@ -95,7 +95,7 @@
 <a class="prev" href="/weak-crypto-scan/guide/keys-and-secrets/"><span>Previous</span>Keys and secrets</a>
 <a class="next" href="/weak-crypto-scan/guide/jwt/"><span>Next</span>JWT</a>
 </nav>
-<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.1/skills/weak-crypto-scan/references/triage.md">source of this page</a></p>
+<p class="page-meta">Last changed <time datetime="2026-12-12">12 December 2026</time> · describes weak-crypto-scan 1.0.2 · <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.2/skills/weak-crypto-scan/references/triage.md">source of this page</a></p>
 </main>
 <nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
 <p class="nav-heading">weak-crypto-scan</p>
