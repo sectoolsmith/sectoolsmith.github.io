@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>diffie-hellman-group1-sha1, ssh-dss: legacy SSH algorithms</title>
+<meta name="description" content="diffie-hellman-group1-sha1, ssh-dss, 3des-cbc or hmac-md5 in SSH settings: when a legacy algorithm is a finding, when it is scoped well, and the fix.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/ssh-algo/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="diffie-hellman-group1-sha1, ssh-dss: legacy SSH algorithms">
+<meta property="og:description" content="diffie-hellman-group1-sha1, ssh-dss, 3des-cbc or hmac-md5 in SSH settings: when a legacy algorithm is a finding, when it is scoped well, and the fix.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/ssh-algo/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"SSH_ALGO","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/ssh-algo/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"diffie-hellman-group1-sha1, ssh-dss: legacy SSH algorithms","description":"diffie-hellman-group1-sha1, ssh-dss, 3des-cbc or hmac-md5 in SSH settings: when a legacy algorithm is a finding, when it is scoped well, and the fix.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/ssh-algo/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/ssh-algo/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">SSH_ALGO</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">SSH_ALGO</span><span class="visually-hidden">: </span>diffie-hellman-group1-sha1, ssh-dss: legacy SSH algorithms</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-review">review</span> depends on what the value is used for</dd></div>
+<div><dt>What a hit means</dt><dd>SSH key-exchange / cipher / MAC / host-key algorithm settings (legacy ones are usually there for one old remote server)</dd></div>
+<div><dt>Languages</dt><dd>Config files, Shell, JavaScript, TypeScript, Go</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/transport/">Transport</a></dd></div>
+<div><dt>Weakness</dt><dd><a href="https://cwe.mitre.org/data/definitions/327.html">CWE-327</a>: Use of a Broken or Risky Cryptographic Algorithm</dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#when-a-hit-is-a-finding">When a hit is a finding</a></li>
+<li><a href="#when-it-is-harmless">When it is harmless</a></li>
+<li><a href="#what-to-do-instead">What to do instead</a></li>
+<li><a href="#what-the-rule-cannot-see">What the rule cannot see</a></li>
+<li><a href="#what-the-rule-matches">What the rule matches</a></li>
+<li><a href="#run-this-rule-alone">Run this rule alone</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>SSH_ALGO</code> flags SSH algorithm names that are legacy, and the settings that choose them: key exchange such as <code>diffie-hellman-group1-sha1</code> and <code>diffie-hellman-group14-sha1</code>, host keys such as <code>ssh-dss</code> and a quoted <code>'ssh-rsa'</code>, ciphers such as <code>3des-cbc</code>, <code>arcfour</code>, <code>blowfish-cbc</code> and the <code>aes*-cbc</code> modes, MACs such as <code>hmac-md5</code> and <code>hmac-sha1</code>, and the <code>kex:</code> and <code>serverHostKey</code> options of SSH client libraries. OpenSSH leaves <code>diffie-hellman-group1-sha1</code> out of its defaults because it is weak, OpenSSH 10.0 removed <code>ssh-dss</code> altogether, and RFC 9142 says <code>diffie-hellman-group1-sha1</code> should not be implemented and lowers <code>diffie-hellman-group14-sha1</code> to optional. The rule's kind is <code>review</code>. Nearly every hit is there to reach one old server, so ask which server needs it and how far the setting reaches.</p>
+<h2 id="when-a-hit-is-a-finding">When a hit is a finding</h2>
+<ul>
+<li>The legacy list is set as a global default, in a <code>Host *</code> block, at the top of a shared config, or on the client object every connection uses. Every connection then offers it, not only the one that needs it.</li>
+<li>Nobody can name the server it is for, or that server has since been upgraded. The setting is then left over and can go.</li>
+</ul>
+<h2 id="when-it-is-harmless">When it is harmless</h2>
+<ul>
+<li>It is scoped to the one host that needs it, and the peer is named. Report it as forced by a third party, rated Low when there is a plan to retire it, and ask whether the peer can move to current algorithms.</li>
+<li>An algorithm name in a deny-list, such as a <code>-</code> prefix in <code>KexAlgorithms</code> that removes it, or in a comment or a test.</li>
+</ul>
+<h2 id="what-to-do-instead">What to do instead</h2>
+<p>Keep the legacy algorithm for the host that needs it, and add it to the defaults with <code>+</code> instead of replacing them. OpenSSH then still prefers its current algorithms when the server offers them:</p>
+<pre data-lang="text" tabindex="0"><code class="language-text">Host sftp.partner.example
+    KexAlgorithms +diffie-hellman-group14-sha1
+    HostKeyAlgorithms +ssh-rsa</code></pre>
+<p>An <code>ssh-dss</code> host key cannot be kept this way on OpenSSH 10.0 or later: the client rejects <code>+ssh-dss</code> as a bad option, so the peer needs a new host key. In an SSH library, set the algorithm list on the connection to that server only, not on a shared default. Then put a date on it with the owner of the peer.</p>
+<h2 id="what-the-rule-cannot-see">What the rule cannot see</h2>
+<ul>
+<li><strong>Unquoted <code>ssh-rsa</code>.</strong> In <code>ssh_config</code> it is written without quotes and does not match, so a <code>HostKeyAlgorithms +ssh-rsa</code> line goes unseen. In the example above, only the <code>KexAlgorithms</code> line matches.</li>
+<li><strong>Overlap with other rules.</strong> A quoted <code>'aes128-cbc'</code> also fires <a class="rule-ref" href="/weak-crypto-scan/rules/cipher-algo/"><code>CIPHER_ALGO</code></a>, and <code>hmac-md5</code> and <code>hmac-sha1</code> also fire <a class="rule-ref" href="/weak-crypto-scan/rules/sig-alg-weak/"><code>SIG_ALG_WEAK</code></a>. Judge the line once.</li>
+<li><strong>Any <code>kex:</code> key.</strong> The rule fires on any option named <code>kex</code>, whatever it holds.</li>
+</ul>
+<h2 id="what-the-rule-matches">What the rule matches</h2>
+<p>These lines come from the scanner's self-test, which runs on every release with both regex engines. The rule has to match each line in the first block.</p>
+<p class="sample-label">Matched</p>
+<pre class="samples" tabindex="0"><code>kex: ['diffie-hellman-group1-sha1']</code></pre>
+<details>
+<summary>The pattern</summary>
+<pre class="regex" tabindex="0"><code>diffie-hellman-group(1|14)-sha1|ssh-dss|3des-cbc|arcfour|hmac-md5|hmac-sha1\b|aes(128|192|256)-cbc|blowfish-cbc|&lt;Q&gt;ssh-rsa&lt;Q&gt;|serverHostKey|kex\s*:</code></pre>
+<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+</details>
+<h2 id="run-this-rule-alone">Run this rule alone</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules SSH_ALGO --out /tmp/ssh-algo-hits.tsv</code></pre>
+<p>Or pick its rows out of a scan you already have. The rule name is the second column of the output file:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "SSH_ALGO"' /tmp/weak-crypto-findings.tsv</code></pre>
+<p>All options are on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/ssh-hostkey-off/"><code>SSH_HOSTKEY_OFF</code></a></td><td><span class="badge badge-review">review</span></td><td>SSH host-key checking switched off (StrictHostKeyChecking=no, UserKnownHostsFile=/dev/null, Go InsecureIgnoreHostKey, paramiko AutoAddPolicy): the server is not authenticated</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/tls-old/"><code>TLS_OLD</code></a></td><td><span class="badge badge-review">review</span></td><td>TLS / SSL protocol and cipher settings in code, web-server and cloud config (look for SSLv3, TLS 1.0 / 1.1, weak cipher lists, old load-balancer policies)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/sig-alg-weak/"><code>SIG_ALG_WEAK</code></a></td><td><span class="badge badge-weak">weak</span></td><td>signature or MAC algorithm built on SHA-1 or MD5, named in a string or identifier (RSA-SHA1, SHA1withRSA, HMAC-SHA1, xmldsig rsa-sha1, signatureAlgorithm: 'sha1')</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-algo/"><code>CIPHER_ALGO</code></a></td><td><span class="badge badge-review">review</span></td><td>cipher name in a string literal (des, 3des, rc4, blowfish, aes-*-ecb/cbc/gcm, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-size/"><code>KEY_SIZE</code></a></td><td><span class="badge badge-review">review</span></td><td>RSA / DSA / DH key under 2048 bits, or an elliptic curve under 224 bits (modulusLength, key_size, bits, genrsa, ssh-keygen -b, secp192r1, prime192v1, P-192, ...). The same numbers show up for other things, so check what is being sized</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/transport/">Transport</a> in the triage guide.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.openssh.org/legacy.html">OpenSSH: legacy options</a></li>
+<li><a href="https://www.openssh.org/txt/release-10.0">OpenSSH 10.0 release notes</a></li>
+<li><a href="https://man.openbsd.org/ssh_config">ssh_config manual page</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9142.html">RFC 9142: Key Exchange Method Updates for SSH</a></li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/tls-old/"><span>Previous</span>TLS_OLD</a>
+<a class="next" href="/weak-crypto-scan/rules/ssh-hostkey-off/"><span>Next</span>SSH_HOSTKEY_OFF</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/SSH_ALGO.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

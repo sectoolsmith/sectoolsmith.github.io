@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sectoolsmith: small open-source security tools</title>
+<meta name="description" content="sectoolsmith publishes small, free security tools that run anywhere and state their limits. The first is weak-crypto-scan, a scanner for weak cryptography.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="sectoolsmith: small open-source security tools">
+<meta property="og:description" content="sectoolsmith publishes small, free security tools that run anywhere and state their limits. The first is weak-crypto-scan, a scanner for weak cryptography.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sectoolsmith.github.io/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/","@context":"https://schema.org","description":"sectoolsmith publishes small, free security tools that run anywhere and state their limits. The first is weak-crypto-scan, a scanner for weak cryptography.","inLanguage":"en-GB","publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"}}</script>
+</head>
+<body class="kind-home">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+</div>
+</header>
+<main id="main" class="plain">
+<article class="doc">
+<header class="doc-head">
+<h1>Small security tools that state their limits</h1>
+</header>
+<div class="prose">
+<p class="lead">sectoolsmith is a home for small, free security tools. Each one does a narrow job, runs with what a developer's machine already has, and says plainly what it does not cover.</p>
+<p>There is one tool so far.</p>
+<h2 id="weak-crypto-scan">weak-crypto-scan</h2>
+<p><a href="/weak-crypto-scan/">weak-crypto-scan</a> finds weak, legacy and misused cryptography in source code: MD5 and SHA-1 where they protect something, DES and ECB mode, hardcoded keys, tokens made with <code>Math.random()</code>, JWTs read without verification, and certificate checks that were switched off.</p>
+<p>It has two halves:</p>
+<ul>
+<li><strong>A scanner.</strong> One Python file with no dependencies runs 56 rules over any branch, tag or commit of one git repository or of hundreds, without checking anything out.</li>
+<li><strong>A skill for Claude.</strong> It tells an AI agent how to read each hit in context and report only what holds up.</li>
+</ul>
+<p>Where to start:</p>
+<ul>
+<li><a href="/weak-crypto-scan/">What it does and what it finds</a></li>
+<li><a href="/weak-crypto-scan/install/">Install it</a></li>
+<li><a href="/weak-crypto-scan/usage/">Run the scanner</a></li>
+<li><a href="/weak-crypto-scan/example-report/">An example report</a>: a review of a sample project that is vulnerable on purpose</li>
+<li><a href="/weak-crypto-scan/rules/">All 56 rules</a>, each with a page of its own</li>
+<li><a href="/weak-crypto-scan/guide/">The triage guide</a>: how to tell a finding from a harmless hit</li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a> for the weak-crypto hits they add</li>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a> for crypto-agility and post-quantum planning</li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source code on GitHub</a></li>
+</ul>
+<h2 id="what-to-expect-from-a-tool-published-here">What to expect from a tool published here</h2>
+<ul>
+<li><strong>It runs anywhere.</strong> weak-crypto-scan needs git and Python 3.9 or newer, and nothing else: no build, no account and no service.</li>
+<li><strong>The scanner keeps your code on your machine.</strong> It makes no network calls of its own. The git commands it runs contact the remotes of your clone in two cases: when you ask for a fetch, and when a partial clone does not yet hold what the scan reads. An AI agent that uses the skill is different: what it reads goes to its model provider.</li>
+<li><strong>The limits are written down.</strong> For this tool they are on the pages <a href="/weak-crypto-scan/faq/">Limits and questions</a> and <a href="/weak-crypto-scan/compare/">Compared with other tools</a>.</li>
+<li><strong>It is free.</strong> The code is under the MIT licence.</li>
+</ul>
+<h2 id="who-maintains-it">Who maintains it</h2>
+<p>sectoolsmith is maintained by Sandeep Gupta (<a href="https://github.com/sk-gupta">@sk-gupta</a>). Bug reports and ideas are welcome as <a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">issues</a> on the repository of the tool they concern.</p>
+</div>
+</article>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/pages/index.md">source of this page</a></p>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

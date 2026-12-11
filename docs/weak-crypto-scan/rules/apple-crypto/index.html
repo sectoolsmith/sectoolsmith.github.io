@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CC_MD5, Insecure.MD5 and NSAllowsArbitraryLoads in Swift</title>
+<meta name="description" content="CC_MD5, CryptoKit Insecure.SHA1, kCCOptionECBMode and NSAllowsArbitraryLoads in Swift and Objective-C: when a hit matters, when not, and the fix.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/apple-crypto/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="CC_MD5, Insecure.MD5 and NSAllowsArbitraryLoads in Swift">
+<meta property="og:description" content="CC_MD5, CryptoKit Insecure.SHA1, kCCOptionECBMode and NSAllowsArbitraryLoads in Swift and Objective-C: when a hit matters, when not, and the fix.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/apple-crypto/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"APPLE_CRYPTO","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/apple-crypto/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"CC_MD5, Insecure.MD5 and NSAllowsArbitraryLoads in Swift","description":"CC_MD5, CryptoKit Insecure.SHA1, kCCOptionECBMode and NSAllowsArbitraryLoads in Swift and Objective-C: when a hit matters, when not, and the fix.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/apple-crypto/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/apple-crypto/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">APPLE_CRYPTO</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">APPLE_CRYPTO</span><span class="visually-hidden">: </span>CC_MD5, Insecure.MD5 and NSAllowsArbitraryLoads in Swift</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-review">review</span> depends on what the value is used for</dd></div>
+<div><dt>What a hit means</dt><dd>Swift / Objective-C: CommonCrypto MD5 / SHA1 / DES / RC4 / ECB, CryptoKit Insecure.*, App Transport Security switched off, manual server-trust handling</dd></div>
+<div><dt>Languages</dt><dd>Swift, Objective-C, XML</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/other-languages/">Other languages and tools</a></dd></div>
+<div><dt>Weakness</dt><dd><a href="https://cwe.mitre.org/data/definitions/327.html">CWE-327</a>: Use of a Broken or Risky Cryptographic Algorithm<br><a href="https://cwe.mitre.org/data/definitions/328.html">CWE-328</a>: Use of Weak Hash<br><a href="https://cwe.mitre.org/data/definitions/295.html">CWE-295</a>: Improper Certificate Validation</dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#when-a-hit-is-a-finding">When a hit is a finding</a></li>
+<li><a href="#when-it-is-harmless">When it is harmless</a></li>
+<li><a href="#what-to-do-instead">What to do instead</a></li>
+<li><a href="#what-the-rule-cannot-see">What the rule cannot see</a></li>
+<li><a href="#what-the-rule-matches">What the rule matches</a></li>
+<li><a href="#run-this-rule-alone">Run this rule alone</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>APPLE_CRYPTO</code> is the catch-all rule for Swift and Objective-C. It flags CommonCrypto's <code>CC_MD5(</code>, <code>CC_SHA1(</code>, <code>kCCAlgorithmDES</code>, <code>kCCAlgorithm3DES</code>, <code>kCCAlgorithmRC4</code>, <code>kCCOptionECBMode</code> and <code>kCCHmacAlgMD5</code> or <code>kCCHmacAlgSHA1</code>, CryptoKit's <code>Insecure.MD5</code> and <code>Insecure.SHA1</code>, the <code>NSAllowsArbitraryLoads</code> key in an <code>Info.plist</code>, and code that hands a server trust back as a credential: <code>URLCredential(trust:</code> in Swift and <code>credentialForTrust:</code> in Objective-C. The rule's kind is <code>review</code>: ask of each hit what it protects.</p>
+<h2 id="when-a-hit-is-a-finding">When a hit is a finding</h2>
+<ul>
+<li><strong>MD5 or SHA-1 on passwords</strong>, or as a signature over content an attacker chooses. CryptoKit names these <code>Insecure</code> on purpose: Apple's documentation says they are not considered cryptographically secure.</li>
+<li><strong>DES, 3DES, RC4 or ECB</strong> protecting data.</li>
+<li><strong><code>NSAllowsArbitraryLoads</code> set to true for the whole app.</strong> Apple's documentation says this disables App Transport Security for every domain not listed in the exceptions, which allows plain HTTP.</li>
+<li><strong>A trust callback that accepts any certificate</strong>: it returns the credential without evaluating the trust, or after evaluation it ignores a failure. That is <a class="rule-ref" href="/weak-crypto-scan/rules/tls-off/"><code>TLS_OFF</code></a> in other words.</li>
+</ul>
+<h2 id="when-it-is-harmless">When it is harmless</h2>
+<ul>
+<li><code>NSAllowsArbitraryLoads</code> followed by <code>&lt;false/&gt;</code>. The hit shows only the key, so read the value on the next line, and check whether an exception is scoped to one domain.</li>
+<li><code>NSAllowsArbitraryLoads</code> set to true next to <code>NSAllowsArbitraryLoadsInWebContent</code>, <code>NSAllowsArbitraryLoadsForMedia</code> or <code>NSAllowsLocalNetworking</code>. Apple's documentation says the key is then ignored on iOS 10 and macOS 10.12 and later, so it matters only for older systems.</li>
+<li>A trust callback that evaluates the trust with <code>SecTrustEvaluateWithError</code>, or compares the server's certificate or public key with a pinned copy, before it calls <code>URLCredential(trust:)</code>.</li>
+<li>MD5 or SHA-1 for a cache key, or because an older service requires it. Report the second case as forced by a third party.</li>
+</ul>
+<h2 id="what-to-do-instead">What to do instead</h2>
+<p>Use CryptoKit's SHA-256, HMAC and AES-GCM. When no nonce is passed, <code>AES.GCM.seal</code> makes a random one and adds an authentication tag, which <code>open</code> checks:</p>
+<pre data-lang="swift" tabindex="0"><code class="language-swift">let digest = SHA256.hash(data: data)
+let mac = HMAC&lt;SHA256&gt;.authenticationCode(for: data, using: macKey)
+let sealed = try AES.GCM.seal(data, using: encKey)
+let opened = try AES.GCM.open(sealed, using: encKey)</code></pre>
+<p>Use a separate key for each purpose.</p>
+<p>For transport, remove <code>NSAllowsArbitraryLoads</code> or set it to false, and add a narrow exception for the one domain that needs it. In a trust callback, accept the credential only when <code>SecTrustEvaluateWithError</code> returns true or the pinned key matches. Data stored under the old cipher or hash needs a migration: read both for a period, write only the new one, then remove the old.</p>
+<h2 id="what-the-rule-cannot-see">What the rule cannot see</h2>
+<ul>
+<li><code>NSAllowsArbitraryLoadsInWebContent</code> and <code>NSExceptionAllowsInsecureHTTPLoads</code> are not matched. Read the whole <code>NSAppTransportSecurity</code> dictionary when the app has one.</li>
+<li><code>CCCrypt</code> with <code>kCCAlgorithmAES</code> fires no rule. Read its options and its IV argument by hand: without <code>kCCOptionECBMode</code> it runs CBC, which needs a fresh IV per message and a MAC. CommonCrypto's header says a <code>NULL</code> IV argument in CBC mode means an all-zero IV.</li>
+</ul>
+<h2 id="what-the-rule-matches">What the rule matches</h2>
+<p>These lines come from the scanner's self-test, which runs on every release with both regex engines. The rule has to match each line in the first block and leave each line in the second block alone.</p>
+<p class="sample-label">Matched</p>
+<pre class="samples" tabindex="0"><code>CC_MD5(data.bytes, CC_LONG(data.count), &amp;digest)
+let digest = Insecure.MD5.hash(data: data)
+&lt;key&gt;NSAllowsArbitraryLoads&lt;/key&gt;</code></pre>
+<p class="sample-label">Left alone</p>
+<pre class="samples" tabindex="0"><code>let digest = SHA256.hash(data: data)</code></pre>
+<details>
+<summary>The pattern</summary>
+<pre class="regex" tabindex="0"><code>\bCC_(MD2|MD4|MD5|SHA1)\(|\bkCCAlgorithm(DES|3DES|RC4|RC2|Blowfish)\b|\bkCCOptionECBMode\b|\bkCCHmacAlg(MD5|SHA1)\b|\bInsecure\.(MD5|SHA1)\b|\bNSAllowsArbitraryLoads\b|URLCredential\(\s*trust\s*:|\bcredentialForTrust\s*:</code></pre>
+<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+</details>
+<h2 id="run-this-rule-alone">Run this rule alone</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules APPLE_CRYPTO --out /tmp/apple-crypto-hits.tsv</code></pre>
+<p>Or pick its rows out of a scan you already have. The rule name is the second column of the output file:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "APPLE_CRYPTO"' /tmp/weak-crypto-findings.tsv</code></pre>
+<p>All options are on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/tls-off/"><code>TLS_OFF</code></a></td><td><span class="badge badge-weak">weak</span></td><td>certificate verification or TLS switched off (rejectUnauthorized: false, NODE_TLS_REJECT_UNAUTHORIZED, verify=False, InsecureSkipVerify, curl -k, sslmode=disable, Android usesCleartextTraffic, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/ecb/"><code>ECB</code></a></td><td><span class="badge badge-weak">weak</span></td><td>ECB mode</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hash-sha1/"><code>HASH_SHA1</code></a></td><td><span class="badge badge-weak">weak</span></td><td>SHA-1 through crypto.createHash</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hmac-weak/"><code>HMAC_WEAK</code></a></td><td><span class="badge badge-weak">weak</span></td><td>HMAC-MD5 or HMAC-SHA1 through crypto.createHmac</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/csprng-good/"><code>CSPRNG_GOOD</code></a></td><td><span class="badge badge-good">good</span></td><td>CSPRNG in use: randomBytes / randomInt / randomUUID / getRandomValues, SecureRandom, Python secrets / os.urandom, Go crypto/rand, PHP random_bytes / random_int, .NET RandomNumberGenerator</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-literal/"><code>KEY_LITERAL</code></a></td><td><span class="badge badge-weak">weak</span></td><td>string literal passed where a key or password belongs (createHmac, createCipheriv, jwt.sign / verify, CryptoJS, pbkdf2 / scrypt, AES.new, Fernet, SecretKeySpec, aes.NewCipher, hash_hmac, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/static-iv/"><code>STATIC_IV</code></a></td><td><span class="badge badge-review">review</span></td><td>IV or nonce that looks constant: all zeros, an empty fixed-size buffer, read from configuration, or sliced from the key (it must be random or unique per message)</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/other-languages/">Other languages and tools</a> in the triage guide. Replacements for the common weak choices are in one table: <a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://developer.apple.com/documentation/cryptokit/insecure">Insecure, CryptoKit documentation</a></li>
+<li><a href="https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowsarbitraryloads">NSAllowsArbitraryLoads, Apple Developer Documentation</a></li>
+<li><a href="https://developer.apple.com/documentation/cryptokit/aes/gcm/seal(_:using:nonce:)">AES.GCM.seal, CryptoKit documentation</a></li>
+<li><a href="https://github.com/apple-oss-distributions/CommonCrypto/blob/main/include/CommonCryptor.h">CommonCryptor.h, Apple open source</a></li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/ruby-crypto/"><span>Previous</span>RUBY_CRYPTO</a>
+<a class="next" href="/weak-crypto-scan/rules/openssl-cli/"><span>Next</span>OPENSSL_CLI</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/APPLE_CRYPTO.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

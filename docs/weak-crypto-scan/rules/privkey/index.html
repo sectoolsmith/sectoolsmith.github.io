@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BEGIN RSA PRIVATE KEY committed to a git repository | weak-crypto-scan</title>
+<meta name="description" content="BEGIN RSA PRIVATE KEY or another PEM private key in a tracked file: how to tell a test key from a real one, and how to rotate and remove a real one.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/privkey/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="BEGIN RSA PRIVATE KEY committed to a git repository">
+<meta property="og:description" content="BEGIN RSA PRIVATE KEY or another PEM private key in a tracked file: how to tell a test key from a real one, and how to rotate and remove a real one.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/privkey/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"PRIVKEY","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/privkey/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"BEGIN RSA PRIVATE KEY committed to a git repository","description":"BEGIN RSA PRIVATE KEY or another PEM private key in a tracked file: how to tell a test key from a real one, and how to rotate and remove a real one.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/privkey/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/privkey/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">PRIVKEY</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">PRIVKEY</span><span class="visually-hidden">: </span>BEGIN RSA PRIVATE KEY committed to a git repository</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-weak">weak</span> usually a real problem, or needs a stated reason</dd></div>
+<div><dt>What a hit means</dt><dd>private key header in a tracked file</dd></div>
+<div><dt>Languages</dt><dd>Any</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/keys-and-secrets/">Keys and secrets</a></dd></div>
+<div><dt>Weakness</dt><dd><a href="https://cwe.mitre.org/data/definitions/321.html">CWE-321</a>: Use of Hard-coded Cryptographic Key<br><a href="https://cwe.mitre.org/data/definitions/540.html">CWE-540</a>: Inclusion of Sensitive Information in Source Code</dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#when-a-hit-is-a-finding">When a hit is a finding</a></li>
+<li><a href="#when-it-is-harmless">When it is harmless</a></li>
+<li><a href="#what-to-do-instead">What to do instead</a></li>
+<li><a href="#what-the-rule-cannot-see">What the rule cannot see</a></li>
+<li><a href="#what-the-rule-matches">What the rule matches</a></li>
+<li><a href="#run-this-rule-alone">Run this rule alone</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>PRIVKEY</code> fires on a private key header in any tracked file: <code>-----BEGIN PRIVATE KEY</code>, alone or with <a class="rule-ref" href="/weak-crypto-scan/rules/rsa/"><code>RSA</code></a>, <code>EC</code>, <code>DSA</code>, <code>OPENSSH</code>, <code>ENCRYPTED</code> or <code>PGP</code> in front of <code>PRIVATE KEY</code>, as in <code>-----BEGIN RSA PRIVATE KEY</code>. It finds key files such as <code>server.key</code> and <code>id_ed25519</code>, keys pasted into source code, and service-account JSON files. Public keys and certificates are not flagged. When the header sits on a line longer than 1500 bytes, as in a one-line JSON file, the scanner still reports <code>PRIVKEY</code> and leaves the key material out.</p>
+<p>The rule's kind is <code>weak</code>. The question for each hit: is this a fixture generated for the test suite, a sample from documentation, or a real key?</p>
+<h2 id="when-a-hit-is-a-finding">When a hit is a finding</h2>
+<ul>
+<li><strong>A real key in code or configuration that ships.</strong> Check what it is for (TLS, JWT signing, SSH, a cloud service account) and whether code loads it. A service-account JSON file carries a private key plus the identity it belongs to.</li>
+<li>A live key that signs sessions or tokens, or guards money or personal data, is Critical. If you cannot tell whether it is live, report it as committed, unconfirmed whether live, rate it for the live case, and name who can confirm.</li>
+<li>An <code>ENCRYPTED PRIVATE KEY</code> is protected by a passphrase. Look for that passphrase as well: stored next to the key, it protects nothing.</li>
+</ul>
+<h2 id="when-it-is-harmless">When it is harmless</h2>
+<ul>
+<li>A key generated for the test suite that nothing else uses. The rule does not skip test folders, so these show up.</li>
+<li>A sample key copied from documentation.</li>
+</ul>
+<h2 id="what-to-do-instead">What to do instead</h2>
+<p>For a real key, rotate it first: issue a new key pair, replace certificates and registered public keys, and revoke the old one. Then remove the file and load the key at runtime from a secret manager or a mounted file. Deleting the file alone leaves the key in git history.</p>
+<pre data-lang="js" tabindex="0"><code class="language-js">const crypto = require('node:crypto');
+const fs = require('node:fs');
+
+const privateKey = crypto.createPrivateKey(fs.readFileSync(process.env.SIGNING_KEY_FILE));</code></pre>
+<p>Tests do not need a committed key. Make one when the test runs:</p>
+<pre data-lang="js" tabindex="0"><code class="language-js">const crypto = require('node:crypto');
+
+// Made fresh for each test run, never written to the repository.
+const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');</code></pre>
+<p>This line shows up under <a class="rule-ref" href="/weak-crypto-scan/rules/rsa/"><code>RSA</code></a>, which lists every key generation. That is expected.</p>
+<h2 id="what-the-rule-cannot-see">What the rule cannot see</h2>
+<ul>
+<li>Keys without a PEM header: PuTTY <code>.ppk</code> files, JSON Web Keys, binary key stores and DER files (<code>.p12</code>, <code>.pfx</code>, <code>.jks</code>, <code>.der</code>), and base64 key material stored without its header lines.</li>
+<li>Git history. The scanner reads one commit; a history scanner such as gitleaks or TruffleHog covers the rest.</li>
+<li>Markdown files, which are left out by default, so a key pasted into a README is not read.</li>
+</ul>
+<h2 id="what-the-rule-matches">What the rule matches</h2>
+<p>These lines come from the scanner's self-test, which runs on every release with both regex engines. The rule has to match each line in the first block.</p>
+<p class="sample-label">Matched</p>
+<pre class="samples" tabindex="0"><code>const k = `-----BEGIN RSA PRIVATE KEY-----
+"private_key": "-----BEGIN RSA PRIVATE KEY-----\nEXAMPLEBODYEXAMPLEBODY\n"</code></pre>
+<details>
+<summary>The pattern</summary>
+<pre class="regex" tabindex="0"><code>-----BEGIN ((RSA|EC|DSA|OPENSSH|ENCRYPTED|PGP) )?PRIVATE KEY</code></pre>
+<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+</details>
+<h2 id="run-this-rule-alone">Run this rule alone</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules PRIVKEY --out /tmp/privkey-hits.tsv</code></pre>
+<p>Or pick its rows out of a scan you already have. The rule name is the second column of the output file:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "PRIVKEY"' /tmp/weak-crypto-findings.tsv</code></pre>
+<p>All options are on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hard-key/"><code>HARD_KEY</code></a></td><td><span class="badge badge-weak">weak</span></td><td>secret / key / salt / IV-like name assigned a string literal</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-literal/"><code>KEY_LITERAL</code></a></td><td><span class="badge badge-weak">weak</span></td><td>string literal passed where a key or password belongs (createHmac, createCipheriv, jwt.sign / verify, CryptoJS, pbkdf2 / scrypt, AES.new, Fernet, SecretKeySpec, aes.NewCipher, hash_hmac, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/secret-default/"><code>SECRET_DEFAULT</code></a></td><td><span class="badge badge-weak">weak</span></td><td>secret read from the environment or configuration with a literal fallback: process.env.X || '...', os.environ.get('X', '...'), env('X', '...'), ${X:-...} in shell and compose files, Spring ${x:...} (a missing variable silently runs on a public value)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/sign/"><code>SIGN</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>createSign / createVerify / crypto.sign / crypto.verify (check the digest algorithm)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-size/"><code>KEY_SIZE</code></a></td><td><span class="badge badge-review">review</span></td><td>RSA / DSA / DH key under 2048 bits, or an elliptic curve under 224 bits (modulusLength, key_size, bits, genrsa, ssh-keygen -b, secp192r1, prime192v1, P-192, ...). The same numbers show up for other things, so check what is being sized</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/rsa/"><code>RSA</code></a></td><td><span class="badge badge-review">review</span></td><td>RSA padding constants, public/private encrypt calls, key generation, DH / ECDH (check padding and key size)</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/keys-and-secrets/">Keys and secrets</a> in the triage guide. Replacements for the common weak choices are in one table: <a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html">OWASP Secrets Management Cheat Sheet</a></li>
+<li><a href="https://cwe.mitre.org/data/definitions/321.html">CWE-321: Use of Hard-coded Cryptographic Key</a></li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/ssh-hostkey-off/"><span>Previous</span>SSH_HOSTKEY_OFF</a>
+<a class="next" href="/weak-crypto-scan/rules/secret-default/"><span>Next</span>SECRET_DEFAULT</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/PRIVKEY.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

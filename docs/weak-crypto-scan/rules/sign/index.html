@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crypto.createSign and crypto.sign in Node.js: what to check</title>
+<meta name="description" content="crypto.createSign, createVerify, crypto.sign and crypto.verify in Node.js: when a signing call is weak, when it is fine, and a working example.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/sign/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="crypto.createSign and crypto.sign in Node.js: what to check">
+<meta property="og:description" content="crypto.createSign, createVerify, crypto.sign and crypto.verify in Node.js: when a signing call is weak, when it is fine, and a working example.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/sign/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"SIGN","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/sign/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"crypto.createSign and crypto.sign in Node.js: what to check","description":"crypto.createSign, createVerify, crypto.sign and crypto.verify in Node.js: when a signing call is weak, when it is fine, and a working example.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/sign/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/sign/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">SIGN</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">SIGN</span><span class="visually-hidden">: </span>crypto.createSign and crypto.sign in Node.js: what to check</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-inventory">inventory</span> neutral: shows where crypto happens</dd></div>
+<div><dt>What a hit means</dt><dd>createSign / createVerify / crypto.sign / crypto.verify (check the digest algorithm)</dd></div>
+<div><dt>Languages</dt><dd>JavaScript, TypeScript</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/signatures/">Signatures and comparisons</a></dd></div>
+<div><dt>Weakness</dt><dd><a href="https://cwe.mitre.org/data/definitions/327.html">CWE-327</a>: Use of a Broken or Risky Cryptographic Algorithm</dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#what-to-check">What to check</a></li>
+<li><a href="#what-the-rule-cannot-see">What the rule cannot see</a></li>
+<li><a href="#what-the-rule-matches">What the rule matches</a></li>
+<li><a href="#run-this-rule-alone">Run this rule alone</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>SIGN</code> lists the calls that create or check a digital signature with Node's <code>crypto</code> module: <code>createSign(</code>, <code>createVerify(</code>, <code>crypto.sign(</code> and <code>crypto.verify(</code>. The rule's kind is <code>inventory</code>, so a hit is not a problem in itself. It shows where signatures happen, so that you can read how they are made. The same list is part of a post-quantum inventory, since RSA and elliptic-curve signatures are what a large quantum computer would break. That is planning input, not a finding today.</p>
+<h2 id="what-to-check">What to check</h2>
+<ol>
+<li><strong>The digest.</strong> A name with <code>sha1</code> or <code>md5</code> in it, such as <code>createSign('RSA-SHA1')</code>, is a legacy signature: <a class="rule-ref" href="/weak-crypto-scan/rules/sig-alg-weak/"><code>SIG_ALG_WEAK</code></a> judges those. A bare <code>'sha1'</code> is flagged only by <a class="rule-ref" href="/weak-crypto-scan/rules/hash-name/"><code>HASH_NAME</code></a>, so read the argument at every hit. Node's documentation advises digest names (<code>'sha256'</code>) over signature names (<code>'RSA-SHA256'</code>), because the latter do not work for every algorithm.</li>
+<li><strong>The key.</strong> RSA or DSA below 2048 bits is a finding (<a class="rule-ref" href="/weak-crypto-scan/rules/key-size/"><code>KEY_SIZE</code></a>). Find where the private key comes from: a secret manager, a file in the repository (<a class="rule-ref" href="/weak-crypto-scan/rules/privkey/"><code>PRIVKEY</code></a>) or a literal.</li>
+<li><strong>The padding.</strong> For RSA signatures, PKCS#1 v1.5 is still acceptable and PSS is preferred for new work.</li>
+<li><strong>For a verify, the result is used.</strong> Check that the code rejects when the signature is missing or does not verify, and that it verifies the bytes that were signed, such as the raw request body and not a re-serialised object.</li>
+</ol>
+<pre data-lang="js" tabindex="0"><code class="language-js">const crypto = require('node:crypto');
+const data = Buffer.from('order:1234:paid');
+const { privateKey: rsaPrivate, publicKey: rsaPublic } = crypto.generateKeyPairSync('rsa', { modulusLength: 3072 });
+const { privateKey: edPrivate, publicKey: edPublic } = crypto.generateKeyPairSync('ed25519');
+
+// RSA or ECDSA: name the digest
+const rsaSig = crypto.sign('sha256', data, rsaPrivate);
+crypto.verify('sha256', data, rsaPublic, rsaSig); // true
+
+// Ed25519: the algorithm must be null
+const edSig = crypto.sign(null, data, edPrivate);
+crypto.verify(null, data, edPublic, edSig); // true</code></pre>
+<p>Key generation with <code>generateKeyPairSync</code> fires <a class="rule-ref" href="/weak-crypto-scan/rules/rsa/"><code>RSA</code></a> too, whatever the key type, so the Ed25519 key above shows up there as well.</p>
+<h2 id="what-the-rule-cannot-see">What the rule cannot see</h2>
+<ul>
+<li>WebCrypto's <code>crypto.subtle.sign</code> and <code>crypto.subtle.verify</code>, and <code>sign(</code> or <code>verify(</code> imported by name from <code>node:crypto</code>.</li>
+<li>Other languages: Java's <code>Signature.getInstance</code>, PHP's <code>openssl_sign</code>, signing in Python's <code>cryptography</code>. <a class="rule-ref" href="/weak-crypto-scan/rules/sig-alg-weak/"><code>SIG_ALG_WEAK</code></a> still finds some weak names there, such as Java's <code>SHA1withRSA</code>, but not PHP's <code>OPENSSL_ALGO_SHA1</code>.</li>
+</ul>
+<h2 id="what-the-rule-matches">What the rule matches</h2>
+<p>These lines come from the scanner's self-test, which runs on every release with both regex engines. The rule has to match each line in the first block.</p>
+<p class="sample-label">Matched</p>
+<pre class="samples" tabindex="0"><code>crypto.createSign('RSA-SHA1')</code></pre>
+<details>
+<summary>The pattern</summary>
+<pre class="regex" tabindex="0"><code>create(Sign|Verify)\(|crypto\.(sign|verify)\(</code></pre>
+<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+</details>
+<h2 id="run-this-rule-alone">Run this rule alone</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules SIGN --out /tmp/sign-hits.tsv</code></pre>
+<p>Or pick its rows out of a scan you already have. The rule name is the second column of the output file:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "SIGN"' /tmp/weak-crypto-findings.tsv</code></pre>
+<p>All options are on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/sig-alg-weak/"><code>SIG_ALG_WEAK</code></a></td><td><span class="badge badge-weak">weak</span></td><td>signature or MAC algorithm built on SHA-1 or MD5, named in a string or identifier (RSA-SHA1, SHA1withRSA, HMAC-SHA1, xmldsig rsa-sha1, signatureAlgorithm: 'sha1')</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/sig-compare/"><code>SIG_COMPARE</code></a></td><td><span class="badge badge-review">review</span></td><td>signature / HMAC / hash compared with ==, ===, .equals(, strcmp( or bytes.Equal( (not constant time; also check the signature is verified at all)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-size/"><code>KEY_SIZE</code></a></td><td><span class="badge badge-review">review</span></td><td>RSA / DSA / DH key under 2048 bits, or an elliptic curve under 224 bits (modulusLength, key_size, bits, genrsa, ssh-keygen -b, secp192r1, prime192v1, P-192, ...). The same numbers show up for other things, so check what is being sized</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/rsa/"><code>RSA</code></a></td><td><span class="badge badge-review">review</span></td><td>RSA padding constants, public/private encrypt calls, key generation, DH / ECDH (check padding and key size)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/privkey/"><code>PRIVKEY</code></a></td><td><span class="badge badge-weak">weak</span></td><td>private key header in a tracked file</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hash-name/"><code>HASH_NAME</code></a></td><td><span class="badge badge-review">review</span></td><td>MD5 / SHA-1 / MD4 / RIPEMD-160 named in a string literal, where the algorithm is passed as a value (WebCrypto subtle.digest('SHA-1'), { hash: 'SHA-1' }, a config constant, SQL HASHBYTES)</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/signatures/">Signatures and comparisons</a> in the triage guide. If a hit turns out to be a weak choice, the common replacements are in one table: <a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://nodejs.org/api/crypto.html">Node.js crypto module</a></li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/key-size/"><span>Previous</span>KEY_SIZE</a>
+<a class="next" href="/weak-crypto-scan/rules/sig-alg-weak/"><span>Next</span>SIG_ALG_WEAK</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/SIGN.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

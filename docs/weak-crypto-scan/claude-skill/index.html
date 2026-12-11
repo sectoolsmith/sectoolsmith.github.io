@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto code review with Claude: the weak-crypto-scan skill</title>
+<meta name="description" content="What the weak-crypto-scan skill makes Claude do: run the scanner, read each hit in context, sort findings from harmless hits and write a report.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/claude-skill/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Crypto code review with Claude: the weak-crypto-scan skill">
+<meta property="og:description" content="What the weak-crypto-scan skill makes Claude do: run the scanner, read each hit in context, sort findings from harmless hits and write a report.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/claude-skill/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Use it with Claude","item":"https://sectoolsmith.github.io/weak-crypto-scan/claude-skill/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Crypto code review with Claude: the weak-crypto-scan skill","description":"What the weak-crypto-scan skill makes Claude do: run the scanner, read each hit in context, sort findings from harmless hits and write a report.","url":"https://sectoolsmith.github.io/weak-crypto-scan/claude-skill/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/claude-skill/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-doc">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li aria-current="page">Use it with Claude</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1>Crypto code review with Claude: the weak-crypto-scan skill</h1>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#what-the-skill-adds">What the skill adds</a></li>
+<li><a href="#how-to-ask">How to ask</a></li>
+<li><a href="#a-quick-question-gets-a-short-answer">A quick question gets a short answer</a></li>
+<li><a href="#what-claude-does-in-a-full-review">What Claude does in a full review</a></li>
+<li><a href="#the-four-verdicts">The four verdicts</a></li>
+<li><a href="#what-a-report-looks-like">What a report looks like</a></li>
+<li><a href="#how-secrets-are-handled">How secrets are handled</a></li>
+<li><a href="#how-long-it-takes">How long it takes</a></li>
+<li><a href="#can-claude-not-do-this-without-a-skill">Can Claude not do this without a skill?</a></li>
+<li><a href="#you-do-not-need-claude-for-any-of-this">You do not need Claude for any of this</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p class="lead">The scanner gives leads. The skill is a set of instructions that tells Claude, or another agent that loads skills, how to turn those leads into findings: what to scan, how to read a hit in context, what counts as a finding, and how to write the result up.</p>
+<h2 id="what-the-skill-adds">What the skill adds</h2>
+<p>Asked to look for weak cryptography without any help, a capable model reads the code and finds a good part of it. The skill is for what that leaves open:</p>
+<ul>
+<li><strong>Coverage you can state.</strong> The scanner covers a hundred repositories at the branch that ships, and its summary says what was read and what was not.</li>
+<li><strong>Secrets stay out of the report.</strong> Secret-looking values are masked before they reach a results file or the agent's context.</li>
+<li><strong>One method for what counts as a finding.</strong> Every hit is judged by the same three questions and gets one of four verdicts.</li>
+<li><strong>The same report structure every time</strong>, so that two reviews can be compared.</li>
+</ul>
+<p>The skill is installed as a Claude Code plugin, as a skill folder or as an upload: see <a href="/weak-crypto-scan/install/">Install</a>.</p>
+<h2 id="how-to-ask">How to ask</h2>
+<p>Ask in your own words. The skill is picked up for requests like these:</p>
+<ul>
+<li>"Go through <code>api/</code> and tell me where we use weak or outdated crypto. I need a report with what to fix first."</li>
+<li>"Are we still using MD5 or SHA-1 anywhere in this service?"</li>
+<li>"All our backend repos are cloned under <code>~/work/services</code>. Check what is on each main branch for hardcoded keys and switched-off TLS verification."</li>
+<li>"We need a cryptography inventory for the post-quantum readiness questionnaire."</li>
+</ul>
+<h2 id="a-quick-question-gets-a-short-answer">A quick question gets a short answer</h2>
+<p>A narrow question deserves a narrow answer. For something like "are we still using MD5 or SHA-1 in this service?" the skill tells Claude to run the normal scan, pull the hits that concern the question, read each one in context, and reply in the conversation: the direct answer first, then each place with a line on whether it matters and why, then what was checked and what could not be seen.</p>
+<p>The reading does not shrink. "MD5 is used here" is not an answer until it is clear what the hash protects. What is left out is the full report, the fix instructions and the notes on method, which Claude offers instead of including.</p>
+<h2 id="what-claude-does-in-a-full-review">What Claude does in a full review</h2>
+<p>For an audit, a review or a report, the skill sets out six steps.</p>
+<h3 id="1-settle-the-scope">1. Settle the scope</h3>
+<p>Three choices decide what the result means: which code, which commit, and whether to fetch first. The defaults are the folder that holds the repositories, the remote's default branch as last fetched, and no fetch. When the request leaves these open, Claude takes the defaults and says in the report which commit was scanned.</p>
+<h3 id="2-run-the-scanner">2. Run the scanner</h3>
+<p>One run over the whole folder gives one summary and one results file, written outside the repositories. The options are the ones on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h3 id="3-read-the-summary-before-the-hits">3. Read the summary before the hits</h3>
+<p>The summary shows whether the scan covered what was meant: failed and skipped targets, a default branch with almost no files, a clone that has not fetched for weeks, a language without rules. A repository that was not covered is never reported as clean.</p>
+<h3 id="4-triage">4. Triage</h3>
+<p>This is where most of the time goes. Claude reads the <a href="/weak-crypto-scan/guide/">triage guide</a>, then takes one rule at a time:</p>
+<ul>
+<li>Hits of the kind <code>weak</code> are all read. Hits of the kind <code>review</code> are filtered first, and <code>inventory</code> hits show where to read whole files.</li>
+<li>The same helper pasted into many repositories is judged once and listed with every location.</li>
+<li>Code is read at the commit that was scanned, with <code>git show</code>, not from the working copy.</li>
+<li>A file with a hardcoded key is read through the scanner's <code>--mask</code>, so that the value does not land in the agent's context.</li>
+</ul>
+<p>For every hit, Claude has to be able to answer three questions:</p>
+<ol>
+<li><strong>What does it protect?</strong> A password, a session, a payment callback, a download link, or nothing at all.</li>
+<li><strong>Who can reach it?</strong> An unauthenticated endpoint, a logged-in user, another internal service, or only a developer's laptop.</li>
+<li><strong>What does an attacker gain?</strong> Forge a token, recover a password, read data in transit, predict a code. If the honest answer is "nothing", it is not a finding.</li>
+</ol>
+<h3 id="5-check-what-a-regex-cannot-see">5. Check what a regex cannot see</h3>
+<p>A pattern scan of one commit leaves gaps, and the skill names the ones worth closing:</p>
+<ul>
+<li><strong>Another branch.</strong> If fixes may be waiting on a staging or release branch, that branch is scanned too and the two results are compared. A finding fixed on a branch that has not shipped is still live.</li>
+<li><strong>Dependencies.</strong> Old cryptography often sits in a library. Claude reads the versions of crypto-related packages from the lock files and looks them up in a live advisory source, such as <code>npm audit</code>, <code>pip-audit</code> or <code>osv-scanner</code>. Advisory numbers and fixed versions are not quoted from memory.</li>
+<li><strong>The team's own shared library.</strong> Token, password and encryption helpers often live in a library that the same organisation maintains. Claude finds the commit the service pins in its lock file and scans the library at that commit, not at its default branch. The page <a href="/weak-crypto-scan/usage/#a-library-of-your-own-that-the-service-depends-on">Use the scanner</a> shows how.</li>
+<li><strong>Key and secret files.</strong> Keystores are binary, and env files hold secrets without any crypto keyword, so tracked files are also listed by name. File names and key names are reported, never values.</li>
+<li><strong>Whether a committed secret is live.</strong> That decides the severity and usually cannot be known from the code. The question goes to the owner.</li>
+<li><strong>Settings outside the code.</strong> TLS policy on a load balancer, database TLS flags and the key sizes of deployed certificates are named as not covered, unless they were checked another way.</li>
+</ul>
+<h3 id="6-report">6. Report</h3>
+<p>The report leads with the verified findings by severity. Raw hit counts go in a coverage note at the end. Each finding has its location, what the code does, what an attacker gains, the fix, and how it was checked. If the project has a report format of its own, Claude uses that. Otherwise it uses the template that ships with the skill.</p>
+<h2 id="the-four-verdicts">The four verdicts</h2>
+<p>Every hit that was read gets one verdict.</p>
+<div class="table-wrap" role="group" aria-label="Table: Verdict; Meaning" tabindex="0"><table>
+<thead><tr><th scope="col">Verdict</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>Finding</td><td>weak, and it protects something. Rated with the severity guide</td></tr>
+<tr><td>Forced by a third party</td><td>a provider's API demands MD5 or SHA-1 signatures, or an old server only speaks a legacy cipher. Reported apart, with the constraint named</td></tr>
+<tr><td>Not a finding</td><td>no security purpose, test or sample code, dead code. Kept as a count with the reason, so the reader can see it was looked at</td></tr>
+<tr><td>Needs the owner</td><td>the code cannot settle it, for example whether a committed key is still in use. The report says exactly what is unknown</td></tr>
+</tbody>
+</table></div>
+<p>The rule the skill sets is short: never report a weakness that was not read in context, and never raise a severity to make a report look fuller.</p>
+<h2 id="what-a-report-looks-like">What a report looks like</h2>
+<p>The template has these sections, in this order: a summary with counts by severity, the findings, what is forced by a third party, open questions for owners, what was checked and is not a finding, dependencies, anything noticed outside cryptography, coverage, and a recommended order of work.</p>
+<p>Four answers from test runs are in the repository exactly as they were written, with what a reviewer found wrong with them: <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.1/examples/README.md">examples</a>. One of them, written with an earlier version of the skill, is the report whose findings are listed on the <a href="/weak-crypto-scan/#from-41-raw-hits-to-8-findings">overview</a>. It can also be read on this site: <a href="/weak-crypto-scan/example-report/">an example report</a>.</p>
+<h2 id="how-secrets-are-handled">How secrets are handled</h2>
+<ul>
+<li>The scanner masks secret-looking values (<code>&lt;redacted:N&gt;</code>) in its output. Masking is pattern-based and best effort, so the output file is still treated as sensitive.</li>
+<li>A secret is referred to by where it is and what it is called, such as <code>config/app.js:12</code> or "the <code>JWT_SECRET</code> fallback". Its value is never pasted into a report, a ticket, a commit message or a reply, not even partly.</li>
+<li>Files that hold secrets are read through <code>--mask</code>.</li>
+</ul>
+<p>Keep one thing in mind with any AI agent: what it reads goes to its model provider, as with any other task you give it. The scanner itself sends your code nowhere. More on this under <a href="/weak-crypto-scan/usage/#secrets-in-the-output">Secrets in the output</a>.</p>
+<h2 id="how-long-it-takes">How long it takes</h2>
+<p>The scanner takes seconds for a repository. A full review by Claude took 12 to 27 minutes in the four test runs behind the examples, and those projects are very small. A review by an agent uses model time, which you pay for in the usual way.</p>
+<h2 id="can-claude-not-do-this-without-a-skill">Can Claude not do this without a skill?</h2>
+<p>On small projects, mostly yes. In the project's first test round (three cases, one run each) Claude found nearly every planted weakness on its own: 30 of 32 checks passed without the skill and 31 with it, which is within noise, and in two places the runs without the skill dug deeper. The one check that separated them was about secrets: the report written without the skill quoted the first characters of two hardcoded values, and the one written with it gave file and line only.</p>
+<p>What the skill is for is the part small samples cannot show, which is the list at the top of this page.</p>
+<h2 id="you-do-not-need-claude-for-any-of-this">You do not need Claude for any of this</h2>
+<p>The scanner is an ordinary command-line tool, and the <a href="/weak-crypto-scan/guide/">triage guide</a> is written so that a person can follow it too. The <a href="/weak-crypto-scan/rules/">rule pages</a> say for each rule when a hit matters and what to do instead.</p>
+</div>
+</article>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/pages/weak-crypto-scan/claude-skill.md">source of this page</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/" aria-current="page">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

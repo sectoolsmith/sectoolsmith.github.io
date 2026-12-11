@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crypto.timingSafeEqual and compare_digest: what to check</title>
+<meta name="description" content="crypto.timingSafeEqual, hmac.compare_digest or hash_equals already in use: what such a hit tells you, and the mistakes still possible around the call.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/timing-good/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="crypto.timingSafeEqual and compare_digest: what to check">
+<meta property="og:description" content="crypto.timingSafeEqual, hmac.compare_digest or hash_equals already in use: what such a hit tells you, and the mistakes still possible around the call.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/timing-good/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"TIMING_GOOD","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/timing-good/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"crypto.timingSafeEqual and compare_digest: what to check","description":"crypto.timingSafeEqual, hmac.compare_digest or hash_equals already in use: what such a hit tells you, and the mistakes still possible around the call.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/timing-good/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/timing-good/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">TIMING_GOOD</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">TIMING_GOOD</span><span class="visually-hidden">: </span>crypto.timingSafeEqual and compare_digest: what to check</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-good">good</span> the safe primitive is already in use</dd></div>
+<div><dt>What a hit means</dt><dd>constant-time comparison in use (timingSafeEqual, hmac.compare_digest, hash_equals, MessageDigest.isEqual, ConstantTimeCompare, secure_compare, FixedTimeEquals)</dd></div>
+<div><dt>Languages</dt><dd>JavaScript, TypeScript, Python, PHP, Java, Kotlin, C#, Go, Ruby</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/signatures/">Signatures and comparisons</a></dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#what-a-hit-tells-you">What a hit tells you</a></li>
+<li><a href="#what-to-check">What to check</a></li>
+<li><a href="#what-the-rule-matches">What the rule matches</a></li>
+<li><a href="#run-this-rule-alone">Run this rule alone</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>TIMING_GOOD</code> marks the places where code compares secrets in constant time: <code>crypto.timingSafeEqual</code> in Node.js, <code>hmac.compare_digest</code> in Python, <code>hash_equals</code> in PHP, <code>MessageDigest.isEqual</code> in Java, <code>subtle.ConstantTimeCompare</code> and <code>hmac.Equal</code> in Go, <code>secure_compare</code> in Ruby, <code>CryptographicOperations.FixedTimeEquals</code> in .NET and Django's <code>constant_time_compare</code>. It also lists imports of the <code>tsscmp</code> and <code>safe-compare</code> packages. The rule's kind is <code>good</code>: a hit is not a lead to chase.</p>
+<h2 id="what-a-hit-tells-you">What a hit tells you</h2>
+<ul>
+<li><strong>The team knows the right call.</strong> When the same repository also has <a class="rule-ref" href="/weak-crypto-scan/rules/sig-compare/"><code>SIG_COMPARE</code></a> hits, the fix is usually a one-line change to a call that is already used elsewhere, and a report can say so.</li>
+<li><strong>Where signatures and tokens are checked.</strong> The hits are a map of the code that verifies webhooks, callbacks, signed links and API keys. That code is worth reading end to end.</li>
+</ul>
+<p>To leave these hits out of a scan, pass <code>--skip-rules TIMING_GOOD</code>. <code>--skip-rules '*_GOOD'</code> drops <a class="rule-ref" href="/weak-crypto-scan/rules/csprng-good/"><code>CSPRNG_GOOD</code></a> as well.</p>
+<h2 id="what-to-check">What to check</h2>
+<ul>
+<li><strong>Every route uses it.</strong> A helper with a constant-time compare does not mean that every handler calls the helper. Compare the hits with the webhook and callback routes.</li>
+<li><strong>The check cannot be skipped.</strong> The handler should reject a request with no signature header, sign the raw request body and not a re-serialised object, and load the key from configuration rather than a literal. A constant-time compare of the wrong bytes protects nothing.</li>
+<li><strong>Lengths and types.</strong> Node's <code>timingSafeEqual</code> throws when the two inputs differ in byte length, so the code needs a length check first, or a malformed header turns into an exception. Python's <code>compare_digest</code> needs two values of the same type: two ASCII strings or two bytes-like objects.</li>
+<li><strong>The surrounding code.</strong> Node's documentation warns that <code>timingSafeEqual</code> does not make the code around it timing-safe. Read the lines before and after the call.</li>
+<li><strong>The name alone.</strong> The pattern matches names such as <code>secure_compare</code> wherever they appear, so a project's own function with that name is listed too, even when it only does <code>a === b</code>. Check what it does.</li>
+</ul>
+<h2 id="what-the-rule-matches">What the rule matches</h2>
+<p>These lines come from the scanner's self-test, which runs on every release with both regex engines. The rule has to match each line in the first block.</p>
+<p class="sample-label">Matched</p>
+<pre class="samples" tabindex="0"><code>crypto.timingSafeEqual(a, b)
+if hmac.compare_digest(sig, expected):
+if (hash_equals($expected, $sig)) {</code></pre>
+<details>
+<summary>The pattern</summary>
+<pre class="regex" tabindex="0"><code>timingSafeEqual|compare_digest|\bhash_equals\(|MessageDigest\.isEqual|ConstantTimeCompare|\bhmac\.Equal\(|secure_compare|FixedTimeEquals|constant_time_compare|&lt;Q&gt;(tsscmp|safe-compare)&lt;Q&gt;</code></pre>
+<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+</details>
+<h2 id="run-this-rule-alone">Run this rule alone</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules TIMING_GOOD --out /tmp/timing-good-hits.tsv</code></pre>
+<p>Or pick its rows out of a scan you already have. The rule name is the second column of the output file:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "TIMING_GOOD"' /tmp/weak-crypto-findings.tsv</code></pre>
+<p>All options are on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/sig-compare/"><code>SIG_COMPARE</code></a></td><td><span class="badge badge-review">review</span></td><td>signature / HMAC / hash compared with ==, ===, .equals(, strcmp( or bytes.Equal( (not constant time; also check the signature is verified at all)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/sign/"><code>SIGN</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>createSign / createVerify / crypto.sign / crypto.verify (check the digest algorithm)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-literal/"><code>KEY_LITERAL</code></a></td><td><span class="badge badge-weak">weak</span></td><td>string literal passed where a key or password belongs (createHmac, createCipheriv, jwt.sign / verify, CryptoJS, pbkdf2 / scrypt, AES.new, Fernet, SecretKeySpec, aes.NewCipher, hash_hmac, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hmac-weak/"><code>HMAC_WEAK</code></a></td><td><span class="badge badge-weak">weak</span></td><td>HMAC-MD5 or HMAC-SHA1 through crypto.createHmac</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/csprng-good/"><code>CSPRNG_GOOD</code></a></td><td><span class="badge badge-good">good</span></td><td>CSPRNG in use: randomBytes / randomInt / randomUUID / getRandomValues, SecureRandom, Python secrets / os.urandom, Go crypto/rand, PHP random_bytes / random_int, .NET RandomNumberGenerator</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/signatures/">Signatures and comparisons</a> in the triage guide.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://nodejs.org/api/crypto.html">Node.js crypto: timingSafeEqual</a></li>
+<li><a href="https://docs.python.org/3/library/hmac.html">Python hmac: compare_digest</a></li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/key-assign/"><span>Previous</span>KEY_ASSIGN</a>
+<a class="next" href="/weak-crypto-scan/rules/sig-compare/"><span>Next</span>SIG_COMPARE</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/TIMING_GOOD.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

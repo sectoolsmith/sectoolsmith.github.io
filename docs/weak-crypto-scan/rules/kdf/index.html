@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bcrypt cost, PBKDF2 iterations: is the work factor enough?</title>
+<meta name="description" content="bcrypt cost, PBKDF2 iterations, scrypt and Argon2 parameters: how to judge the algorithm and work factor at each password-hashing call, and what to use.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/kdf/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="bcrypt cost, PBKDF2 iterations: is the work factor enough?">
+<meta property="og:description" content="bcrypt cost, PBKDF2 iterations, scrypt and Argon2 parameters: how to judge the algorithm and work factor at each password-hashing call, and what to use.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/kdf/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"KDF","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/kdf/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"bcrypt cost, PBKDF2 iterations: is the work factor enough?","description":"bcrypt cost, PBKDF2 iterations, scrypt and Argon2 parameters: how to judge the algorithm and work factor at each password-hashing call, and what to use.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/kdf/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/kdf/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">KDF</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">KDF</span><span class="visually-hidden">: </span>bcrypt cost, PBKDF2 iterations: is the work factor enough?</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-review">review</span> depends on what the value is used for</dd></div>
+<div><dt>What a hit means</dt><dd>password hashing and key derivation: pbkdf2, scrypt, argon2, bcrypt cost / salt rounds, PBEKeySpec, SecretKeyFactory, *PasswordEncoder, Rfc2898DeriveBytes (check the algorithm and the work factor)</dd></div>
+<div><dt>Languages</dt><dd>JavaScript, TypeScript, Python, Java, Kotlin, C#, Go, PHP, Ruby</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/password-hashing/">Password hashing and key derivation</a></dd></div>
+<div><dt>Weakness</dt><dd><a href="https://cwe.mitre.org/data/definitions/916.html">CWE-916</a>: Use of Password Hash With Insufficient Computational Effort</dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#when-a-hit-is-a-finding">When a hit is a finding</a></li>
+<li><a href="#when-it-is-harmless">When it is harmless</a></li>
+<li><a href="#what-to-do-instead">What to do instead</a></li>
+<li><a href="#what-the-rule-cannot-see">What the rule cannot see</a></li>
+<li><a href="#what-the-rule-matches">What the rule matches</a></li>
+<li><a href="#run-this-rule-alone">Run this rule alone</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>KDF</code> finds password hashing and key derivation: <code>pbkdf2</code> and <code>scrypt</code> calls, <code>argon2</code>, bcrypt's <code>hash</code>, <code>genSalt</code> and <code>gensalt</code>, salt-round constants such as <code>SALT_ROUNDS</code>, Java's <code>PBEKeySpec</code>, <code>SecretKeyFactory.getInstance</code> and Spring's <code>*PasswordEncoder</code>, .NET's <code>Rfc2898DeriveBytes</code> and <code>PasswordDeriveBytes</code>, Go's <code>GenerateFromPassword</code> and <code>pbkdf2.Key</code>, PHP's <code>hash_pbkdf2</code> and Ruby's <code>BCrypt::</code>. The rule's kind is <code>review</code>. Read each hit for two things: the algorithm and the work factor, such as the bcrypt cost or the PBKDF2 iteration count.</p>
+<h2 id="when-a-hit-is-a-finding">When a hit is a finding</h2>
+<ul>
+<li><strong>bcrypt with a cost below 10.</strong> A cost of 12 or more is a reasonable target. Look for the number in the call, a constant or the configuration. When the code pre-hashes or joins values before bcrypt, keep in mind that bcrypt reads only the first 72 bytes.</li>
+<li><strong>PBKDF2 with a low iteration count.</strong> A few thousand iterations is a finding. In Java the digest is in the algorithm name (<code>PBKDF2WithHmacSHA1</code>) and the count in the <code>PBEKeySpec</code>. PBKDF2 over HMAC-SHA1 is not broken by SHA-1's collisions, so judge the count, against the current figure in the OWASP cheat sheet. In .NET, <code>new Rfc2898DeriveBytes(password, salt)</code> with no further arguments uses HMAC-SHA1 and 1,000 iterations, which is a finding; Microsoft marks the constructors obsolete in favour of the static <code>Rfc2898DeriveBytes.Pbkdf2</code>.</li>
+<li><strong>scrypt or Argon2 with toy cost parameters</strong> copied from a tutorial.</li>
+<li><strong>Deprecated or unmaintained wrappers</strong>: <code>bcrypt-nodejs</code>, PBKDF1 (<code>PasswordDeriveBytes</code> in .NET), <code>PBEWithMD5AndDES</code>.</li>
+<li><strong>Encoders that are weak or do nothing</strong>: Spring's <code>NoOpPasswordEncoder</code> (plain text), <code>Md5PasswordEncoder</code>, <code>ShaPasswordEncoder</code> and <code>StandardPasswordEncoder</code>.</li>
+<li><strong>A hardcoded or shared salt.</strong> A literal shows up under <a class="rule-ref" href="/weak-crypto-scan/rules/key-literal/"><code>KEY_LITERAL</code></a> or <a class="rule-ref" href="/weak-crypto-scan/rules/hard-key/"><code>HARD_KEY</code></a>. One salt for all users defeats the purpose of salting. A <a class="rule-ref" href="/weak-crypto-scan/rules/key-literal/"><code>KEY_LITERAL</code></a> hit on PHP's <code>hash_pbkdf2('sha256', ...)</code> is only the algorithm name, so check the salt argument itself.</li>
+</ul>
+<h2 id="when-it-is-harmless">When it is harmless</h2>
+<ul>
+<li>Current algorithms with current parameters.</li>
+<li>Migration code that verifies with an old scheme and re-hashes at login. That is good practice. Report how many accounts could still be on the old scheme only if you can see it.</li>
+<li>An import or a <code>PasswordEncoder</code> declaration with nothing configured on it.</li>
+</ul>
+<h2 id="what-to-do-instead">What to do instead</h2>
+<p>Use Argon2id, scrypt or bcrypt through a maintained library, with the parameters from the OWASP Password Storage Cheat Sheet. In Python, with the standard library:</p>
+<pre data-lang="python" tabindex="0"><code class="language-python">import hashlib, hmac, os   # Apple's /usr/bin/python3 has no hashlib.scrypt: use a Python built with OpenSSL
+
+N, R, P = 2**17, 8, 1    # 128 MiB for each hash. maxmem below is the ceiling: raise it with the cost
+
+def hash_password(password: str) -&gt; str:
+    salt = os.urandom(16)
+    key = hashlib.scrypt(password.encode(), salt=salt, n=N, r=R, p=P, maxmem=2**30, dklen=32)
+    return f"scrypt${N},{R},{P}${salt.hex()}${key.hex()}"
+
+def check_password(password: str, stored: str) -&gt; bool:
+    _, cost, salt, key = stored.split("$")
+    n, r, p = map(int, cost.split(","))
+    actual = hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt), n=n, r=r, p=p, maxmem=2**30, dklen=32)
+    return hmac.compare_digest(actual, bytes.fromhex(key))</code></pre>
+<p>Store the algorithm and parameters with each hash, as the string above does, so that old and new can coexist. Re-hash at the next login, write only the new format, then remove the old scheme. <a href="/weak-crypto-scan/migrate-password-hashes/">Migrating password hashes</a> covers stored MD5 or SHA-1 hashes.</p>
+<h2 id="what-the-rule-cannot-see">What the rule cannot see</h2>
+<ul>
+<li>PHP's <code>password_hash</code> (under <a class="rule-ref" href="/weak-crypto-scan/rules/php-crypto/"><code>PHP_CRYPTO</code></a>) and Django's <code>Argon2PasswordHasher</code>.</li>
+<li>passlib's <code>CryptContext(...)</code> and Werkzeug's <code>generate_password_hash(...)</code>. The calls fire no rule unless the line names <code>argon2</code> (listed here); <code>passlib</code>, <code>werkzeug.security</code> or a <code>pbkdf2_sha...</code> scheme (under <a class="rule-ref" href="/weak-crypto-scan/rules/py-crypto/"><code>PY_CRYPTO</code></a>); or a quoted weak hash name such as <code>'md5'</code> (under <a class="rule-ref" href="/weak-crypto-scan/rules/hash-name/"><code>HASH_NAME</code></a>). passlib's <code>bcrypt.using(rounds=...).hash(</code> is missed, though <code>bcrypt.hash(</code> fires here. Their imports are listed under <a class="rule-ref" href="/weak-crypto-scan/rules/py-crypto/"><code>PY_CRYPTO</code></a>: follow each to the call that sets the scheme and its cost.</li>
+<li>A work factor kept in another file. Follow the variable.</li>
+</ul>
+<h2 id="what-the-rule-matches">What the rule matches</h2>
+<p>These lines come from the scanner's self-test, which runs on every release with both regex engines. The rule has to match each line in the first block.</p>
+<p class="sample-label">Matched</p>
+<pre class="samples" tabindex="0"><code>bcrypt.hashSync(pw, 4)
+crypto.pbkdf2Sync(pw, salt, 1000, 32, 'sha1')
+const SALT_ROUNDS = 5
+hashed = bcrypt.hashpw(pw, bcrypt.gensalt(4))
+PasswordEncoder enc = new Md5PasswordEncoder();
+SecretKeyFactory f = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1");</code></pre>
+<details>
+<summary>The pattern</summary>
+<pre class="regex" tabindex="0"><code>pbkdf2(Sync)?\(|scrypt(Sync)?\(|argon2|bcrypt\w*\.(hash|hashSync|genSalt|genSaltSync)\(|genSaltSync\(|(?i:salt_?rounds)|SALT_WORK_FACTOR|bcrypt-nodejs|gensalt\(|hashpw\(|pbkdf2_hmac|PBKDF2(HMAC)?\(|hash_pbkdf2\(|GenerateFromPassword\(|\b(pbkdf2|scrypt)\.Key\(|PBEKeySpec\(|PasswordEncoder\b|BCrypt::|Rfc2898DeriveBytes|PasswordDeriveBytes|SecretKeyFactory\.getInstance\(</code></pre>
+<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+</details>
+<h2 id="run-this-rule-alone">Run this rule alone</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules KDF --out /tmp/kdf-hits.tsv</code></pre>
+<p>Or pick its rows out of a scan you already have. The rule name is the second column of the output file:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "KDF"' /tmp/weak-crypto-findings.tsv</code></pre>
+<p>All options are on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/py-hash/"><code>PY_HASH</code></a></td><td><span class="badge badge-weak">weak</span></td><td>Python MD5 / SHA-1: hashlib.md5 / sha1, digestmod, cryptography hashes.MD5 / SHA1, PyCrypto MD5.new / SHA.new, Django MD5 / SHA1 password hashers</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hash-other/"><code>HASH_OTHER</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>every createHash / createHmac call (what is each hash used for? a fast hash on a password is a finding)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-literal/"><code>KEY_LITERAL</code></a></td><td><span class="badge badge-weak">weak</span></td><td>string literal passed where a key or password belongs (createHmac, createCipheriv, jwt.sign / verify, CryptoJS, pbkdf2 / scrypt, AES.new, Fernet, SecretKeySpec, aes.NewCipher, hash_hmac, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hard-key/"><code>HARD_KEY</code></a></td><td><span class="badge badge-weak">weak</span></td><td>secret / key / salt / IV-like name assigned a string literal</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/php-crypto/"><code>PHP_CRYPTO</code></a></td><td><span class="badge badge-review">review</span></td><td>PHP mcrypt_*, openssl_encrypt / decrypt, password_hash, crypt, mt_rand, uniqid, str_shuffle, crc32, hash('md5' / 'sha1', ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/java-dotnet-crypto/"><code>JAVA_DOTNET_CRYPTO</code></a></td><td><span class="badge badge-review">review</span></td><td>Java / Kotlin / C#: MD5 or SHA-1 digests, DES / RC4 / ECB / default-mode ciphers, java.util.Random / ThreadLocalRandom / RandomStringUtils / System.Random, trust-all TLS and custom hostname verifiers, old protocol versions, ASP.NET machineKey algorithms (new Random( also matches JavaScript PRNG libraries)</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/password-hashing/">Password hashing and key derivation</a> in the triage guide. Replacements for the common weak choices are in one table: <a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP Password Storage Cheat Sheet</a></li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.rfc2898derivebytes">Microsoft Learn: Rfc2898DeriveBytes</a></li>
+<li><a href="https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html">Spring Security: Password Storage</a></li>
+<li><a href="https://cwe.mitre.org/data/definitions/916.html">CWE-916: Use of Password Hash With Insufficient Computational Effort</a></li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/sig-alg-weak/"><span>Previous</span>SIG_ALG_WEAK</a>
+<a class="next" href="/weak-crypto-scan/rules/math-random/"><span>Next</span>MATH_RANDOM</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/KDF.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

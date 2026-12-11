@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>md5() and sha1() calls in PHP, SQL and JavaScript | weak-crypto-scan</title>
+<meta name="description" content="md5($password), sha1() and SQL MD5() calls in PHP, JavaScript and SQL: when the hash is a finding, when it is harmless, and the password_hash fix.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/md5-call/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="md5() and sha1() calls in PHP, SQL and JavaScript">
+<meta property="og:description" content="md5($password), sha1() and SQL MD5() calls in PHP, JavaScript and SQL: when the hash is a finding, when it is harmless, and the password_hash fix.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/md5-call/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"MD5_CALL","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/md5-call/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"md5() and sha1() calls in PHP, SQL and JavaScript","description":"md5($password), sha1() and SQL MD5() calls in PHP, JavaScript and SQL: when the hash is a finding, when it is harmless, and the password_hash fix.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/md5-call/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/md5-call/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">MD5_CALL</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">MD5_CALL</span><span class="visually-hidden">: </span>md5() and sha1() calls in PHP, SQL and JavaScript</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-weak">weak</span> usually a real problem, or needs a stated reason</dd></div>
+<div><dt>What a hit means</dt><dd>bare md5( / sha1( call (JavaScript helpers, PHP built-ins, SQL) and node-forge md.md5 / md.sha1</dd></div>
+<div><dt>Languages</dt><dd>PHP, JavaScript, TypeScript, SQL</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/hashing/">Hashing</a></dd></div>
+<div><dt>Weakness</dt><dd><a href="https://cwe.mitre.org/data/definitions/328.html">CWE-328</a>: Use of Weak Hash<br><a href="https://cwe.mitre.org/data/definitions/916.html">CWE-916</a>: Use of Password Hash With Insufficient Computational Effort</dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#when-a-hit-is-a-finding">When a hit is a finding</a></li>
+<li><a href="#when-it-is-harmless">When it is harmless</a></li>
+<li><a href="#what-to-do-instead">What to do instead</a></li>
+<li><a href="#what-the-rule-cannot-see">What the rule cannot see</a></li>
+<li><a href="#what-the-rule-matches">What the rule matches</a></li>
+<li><a href="#run-this-rule-alone">Run this rule alone</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>MD5_CALL</code> finds bare calls to <code>md5(</code>, <code>MD5(</code>, <code>sha1(</code> and <code>SHA1(</code>: PHP's built-in <code>md5()</code> and <code>sha1()</code>, JavaScript helpers from packages such as <code>md5</code>, and the SQL functions of the same name. It also finds node-forge's <code>forge.md.md5.create()</code> and <code>forge.md.sha1.create()</code>. The rule's kind is <code>weak</code>. MD5 collisions are practical and SHA-1 collisions have been demonstrated, but what matters is what the hash protects. Ask of each hit: what does the code trust this value for?</p>
+<h2 id="when-a-hit-is-a-finding">When a hit is a finding</h2>
+<ul>
+<li><strong>Passwords, PINs or security answers.</strong> <code>md5($password)</code> and <code>SELECT ... WHERE password = MD5(?)</code> store passwords with a hash that can be tried billions of times a second. A salt does not change that.</li>
+<li><strong>Signatures and integrity checks over input an attacker picks</strong>: a document, a download, a licence file.</li>
+<li><strong>Tokens from guessable input</strong>, such as <code>md5($email . time())</code> for a reset link. Report it as a predictable token, because a stronger hash would not fix it. <a class="rule-ref" href="/weak-crypto-scan/rules/date-token/"><code>DATE_TOKEN</code></a> often fires on the same line.</li>
+<li><strong>Home-made MACs</strong> such as <code>md5($secret . $message)</code>, which can be extended without the secret.</li>
+</ul>
+<h2 id="when-it-is-harmless">When it is harmless</h2>
+<ul>
+<li>Cache keys, ETags, file de-duplication and Gravatar URLs, where nobody gains from a collision.</li>
+<li>A payment gateway or other provider that dictates an MD5 signature. Report it as forced by a third party and name the provider, then check the team's own comparison and key.</li>
+<li>Tests, fixtures and seed scripts that do not ship.</li>
+</ul>
+<h2 id="what-to-do-instead">What to do instead</h2>
+<p>In PHP, <code>password_hash</code> and <code>password_verify</code> for passwords, and <code>hash_hmac</code> with <code>hash_equals</code> when a key is involved:</p>
+<pre data-lang="php" tabindex="0"><code class="language-php">$hash = password_hash($password, PASSWORD_DEFAULT);
+if (password_verify($input, $hash)) {
+    // signed in
+}
+
+$key = getenv('WEBHOOK_KEY');
+if ($key === false || strlen($key) &lt; 32) {
+    throw new RuntimeException('WEBHOOK_KEY is missing or too short');
+}
+$mac = hash_hmac('sha256', $payload, $key);
+$valid = is_string($receivedMac) &amp;&amp; hash_equals($mac, $receivedMac);</code></pre>
+<p>The key check matters: <code>getenv</code> returns <code>false</code> for a missing variable, and an empty key would accept MACs anyone can compute. <code>password_hash</code> is listed under <a class="rule-ref" href="/weak-crypto-scan/rules/php-crypto/"><code>PHP_CRYPTO</code></a>, which is expected.</p>
+<p><code>password_hash</code> output can grow, so the PHP manual suggests a column of 255 bytes. Existing MD5 passwords need a migration: check the old hash at login, store the new one, and drop the old scheme when nobody is left on it. <a href="/weak-crypto-scan/migrate-password-hashes/">Migrating password hashes</a> shows how to do it without a mass reset. In MySQL, <code>SHA2(value, 256)</code> replaces <code>MD5()</code> and <code>SHA1()</code> for integrity, but not for passwords. In JavaScript, use <code>crypto.createHash('sha256')</code>.</p>
+<h2 id="what-the-rule-cannot-see">What the rule cannot see</h2>
+<ul>
+<li><strong>Method calls in JavaScript.</strong> <code>utils.md5(value)</code> and <code>helper.md5(value)</code> are left out on purpose, and so are names such as <code>getMd5(</code> or <code>md5Hex(</code>. PHP method calls such as <code>$this-&gt;md5(</code> and <code>Hash::md5(</code> still fire the rule, so open the helper and see what it hashes.</li>
+<li><strong>Other PHP forms.</strong> <code>md5_file()</code> is not matched, and <code>hash('md5', ...)</code> is reported under <a class="rule-ref" href="/weak-crypto-scan/rules/php-crypto/"><code>PHP_CRYPTO</code></a>.</li>
+<li><strong>Python by accident.</strong> After <code>from hashlib import md5</code>, the call <code>md5(data)</code> fires this rule, not <a class="rule-ref" href="/weak-crypto-scan/rules/py-hash/"><code>PY_HASH</code></a>. Judge it the same way.</li>
+</ul>
+<h2 id="what-the-rule-matches">What the rule matches</h2>
+<p>These lines come from the scanner's self-test, which runs on every release with both regex engines. The rule has to match each line in the first block and leave each line in the second block alone.</p>
+<p class="sample-label">Matched</p>
+<pre class="samples" tabindex="0"><code>const sig = md5(payload + key)
+$hash = md5($password);
+var md = forge.md.md5.create();</code></pre>
+<p class="sample-label">Left alone</p>
+<pre class="samples" tabindex="0"><code>helper.md5(value)</code></pre>
+<details>
+<summary>The pattern</summary>
+<pre class="regex" tabindex="0"><code>(?&lt;![\w.'\"`/-])(md5|MD5|sha1|SHA1)\s*\(|\bmd\.(md5|sha1)\.create\(</code></pre>
+<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+</details>
+<h2 id="run-this-rule-alone">Run this rule alone</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules MD5_CALL --out /tmp/md5-call-hits.tsv</code></pre>
+<p>Or pick its rows out of a scan you already have. The rule name is the second column of the output file:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "MD5_CALL"' /tmp/weak-crypto-findings.tsv</code></pre>
+<p>All options are on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/md5-lib/"><code>MD5_LIB</code></a></td><td><span class="badge badge-review">review</span></td><td>import of a standalone hash library (md5, sha1, js-sha256, object-hash, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hash-md5/"><code>HASH_MD5</code></a></td><td><span class="badge badge-weak">weak</span></td><td>MD5 through crypto.createHash</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/php-crypto/"><code>PHP_CRYPTO</code></a></td><td><span class="badge badge-review">review</span></td><td>PHP mcrypt_*, openssl_encrypt / decrypt, password_hash, crypt, mt_rand, uniqid, str_shuffle, crc32, hash('md5' / 'sha1', ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/kdf/"><code>KDF</code></a></td><td><span class="badge badge-review">review</span></td><td>password hashing and key derivation: pbkdf2, scrypt, argon2, bcrypt cost / salt rounds, PBEKeySpec, SecretKeyFactory, *PasswordEncoder, Rfc2898DeriveBytes (check the algorithm and the work factor)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/date-token/"><code>DATE_TOKEN</code></a></td><td><span class="badge badge-review">review</span></td><td>token / OTP / secret-like name assigned from a timestamp, or a hash fed with the clock: md5(uniqid()), sha256(email + Date.now()) (predictable when the result is used as a token)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/sig-compare/"><code>SIG_COMPARE</code></a></td><td><span class="badge badge-review">review</span></td><td>signature / HMAC / hash compared with ==, ===, .equals(, strcmp( or bytes.Equal( (not constant time; also check the signature is verified at all)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hash-name/"><code>HASH_NAME</code></a></td><td><span class="badge badge-review">review</span></td><td>MD5 / SHA-1 / MD4 / RIPEMD-160 named in a string literal, where the algorithm is passed as a value (WebCrypto subtle.digest('SHA-1'), { hash: 'SHA-1' }, a config constant, SQL HASHBYTES)</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/hashing/">Hashing</a> in the triage guide. Replacements for the common weak choices are in one table: <a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.php.net/manual/en/function.md5.php">PHP manual: md5</a></li>
+<li><a href="https://www.php.net/manual/en/function.password-hash.php">PHP manual: password_hash</a></li>
+<li><a href="https://dev.mysql.com/doc/refman/en/encryption-functions.html">MySQL: Encryption and Compression Functions</a></li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/md5-lib/"><span>Previous</span>MD5_LIB</a>
+<a class="next" href="/weak-crypto-scan/rules/hash-name/"><span>Next</span>HASH_NAME</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/MD5_CALL.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

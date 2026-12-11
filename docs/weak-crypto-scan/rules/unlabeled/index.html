@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What an UNLABELED row means in weak-crypto-scan output</title>
+<meta name="description" content="Why a scan row can carry no rule name: git grep and Python&#x27;s regex engine disagree on a line. What that means, and how to read and judge the line by hand.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/unlabeled/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="What an UNLABELED row means in weak-crypto-scan output">
+<meta property="og:description" content="Why a scan row can carry no rule name: git grep and Python&#x27;s regex engine disagree on a line. What that means, and how to read and judge the line by hand.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/unlabeled/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"UNLABELED","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/unlabeled/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What an UNLABELED row means in weak-crypto-scan output","description":"Why a scan row can carry no rule name: git grep and Python's regex engine disagree on a line. What that means, and how to read and judge the line by hand.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/unlabeled/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/unlabeled/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">UNLABELED</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">UNLABELED</span><span class="visually-hidden">: </span>What an UNLABELED row means in weak-crypto-scan output</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-review">review</span> a marker the scanner adds itself, not a rule of the pack</dd></div>
+<div><dt>What a hit means</dt><dd>git matched the line but no rule could be named for it (regex engine difference): read it by hand</dd></div>
+<div><dt>Languages</dt><dd>Any</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/#pseudo-rules">Pseudo-rules</a></dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#what-a-hit-tells-you">What a hit tells you</a></li>
+<li><a href="#what-to-check">What to check</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>UNLABELED</code> is not a rule of the pack. The scanner adds it itself. A scan works in two steps: by default <code>git grep -P</code> finds the lines that match any rule, and then the scanner names the rules that match each of those lines with Python's own regular-expression engine. When the first step matched a line and the second step names no rule for it, the row is labelled <code>UNLABELED</code>. The two engines do not treat every pattern exactly alike, and this marker is where such a difference shows. It is rare. Treat it as <code>review</code>.</p>
+<h2 id="what-a-hit-tells-you">What a hit tells you</h2>
+<ul>
+<li><strong>Something in the line looked like one of the rules to git's engine.</strong> The line is a lead like any other, only without a name.</li>
+<li><strong>Not which rule, and not why.</strong> The row holds the file, the line number and the text, with secret-looking values masked as in every other row. Nothing more is known about it.</li>
+<li><strong>Nothing about the code's quality.</strong> The marker comes from how the scanner works, not from anything wrong in the line.</li>
+</ul>
+<h2 id="what-to-check">What to check</h2>
+<ol>
+<li><strong>Read the line by hand.</strong> Compare it with the rule list (<code>--list-rules</code>) and decide which rule it resembles: a hash name, a cipher, a key, a random call.</li>
+<li><strong>Then judge it as that rule's page says.</strong> The verdict follows the rule it resembles, not the marker.</li>
+<li><strong>Read the file around it with <code>--mask</code></strong> if the line sits near keys or passwords, so that their values are masked while you read.</li>
+<li><strong>Run the scan again with <code>--engine python</code></strong> if you want a second view. With that option the scanner uses Python's engine for both steps, so the two runs can be compared line by line with <code>--diff</code>.</li>
+</ol>
+<p>If a made-up line of the same shape reproduces it, it is worth an issue on the project, as a rule that misses or matches in the wrong place is a bug there. Never paste a real secret into an issue.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/crypto-fn/"><code>CRYPTO_FN</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>home-made encrypt / decrypt / hashPassword / generateToken / generateOtp / randomString style function (best place to start reading)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hash-name/"><code>HASH_NAME</code></a></td><td><span class="badge badge-review">review</span></td><td>MD5 / SHA-1 / MD4 / RIPEMD-160 named in a string literal, where the algorithm is passed as a value (WebCrypto subtle.digest('SHA-1'), { hash: 'SHA-1' }, a config constant, SQL HASHBYTES)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-algo/"><code>CIPHER_ALGO</code></a></td><td><span class="badge badge-review">review</span></td><td>cipher name in a string literal (des, 3des, rc4, blowfish, aes-*-ecb/cbc/gcm, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-assign/"><code>KEY_ASSIGN</code></a></td><td><span class="badge badge-review">review</span></td><td>name ending in 'key' assigned a long random-looking literal: an encryption key, an API key or a public identifier, so decide which (names that say site / public / publishable key are left out)</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/#pseudo-rules">Pseudo-rules</a> in the triage guide.</p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/longline/"><span>Previous</span>LONGLINE</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/UNLABELED.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,185 @@
+{
+  "base_url": "https://sectoolsmith.github.io",
+  "lang": "en-GB",
+  "site_name": "sectoolsmith",
+  "site_tagline": "Small, tested security tools for developers and AI coding agents",
+  "org_url": "https://github.com/sectoolsmith",
+  "site_repo": "https://github.com/sectoolsmith/sectoolsmith.github.io",
+  "maintainer": {
+    "name": "Sandeep Gupta",
+    "handle": "sk-gupta",
+    "url": "https://github.com/sk-gupta"
+  },
+  "tool": {
+    "name": "weak-crypto-scan",
+    "path": "/weak-crypto-scan/",
+    "repo": "https://github.com/sectoolsmith/weak-crypto-scan",
+    "licence": "MIT",
+    "licence_url": "https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE",
+    "summary": "Find weak, legacy and misused cryptography in one repository or in hundreds, and report only what holds up when someone reads the code."
+  },
+  "verification": {
+    "google": "",
+    "bing": ""
+  },
+  "social_image": {
+    "file": "social-preview.png",
+    "width": 1280,
+    "height": 640,
+    "alt": "weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them."
+  },
+  "nav": [
+    {
+      "heading": "weak-crypto-scan",
+      "items": [
+        {
+          "label": "Overview",
+          "url": "/weak-crypto-scan/"
+        },
+        {
+          "label": "Install",
+          "url": "/weak-crypto-scan/install/"
+        },
+        {
+          "label": "Use the scanner",
+          "url": "/weak-crypto-scan/usage/"
+        },
+        {
+          "label": "Use it with Claude",
+          "url": "/weak-crypto-scan/claude-skill/"
+        },
+        {
+          "label": "Example report",
+          "url": "/weak-crypto-scan/example-report/"
+        },
+        {
+          "label": "Check pull requests",
+          "url": "/weak-crypto-scan/ci/"
+        }
+      ]
+    },
+    {
+      "heading": "Reference",
+      "items": [
+        {
+          "label": "Rules",
+          "url": "/weak-crypto-scan/rules/"
+        },
+        {
+          "label": "Triage guide",
+          "url": "/weak-crypto-scan/guide/",
+          "children": "chapters"
+        }
+      ]
+    },
+    {
+      "heading": "Background",
+      "items": [
+        {
+          "label": "Cryptography inventory",
+          "url": "/weak-crypto-scan/crypto-inventory/"
+        },
+        {
+          "label": "Migrate password hashes",
+          "url": "/weak-crypto-scan/migrate-password-hashes/"
+        },
+        {
+          "label": "Compared with other tools",
+          "url": "/weak-crypto-scan/compare/"
+        },
+        {
+          "label": "Limits and questions",
+          "url": "/weak-crypto-scan/faq/"
+        },
+        {
+          "label": "Changelog",
+          "url": "/weak-crypto-scan/changelog/"
+        }
+      ]
+    }
+  ],
+  "kinds": {
+    "weak": "usually a real problem, or needs a stated reason",
+    "review": "depends on what the value is used for",
+    "inventory": "neutral: shows where crypto happens",
+    "good": "the safe primitive is already in use"
+  },
+  "no_instead_link": ["SSH_ALGO", "SSH_HOSTKEY_OFF"],
+  "chapters": [
+    {
+      "group": "Hashing",
+      "slug": "hashing",
+      "title": "Weak hashes in code: when MD5 and SHA-1 are a risk",
+      "description": "How to judge scanner hits on MD5, SHA-1 and weak HMACs. Passwords, signatures and derived tokens are findings; cache keys and checksums usually are not.",
+      "see_also": [["Migrate MD5 or SHA-1 password hashes to Argon2id or bcrypt", "/weak-crypto-scan/migrate-password-hashes/", "how to move stored password hashes without a mass reset"]]
+    },
+    {
+      "group": "Password hashing and key derivation",
+      "slug": "password-hashing",
+      "title": "Password hashing and key derivation: what to check",
+      "description": "What to read in each bcrypt, PBKDF2, scrypt and Argon2 call: the algorithm, the work factor, deprecated wrappers and encoders that do nothing.",
+      "see_also": [["Migrate MD5 or SHA-1 password hashes to Argon2id or bcrypt", "/weak-crypto-scan/migrate-password-hashes/", "how to move stored password hashes without a mass reset"]]
+    },
+    {
+      "group": "Ciphers",
+      "slug": "ciphers",
+      "title": "Ciphers: DES, RC4, ECB, fixed IVs and modes without integrity",
+      "description": "How to judge hits on legacy ciphers, ECB mode, createCipher, constant IVs, CryptoJS passphrases and base64 passed off as encryption."
+    },
+    {
+      "group": "Keys and secrets",
+      "slug": "keys-and-secrets",
+      "title": "Keys and secrets: hardcoded keys, fallbacks and private keys",
+      "description": "How to tell a real hardcoded key from a placeholder or a public identifier, why an environment fallback is a finding, and what to do with a committed key."
+    },
+    {
+      "group": "Randomness",
+      "slug": "randomness",
+      "title": "Insecure randomness in code: tokens, OTPs, IDs and draws",
+      "description": "One question for every random value: is it a secret, or does someone gain by predicting it? Tokens, OTPs and codes are findings; jitter and sampling are not."
+    },
+    {
+      "group": "JWT",
+      "slug": "jwt",
+      "title": "JWT: verification, decode, the none algorithm and expiry",
+      "description": "Four things to check at every JWT verification call, when a decode without verification is an authentication bypass, and how to read none and expiry settings."
+    },
+    {
+      "group": "Signatures and comparisons",
+      "slug": "signatures",
+      "title": "Signatures and comparisons: SHA-1 signatures and == on MACs",
+      "description": "How to judge SHA-1 and MD5 based signature algorithms, signatures compared with ==, and whether the signature is checked at all."
+    },
+    {
+      "group": "Public-key crypto",
+      "slug": "public-key",
+      "title": "Public-key crypto: RSA padding, key sizes and curves",
+      "description": "RSA padding for encryption and signatures, key sizes under 2048 bits, small named curves and DH groups, and how this group doubles as a post-quantum inventory."
+    },
+    {
+      "group": "Transport",
+      "slug": "transport",
+      "title": "Transport: TLS verification, old protocols and SSH settings",
+      "description": "How to judge switched-off certificate verification, TLS 1.0 and 1.1, legacy SSH algorithms and disabled host-key checking, by where the connection goes."
+    },
+    {
+      "group": "Home-made helpers",
+      "slug": "home-made-helpers",
+      "title": "Home-made helpers",
+      "inline": true
+    },
+    {
+      "group": "Other languages and tools",
+      "slug": "other-languages",
+      "title": "Other languages: Python, PHP, Java, C#, Go, Ruby, Swift, SQL",
+      "description": "How to read the catch-all rules for Python, PHP, Java, Kotlin, C#, Go, Ruby, Swift, Objective-C, openssl command lines and SQL crypto functions.",
+      "see_also": [["Migrate MD5 or SHA-1 password hashes to Argon2id or bcrypt", "/weak-crypto-scan/migrate-password-hashes/", "how to move stored password hashes without a mass reset"]]
+    },
+    {
+      "group": "Pseudo-rules",
+      "slug": "pseudo-rules",
+      "title": "The two markers the scanner adds itself",
+      "inline": true
+    }
+  ]
+}

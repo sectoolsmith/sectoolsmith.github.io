@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crypto.randomBytes, secrets, SecureRandom: already secure?</title>
+<meta name="description" content="Code that already calls crypto.randomBytes, secrets or SecureRandom. What such a hit tells you, and what to check: token size, seeding and what happens next.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/csprng-good/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="crypto.randomBytes, secrets, SecureRandom: already secure?">
+<meta property="og:description" content="Code that already calls crypto.randomBytes, secrets or SecureRandom. What such a hit tells you, and what to check: token size, seeding and what happens next.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/csprng-good/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"CSPRNG_GOOD","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/csprng-good/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"crypto.randomBytes, secrets, SecureRandom: already secure?","description":"Code that already calls crypto.randomBytes, secrets or SecureRandom. What such a hit tells you, and what to check: token size, seeding and what happens next.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/csprng-good/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/csprng-good/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">CSPRNG_GOOD</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">CSPRNG_GOOD</span><span class="visually-hidden">: </span>crypto.randomBytes, secrets, SecureRandom: already secure?</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-good">good</span> the safe primitive is already in use</dd></div>
+<div><dt>What a hit means</dt><dd>CSPRNG in use: randomBytes / randomInt / randomUUID / getRandomValues, SecureRandom, Python secrets / os.urandom, Go crypto/rand, PHP random_bytes / random_int, .NET RandomNumberGenerator</dd></div>
+<div><dt>Languages</dt><dd>JavaScript, TypeScript, Python, Java, Kotlin, Go, PHP, Ruby, Swift, Objective-C, C#</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/randomness/">Randomness</a></dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#what-a-hit-tells-you">What a hit tells you</a></li>
+<li><a href="#what-to-check">What to check</a></li>
+<li><a href="#what-the-rule-matches">What the rule matches</a></li>
+<li><a href="#run-this-rule-alone">Run this rule alone</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>CSPRNG_GOOD</code> marks the places where code already uses a cryptographically secure random generator: <code>crypto.randomBytes</code>, <code>randomInt</code>, <code>randomUUID</code> and <code>getRandomValues</code> in JavaScript, <code>secrets</code> and <code>os.urandom</code> in Python, <code>SecureRandom</code> in Java and Ruby, <code>crypto/rand</code> in Go, <code>random_bytes</code> and <code>random_int</code> in PHP, <code>SecRandomCopyBytes</code> on Apple platforms and <code>RandomNumberGenerator</code> in .NET. The rule's kind is <code>good</code>: a hit is not a lead to chase.</p>
+<h2 id="what-a-hit-tells-you">What a hit tells you</h2>
+<ul>
+<li><strong>The team knows the right call.</strong> When the same repository also has <a class="rule-ref" href="/weak-crypto-scan/rules/math-random/"><code>MATH_RANDOM</code></a>, <a class="rule-ref" href="/weak-crypto-scan/rules/py-random/"><code>PY_RANDOM</code></a> or <a class="rule-ref" href="/weak-crypto-scan/rules/rand-call/"><code>RAND_CALL</code></a> hits on tokens or codes, the fix is usually a one-line change to a call that is already used elsewhere, and a report can say so.</li>
+<li><strong>Where secrets are made.</strong> The hits are a map of the code that creates tokens, keys, salts and nonces. That code is worth reading end to end.</li>
+</ul>
+<p>To leave these hits out of a scan, pass <code>--skip-rules CSPRNG_GOOD</code>. <code>--skip-rules '*_GOOD'</code> drops <a class="rule-ref" href="/weak-crypto-scan/rules/timing-good/"><code>TIMING_GOOD</code></a> as well.</p>
+<h2 id="what-to-check">What to check</h2>
+<ul>
+<li><strong>Enough bytes.</strong> A token from <code>randomBytes(4)</code> comes from the right generator and is still guessable. A common choice for a token that stands on its own is 16 bytes (128 bits) or more.</li>
+<li><strong>What happens to the value next.</strong> Reducing random bytes with <code>%</code> to get digits makes some values more likely than others. <code>crypto.randomInt</code> in Node.js and <code>secrets.randbelow</code> in Python give a uniform number in a range without that step.</li>
+<li><strong>A fixed seed.</strong> In Java, <code>SecureRandom.getInstance("SHA1PRNG")</code> followed by <code>setSeed(...)</code> before the first use gives the same bytes on every run, and the <code>setSeed</code> line fires no rule. A seed from a constant, the clock or a user ID makes the output predictable. Use <code>new SecureRandom()</code> and do not seed it.</li>
+<li><strong>The name alone.</strong> The pattern matches names such as <code>SecureRandom</code> and <code>randomBytes(</code> wherever they appear, so a project's own function with one of these names is listed too. Check what it calls.</li>
+</ul>
+<h2 id="what-the-rule-matches">What the rule matches</h2>
+<p>These lines come from the scanner's self-test, which runs on every release with both regex engines. The rule has to match each line in the first block.</p>
+<p class="sample-label">Matched</p>
+<pre class="samples" tabindex="0"><code>crypto.randomBytes(32)
+token = secrets.token_hex(32)
+SecureRandom random = new SecureRandom();
+$bytes = random_bytes(32);</code></pre>
+<details>
+<summary>The pattern</summary>
+<pre class="regex" tabindex="0"><code>randomBytes\(|randomInt\(|randomUUID\(|getRandomValues\(|randomFillSync\(|\bSecureRandom\b|\bsecrets\.(token_\w+|choice|randbelow|randbits)\(|\bos\.urandom\(|SystemRandom\(|\"crypto/rand\"|\brandom_bytes\(|\brandom_int\(|SecRandomCopyBytes|RandomNumberGenerator|RNGCryptoServiceProvider</code></pre>
+<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+</details>
+<h2 id="run-this-rule-alone">Run this rule alone</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules CSPRNG_GOOD --out /tmp/csprng-good-hits.tsv</code></pre>
+<p>Or pick its rows out of a scan you already have. The rule name is the second column of the output file:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "CSPRNG_GOOD"' /tmp/weak-crypto-findings.tsv</code></pre>
+<p>All options are on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/math-random/"><code>MATH_RANDOM</code></a></td><td><span class="badge badge-review">review</span></td><td>Math.random() (a finding only when the value is a token, OTP, code, password or key)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/py-random/"><code>PY_RANDOM</code></a></td><td><span class="badge badge-review">review</span></td><td>Python random module (not a CSPRNG; the secrets module is)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/rand-call/"><code>RAND_CALL</code></a></td><td><span class="badge badge-review">review</span></td><td>bare rand( / srand( call (PHP, Ruby, C, Perl, SQL: not a CSPRNG; a finding only when the value is a token, OTP, code, password or key)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/random-lib/"><code>RANDOM_LIB</code></a></td><td><span class="badge badge-review">review</span></td><td>import of a random / id / OTP generator library (is its generator a CSPRNG in the installed version?)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/pseudo-random/"><code>PSEUDO_RANDOM</code></a></td><td><span class="badge badge-weak">weak</span></td><td>crypto.pseudoRandomBytes (deprecated)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/date-token/"><code>DATE_TOKEN</code></a></td><td><span class="badge badge-review">review</span></td><td>token / OTP / secret-like name assigned from a timestamp, or a hash fed with the clock: md5(uniqid()), sha256(email + Date.now()) (predictable when the result is used as a token)</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/randomness/">Randomness</a> in the triage guide.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://nodejs.org/api/crypto.html">Node.js crypto module documentation</a></li>
+<li><a href="https://docs.python.org/3/library/secrets.html">Python documentation: secrets</a></li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/pseudo-random/"><span>Previous</span>PSEUDO_RANDOM</a>
+<a class="next" href="/weak-crypto-scan/rules/jwt-verify/"><span>Next</span>JWT_VERIFY</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/CSPRNG_GOOD.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

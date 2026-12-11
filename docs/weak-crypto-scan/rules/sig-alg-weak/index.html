@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHA1withRSA, RSA-SHA1, HMAC-SHA1: SHA-1 and MD5 signatures</title>
+<meta name="description" content="SHA1withRSA, RSA-SHA1, HMAC-SHA1 or rsa-sha1 in code and config: when a SHA-1 or MD5 signature is a finding, when a peer forces it, and the SHA-256 fix.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/sig-alg-weak/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="SHA1withRSA, RSA-SHA1, HMAC-SHA1: SHA-1 and MD5 signatures">
+<meta property="og:description" content="SHA1withRSA, RSA-SHA1, HMAC-SHA1 or rsa-sha1 in code and config: when a SHA-1 or MD5 signature is a finding, when a peer forces it, and the SHA-256 fix.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/sig-alg-weak/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"SIG_ALG_WEAK","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/sig-alg-weak/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"SHA1withRSA, RSA-SHA1, HMAC-SHA1: SHA-1 and MD5 signatures","description":"SHA1withRSA, RSA-SHA1, HMAC-SHA1 or rsa-sha1 in code and config: when a SHA-1 or MD5 signature is a finding, when a peer forces it, and the SHA-256 fix.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/sig-alg-weak/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/sig-alg-weak/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">SIG_ALG_WEAK</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">SIG_ALG_WEAK</span><span class="visually-hidden">: </span>SHA1withRSA, RSA-SHA1, HMAC-SHA1: SHA-1 and MD5 signatures</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-weak">weak</span> usually a real problem, or needs a stated reason</dd></div>
+<div><dt>What a hit means</dt><dd>signature or MAC algorithm built on SHA-1 or MD5, named in a string or identifier (RSA-SHA1, SHA1withRSA, HMAC-SHA1, xmldsig rsa-sha1, signatureAlgorithm: 'sha1')</dd></div>
+<div><dt>Languages</dt><dd>Any</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/signatures/">Signatures and comparisons</a></dd></div>
+<div><dt>Weakness</dt><dd><a href="https://cwe.mitre.org/data/definitions/327.html">CWE-327</a>: Use of a Broken or Risky Cryptographic Algorithm</dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#when-a-hit-is-a-finding">When a hit is a finding</a></li>
+<li><a href="#when-it-is-harmless">When it is harmless</a></li>
+<li><a href="#what-to-do-instead">What to do instead</a></li>
+<li><a href="#what-the-rule-cannot-see">What the rule cannot see</a></li>
+<li><a href="#what-the-rule-matches">What the rule matches</a></li>
+<li><a href="#run-this-rule-alone">Run this rule alone</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>SIG_ALG_WEAK</code> finds signature and MAC algorithms built on SHA-1 or MD5 wherever they are named: <code>RSA-SHA1</code> in Node's <code>createSign</code>, <code>SHA1withRSA</code> and <code>HmacSHA1</code> in Java, Go's <code>x509.SHA1WithRSA</code>, .NET's <code>HMACSHA1</code>, <code>HMAC-SHA1</code> in OAuth 1.0a, the XML-DSig URI ending in <code>#rsa-sha1</code>, DKIM <code>rsa-sha1</code>, and SAML settings such as <code>signatureAlgorithm: 'sha1'</code>. The rule's kind is <code>weak</code>. Ask of each hit: does an attacker influence what is signed, and who chose the algorithm?</p>
+<h2 id="when-a-hit-is-a-finding">When a hit is a finding</h2>
+<ul>
+<li><strong>A SHA-1 or MD5 signature over content an attacker can influence</strong>: a document, a certificate, a licence file. Collisions are practical for MD5 and demonstrated for SHA-1, so an attacker who prepares two inputs with the same hash can get one signed and present the other.</li>
+<li><strong>HMAC-SHA1 or HMAC-MD5.</strong> HMAC does not rely on collision resistance, so these are not broken the way the bare hashes are. Rate them Low unless the key is also weak, and check whether a provider requires them.</li>
+</ul>
+<h2 id="when-it-is-harmless">When it is harmless</h2>
+<ul>
+<li><strong>The peer dictates it</strong>: an identity provider, a payment or logistics API, OAuth 1.0a. Report those under forced by a third party, with the provider named, and check whether the peer already supports SHA-256, which makes the fix a configuration change. Then check that the team has not added a weak comparison or a hardcoded key of its own.</li>
+<li><strong>Deny-lists, comments and migration code</strong> that name the algorithm to move away from it. A list such as <code>['RSA-SHA1', 'RSA-MD5']</code> matches too.</li>
+</ul>
+<h2 id="what-to-do-instead">What to do instead</h2>
+<p>Use SHA-256: <code>crypto.createSign('sha256')</code> in Node.js, <code>Signature.getInstance("SHA256withRSA")</code> and <code>Mac.getInstance("HmacSHA256")</code> in Java, and in XML-DSig the signature method below. For SAML and similar settings, change the value to SHA-256; <code>signatureAlgorithm: 'sha256'</code> is not flagged.</p>
+<pre data-lang="xml" tabindex="0"><code class="language-xml">&lt;SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"/&gt;</code></pre>
+<p>A signature algorithm is part of a wire format, so the change is a migration: make verifiers accept both algorithms for a period, switch the signers to SHA-256, then stop accepting SHA-1.</p>
+<h2 id="what-the-rule-cannot-see">What the rule cannot see</h2>
+<ul>
+<li>A bare digest name in a signing call, as in <code>crypto.createSign('sha1')</code>. Of the rules that judge it, only <a class="rule-ref" href="/weak-crypto-scan/rules/hash-name/"><code>HASH_NAME</code></a> flags that line. <a class="rule-ref" href="/weak-crypto-scan/rules/sign/"><code>SIGN</code></a> lists it as a signing call.</li>
+<li>PHP's <code>OPENSSL_ALGO_SHA1</code> and an XML-DSig <code>DigestMethod</code> ending in <code>#sha1</code>, which fire no rule. .NET's <code>HashAlgorithmName.SHA1</code> is listed under <a class="rule-ref" href="/weak-crypto-scan/rules/java-dotnet-crypto/"><code>JAVA_DOTNET_CRYPTO</code></a>.</li>
+<li>Java's <code>Signature.getInstance("ECDSA")</code>, which Java's documentation describes as an ambiguous name for <code>SHA1withECDSA</code>.</li>
+<li>Python's <code>hmac.new(key, msg, hashlib.sha1)</code>, which <a class="rule-ref" href="/weak-crypto-scan/rules/py-hash/"><code>PY_HASH</code></a> flags instead.</li>
+</ul>
+<h2 id="what-the-rule-matches">What the rule matches</h2>
+<p>These lines come from the scanner's self-test, which runs on every release with both regex engines. The rule has to match each line in the first block and leave each line in the second block alone.</p>
+<p class="sample-label">Matched</p>
+<pre class="samples" tabindex="0"><code>const signer = crypto.createSign('RSA-SHA1')
+Signature sig = Signature.getInstance("SHA1withRSA");
+signatureAlgorithm: 'sha1',
+oauth_signature_method: 'HMAC-SHA1',
+&lt;SignatureMethod Algorithm="http://www.w3.org/2000/09/xmldsig#rsa-sha1"/&gt;</code></pre>
+<p class="sample-label">Left alone</p>
+<pre class="samples" tabindex="0"><code>crypto.createSign('RSA-SHA256')
+Signature.getInstance("SHA256withRSA")
+signatureAlgorithm: 'sha256',</code></pre>
+<details>
+<summary>The pattern</summary>
+<pre class="regex" tabindex="0"><code>(?i)\b(RSA|DSA|ECDSA)[-_]?(with[-_]?)?(SHA-?1|MD5)\b|\b(SHA-?1|MD5)[-_]?with[-_]?(RSA|DSA|ECDSA)|\bHMAC[-_]?(SHA-?1|MD5)\b|(signature|digest)_?Algorithm&lt;Q&gt;?\s*[:=]\s*&lt;Q&gt;(sha-?1|md5)&lt;Q&gt;</code></pre>
+<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+</details>
+<h2 id="run-this-rule-alone">Run this rule alone</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules SIG_ALG_WEAK --out /tmp/sig-alg-weak-hits.tsv</code></pre>
+<p>Or pick its rows out of a scan you already have. The rule name is the second column of the output file:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "SIG_ALG_WEAK"' /tmp/weak-crypto-findings.tsv</code></pre>
+<p>All options are on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/sign/"><code>SIGN</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>createSign / createVerify / crypto.sign / crypto.verify (check the digest algorithm)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hmac-weak/"><code>HMAC_WEAK</code></a></td><td><span class="badge badge-weak">weak</span></td><td>HMAC-MD5 or HMAC-SHA1 through crypto.createHmac</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hash-name/"><code>HASH_NAME</code></a></td><td><span class="badge badge-review">review</span></td><td>MD5 / SHA-1 / MD4 / RIPEMD-160 named in a string literal, where the algorithm is passed as a value (WebCrypto subtle.digest('SHA-1'), { hash: 'SHA-1' }, a config constant, SQL HASHBYTES)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hash-sha1/"><code>HASH_SHA1</code></a></td><td><span class="badge badge-weak">weak</span></td><td>SHA-1 through crypto.createHash</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-size/"><code>KEY_SIZE</code></a></td><td><span class="badge badge-review">review</span></td><td>RSA / DSA / DH key under 2048 bits, or an elliptic curve under 224 bits (modulusLength, key_size, bits, genrsa, ssh-keygen -b, secp192r1, prime192v1, P-192, ...). The same numbers show up for other things, so check what is being sized</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/signatures/">Signatures and comparisons</a> in the triage guide. Replacements for the common weak choices are in one table: <a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6931.html">RFC 6931: Additional XML Security Uniform Resource Identifiers</a></li>
+<li><a href="https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html">Java Security Standard Algorithm Names</a></li>
+<li><a href="https://nodejs.org/api/crypto.html">Node.js crypto module</a></li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/sign/"><span>Previous</span>SIGN</a>
+<a class="next" href="/weak-crypto-scan/rules/kdf/"><span>Next</span>KDF</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/SIG_ALG_WEAK.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

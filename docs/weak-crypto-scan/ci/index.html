@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check pull requests for new weak-crypto hits | weak-crypto-scan</title>
+<meta name="description" content="A GitHub Actions job, and plain shell for other CI systems, that scans a pull request&#x27;s base and head with weak-crypto-scan and reports only the hits it adds.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/ci/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Check pull requests for new weak-crypto hits">
+<meta property="og:description" content="A GitHub Actions job, and plain shell for other CI systems, that scans a pull request&#x27;s base and head with weak-crypto-scan and reports only the hits it adds.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/ci/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Check pull requests","item":"https://sectoolsmith.github.io/weak-crypto-scan/ci/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Check pull requests for new weak-crypto hits","description":"A GitHub Actions job, and plain shell for other CI systems, that scans a pull request's base and head with weak-crypto-scan and reports only the hits it adds.","url":"https://sectoolsmith.github.io/weak-crypto-scan/ci/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/ci/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-doc">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li aria-current="page">Check pull requests</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1>Check pull requests for new weak-crypto hits</h1>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#how-the-check-works">How the check works</a></li>
+<li><a href="#github-actions">GitHub Actions</a></li>
+<li><a href="#why-it-warns-and-does-not-fail">Why it warns and does not fail</a></li>
+<li><a href="#if-you-want-it-to-block">If you want it to block</a></li>
+<li><a href="#pin-the-scanner">Pin the scanner</a></li>
+<li><a href="#other-ci-systems">Other CI systems</a></li>
+<li><a href="#what-the-check-does-not-do">What the check does not do</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p class="lead">A scan of a whole repository reports everything that was ever written there. A pull request needs a narrower answer: what does this change add? The scanner's <code>--diff</code> option gives that answer by comparing two scans.</p>
+<h2 id="how-the-check-works">How the check works</h2>
+<ol>
+<li>Scan the base branch of the pull request.</li>
+<li>Scan the head of the pull request.</li>
+<li>Compare the two results and keep the rows that appeared, marked <code>+</code>.</li>
+<li>Keep the rows of the kind <code>weak</code>, and print them.</li>
+</ol>
+<p>Both scans read git objects, so nothing is checked out a second time and the job needs no build. The same code on a different line of the same file counts as the same hit, so moving code within a file is not reported. Code moved to another file, and every hit in a renamed file, show up as new.</p>
+<h2 id="github-actions">GitHub Actions</h2>
+<p>A job to start from:</p>
+<pre data-lang="yaml" tabindex="0"><code class="language-yaml">name: weak-crypto
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  new-hits:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Get the scanner
+        run: curl -fsSLo "$RUNNER_TEMP/scan.py" https://raw.githubusercontent.com/sectoolsmith/weak-crypto-scan/v1.0.1/skills/weak-crypto-scan/scripts/scan_weak_crypto.py
+      - name: Weak-crypto hits that this pull request adds
+        run: |
+          python3 "$RUNNER_TEMP/scan.py" . --ref "origin/$GITHUB_BASE_REF" --out "$RUNNER_TEMP/base.tsv" &gt; "$RUNNER_TEMP/base.log" || { cat "$RUNNER_TEMP/base.log"; exit 1; }
+          python3 "$RUNNER_TEMP/scan.py" . --ref HEAD --out "$RUNNER_TEMP/head.tsv" &gt; "$RUNNER_TEMP/head.log" || { cat "$RUNNER_TEMP/head.log"; exit 1; }
+          python3 "$RUNNER_TEMP/scan.py" --diff "$RUNNER_TEMP/base.tsv" "$RUNNER_TEMP/head.tsv" | awk -F'\t' '$1 == "+" &amp;&amp; $4 == "weak"' &gt; "$RUNNER_TEMP/new.tsv"
+          if [ -s "$RUNNER_TEMP/new.tsv" ]; then
+            cat "$RUNNER_TEMP/new.tsv"
+            echo "::warning::This pull request adds weak-crypto hits (listed above). They are leads: fix them, or say in the pull request why they are harmless."
+          fi</code></pre>
+<p>What the parts do:</p>
+<ul>
+<li><code>fetch-depth: 0</code> fetches the whole history, so that the base branch is there to be read. If the base branch is missing, its scan is skipped and the step fails.</li>
+<li>Each scan's summary goes to a log file. When a scan fails or skips the repository, the step prints that summary, which names the reason (for example <code>SKIPPED: ref origin/main not found</code>), and stops.</li>
+<li>The scanner is one file, fetched from release 1.0.1. The job installs nothing else.</li>
+<li>The result files go to the runner's temporary folder, outside the repository.</li>
+<li>The job only reads the repository, so <code>contents: read</code> is all the permission it needs.</li>
+</ul>
+<p>A row of the output looks like this, with the columns sign, repository, rule, kind, path, line and text:</p>
+<pre data-lang="text" tabindex="0"><code class="language-text">+    shop-api    TLS_OFF    weak    src/mailer.js    4    const agent = new https.Agent({ rejectUnauthorized: false });</code></pre>
+<h2 id="why-it-warns-and-does-not-fail">Why it warns and does not fail</h2>
+<p>The job prints a warning and stays green, on purpose. A hit is a lead, not a finding: MD5 as a cache key is a <code>weak</code> hit and harmless. There is no comment yet that accepts one line, so a failing check would leave no way out for a harmless hit except to change the workflow.</p>
+<p>A reviewer who sees the warning has two honest answers: fix the line, or say in the pull request why it is harmless. The <a href="/weak-crypto-scan/rules/">rule pages</a> list the harmless cases for each rule.</p>
+<h2 id="if-you-want-it-to-block">If you want it to block</h2>
+<p>Some rules have few harmless cases in application code. A check can fail on those alone and warn on the rest. Add this to the end of the last step:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 "$RUNNER_TEMP/scan.py" --diff "$RUNNER_TEMP/base.tsv" "$RUNNER_TEMP/head.tsv" | awk -F'\t' '$1 == "+" &amp;&amp; ($3 == "TLS_OFF" || $3 == "JWT_NONE" || $3 == "PRIVKEY")' &gt; "$RUNNER_TEMP/block.tsv"
+if [ -s "$RUNNER_TEMP/block.tsv" ]; then
+  echo "::error::This pull request adds hits of rules that block (TLS_OFF, JWT_NONE, PRIVKEY)."
+  exit 1
+fi</code></pre>
+<p>Pick the rules to suit your code, and expect to maintain the list. Test fixtures are the usual false alarm: a private key in a test folder fires <a class="rule-ref" href="/weak-crypto-scan/rules/privkey/"><code>PRIVKEY</code></a>. Leave such paths out of both scans with <code>--exclude '**/test/**'</code>, or the check will block a harmless change one day.</p>
+<h2 id="pin-the-scanner">Pin the scanner</h2>
+<p>The address in the job names the tag <code>v1.0.1</code>. A tag can be moved by whoever controls the repository. To make the fetched file immutable, put a full commit hash in the address in place of the tag. Update the address when you move to a newer release, and read the <a href="/weak-crypto-scan/changelog/">changelog</a> first: a release that adds rules also adds hits.</p>
+<h2 id="other-ci-systems">Other CI systems</h2>
+<p>Nothing in the job is specific to GitHub apart from the two environment variables and the <code>::warning::</code> line. In any system with git, Python 3.9 or newer and a clone of the repository:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">set -e
+BASE_BRANCH=main
+git fetch --no-tags origin "+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
+curl -fsSLo /tmp/scan.py https://raw.githubusercontent.com/sectoolsmith/weak-crypto-scan/v1.0.1/skills/weak-crypto-scan/scripts/scan_weak_crypto.py
+python3 /tmp/scan.py . --ref "origin/$BASE_BRANCH" --out /tmp/base.tsv &gt; /tmp/base.log || { cat /tmp/base.log; exit 1; }
+python3 /tmp/scan.py . --ref HEAD --out /tmp/head.tsv &gt; /tmp/head.log || { cat /tmp/head.log; exit 1; }
+python3 /tmp/scan.py --diff /tmp/base.tsv /tmp/head.tsv | awk -F'\t' '$1 == "+" &amp;&amp; $4 == "weak"'</code></pre>
+<p>Set <code>BASE_BRANCH</code> to the branch the change will merge into. Many CI systems make a shallow clone of one branch by default, and then the base branch is missing. The <code>git fetch</code> line fetches it under the name the scan reads, and stops the script if it does not exist. Without that line the first scan stops the script instead, and its summary says <code>SKIPPED: ref origin/main not found</code>. Keep the <code>|| { ...; exit 1; }</code> part of both scan lines: it prints that summary before the script stops. Keep <code>set -e</code> too, or stop the script on a failed scan in some other way: a failed scan still writes an output file with only the header row, and a comparison against that file reports every weak hit in the repository as new.</p>
+<h2 id="what-the-check-does-not-do">What the check does not do</h2>
+<ul>
+<li>It does not judge the hits. That takes reading: see the <a href="/weak-crypto-scan/guide/">triage guide</a>.</li>
+<li>It does not write SARIF or annotate lines in the pull request. The output is tab-separated text in the job log.</li>
+<li>It does not give one row for each added copy. When a change adds more copies of a line that already has a hit in the same file, there is one row, and it names the line of the first copy.</li>
+<li>It does not look at code the pull request did not touch. For the state of the whole repository, <a href="/weak-crypto-scan/usage/">run a full scan</a>.</li>
+<li>It does not scan dependencies or git history. Use a dependency scanner and a secret scanner for those: see <a href="/weak-crypto-scan/compare/">Compared with other tools</a>.</li>
+</ul>
+<p>The job log is as visible as the rest of your CI. The scanner masks secret-looking values in the lines it prints, on a best-effort basis: see <a href="/weak-crypto-scan/usage/#secrets-in-the-output">Secrets in the output</a>.</p>
+</div>
+</article>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/pages/weak-crypto-scan/ci.md">source of this page</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/" aria-current="page">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

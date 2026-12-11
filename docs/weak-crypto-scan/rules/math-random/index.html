@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is Math.random() safe for tokens, OTPs and passwords?</title>
+<meta name="description" content="Math.random() is not a secure generator. When a Math.random() hit is a real token, OTP or password problem, when it is harmless, and the crypto.randomInt fix.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/math-random/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Is Math.random() safe for tokens, OTPs and passwords?">
+<meta property="og:description" content="Math.random() is not a secure generator. When a Math.random() hit is a real token, OTP or password problem, when it is harmless, and the crypto.randomInt fix.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/math-random/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"MATH_RANDOM","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/math-random/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Is Math.random() safe for tokens, OTPs and passwords?","description":"Math.random() is not a secure generator. When a Math.random() hit is a real token, OTP or password problem, when it is harmless, and the crypto.randomInt fix.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/math-random/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/math-random/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">MATH_RANDOM</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">MATH_RANDOM</span><span class="visually-hidden">: </span>Is Math.random() safe for tokens, OTPs and passwords?</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-review">review</span> depends on what the value is used for</dd></div>
+<div><dt>What a hit means</dt><dd>Math.random() (a finding only when the value is a token, OTP, code, password or key)</dd></div>
+<div><dt>Languages</dt><dd>JavaScript, TypeScript</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/randomness/">Randomness</a></dd></div>
+<div><dt>Weakness</dt><dd><a href="https://cwe.mitre.org/data/definitions/338.html">CWE-338</a>: Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG)</dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#when-a-hit-is-a-finding">When a hit is a finding</a></li>
+<li><a href="#when-it-is-harmless">When it is harmless</a></li>
+<li><a href="#when-there-are-many-hits">When there are many hits</a></li>
+<li><a href="#what-to-do-instead">What to do instead</a></li>
+<li><a href="#what-the-rule-cannot-see">What the rule cannot see</a></li>
+<li><a href="#what-the-rule-matches">What the rule matches</a></li>
+<li><a href="#run-this-rule-alone">Run this rule alone</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>MATH_RANDOM</code> lists every call to <code>Math.random()</code>. Most of them are harmless, which is why the rule's kind is <code>review</code>. <code>Math.random()</code> is not a cryptographically secure generator: someone who sees enough of its output can work out what comes next. The question for each hit is whether the value is a secret, or whether someone gains by predicting it.</p>
+<h2 id="when-a-hit-is-a-finding">When a hit is a finding</h2>
+<ul>
+<li>The value becomes a one-time code, a verification or password-reset code, a session or CSRF token, an API key, a temporary password, or an invite, voucher or gift-card code with money value.</li>
+<li>The value is a file name or URL that is the only thing protecting a resource (an "unguessable link").</li>
+<li>The value is an ID that doubles as authorisation, where knowing the ID is enough to read the record.</li>
+<li>It decides a shuffle or a draw with money or fairness at stake.</li>
+</ul>
+<p>A short code is a second weakness on top of the generator. Six digits from a perfect generator still fall to guessing when nothing limits attempts, so check for an attempt limit and an expiry while you are there.</p>
+<h2 id="when-it-is-harmless">When it is harmless</h2>
+<ul>
+<li>Jitter and backoff, sampling, A/B bucketing, animation and other UI effects.</li>
+<li>Test data, picking a server, non-secret request IDs.</li>
+</ul>
+<h2 id="when-there-are-many-hits">When there are many hits</h2>
+<p>In a large JavaScript codebase this rule can give hundreds of hits. Pull the ones that sit near security words first, then skim the rest by path:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "MATH_RANDOM"' hits.tsv | grep -iE 'token|otp|passw|secret|code|key|reset|verif|session|salt|nonce|invite|voucher|coupon'</code></pre>
+<p>UI, animation, test and seed-data paths almost never hold a finding.</p>
+<h2 id="what-to-do-instead">What to do instead</h2>
+<p>Use the platform's secure generator. In Node.js:</p>
+<pre data-lang="js" tabindex="0"><code class="language-js">const crypto = require('node:crypto');
+
+const otp = crypto.randomInt(0, 1000000).toString().padStart(6, '0');
+const token = crypto.randomBytes(32).toString('hex');
+const id = crypto.randomUUID();</code></pre>
+<p>In a browser, use <code>crypto.getRandomValues()</code>. If the same repository already has <a class="rule-ref" href="/weak-crypto-scan/rules/csprng-good/"><code>CSPRNG_GOOD</code></a> hits, the team knows the right call and the fix is usually one line.</p>
+<h2 id="what-the-rule-cannot-see">What the rule cannot see</h2>
+<ul>
+<li><strong>A call through another name.</strong> <code>const rnd = Math.random</code> followed by <code>rnd()</code> is not matched, and neither is <code>Math['random']()</code>.</li>
+<li><strong>Other generators.</strong> lodash helpers are under <a class="rule-ref" href="/weak-crypto-scan/rules/lodash-random/"><code>LODASH_RANDOM</code></a>, random and ID libraries under <a class="rule-ref" href="/weak-crypto-scan/rules/random-lib/"><code>RANDOM_LIB</code></a>, and tokens made from the clock under <a class="rule-ref" href="/weak-crypto-scan/rules/date-token/"><code>DATE_TOKEN</code></a>.</li>
+</ul>
+<h2 id="what-the-rule-matches">What the rule matches</h2>
+<p>These lines come from the scanner's self-test, which runs on every release with both regex engines. The rule has to match each line in the first block and leave each line in the second block alone.</p>
+<p class="sample-label">Matched</p>
+<pre class="samples" tabindex="0"><code>const otp = Math.floor(100000 + Math.random() * 900000)</code></pre>
+<p class="sample-label">Left alone</p>
+<pre class="samples" tabindex="0"><code>Math.round(x)</code></pre>
+<details>
+<summary>The pattern</summary>
+<pre class="regex" tabindex="0"><code>Math\.random\(</code></pre>
+<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+</details>
+<h2 id="run-this-rule-alone">Run this rule alone</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules MATH_RANDOM --out /tmp/math-random-hits.tsv</code></pre>
+<p>Or pick its rows out of a scan you already have. The rule name is the second column of the output file:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "MATH_RANDOM"' /tmp/weak-crypto-findings.tsv</code></pre>
+<p>All options are on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/lodash-random/"><code>LODASH_RANDOM</code></a></td><td><span class="badge badge-review">review</span></td><td>lodash random / sample / shuffle (Math.random underneath)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/random-lib/"><code>RANDOM_LIB</code></a></td><td><span class="badge badge-review">review</span></td><td>import of a random / id / OTP generator library (is its generator a CSPRNG in the installed version?)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/date-token/"><code>DATE_TOKEN</code></a></td><td><span class="badge badge-review">review</span></td><td>token / OTP / secret-like name assigned from a timestamp, or a hash fed with the clock: md5(uniqid()), sha256(email + Date.now()) (predictable when the result is used as a token)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/uuid-v1/"><code>UUID_V1</code></a></td><td><span class="badge badge-review">review</span></td><td>UUID v1 (timestamp + MAC address: guessable when used as a token)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/pseudo-random/"><code>PSEUDO_RANDOM</code></a></td><td><span class="badge badge-weak">weak</span></td><td>crypto.pseudoRandomBytes (deprecated)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/csprng-good/"><code>CSPRNG_GOOD</code></a></td><td><span class="badge badge-good">good</span></td><td>CSPRNG in use: randomBytes / randomInt / randomUUID / getRandomValues, SecureRandom, Python secrets / os.urandom, Go crypto/rand, PHP random_bytes / random_int, .NET RandomNumberGenerator</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/randomness/">Randomness</a> in the triage guide. Replacements for the common weak choices are in one table: <a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/random">MDN: Math.random()</a></li>
+<li><a href="https://nodejs.org/api/crypto.html">Node.js crypto module documentation</a></li>
+<li><a href="https://cwe.mitre.org/data/definitions/338.html">CWE-338: Use of Cryptographically Weak PRNG</a></li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/kdf/"><span>Previous</span>KDF</a>
+<a class="next" href="/weak-crypto-scan/rules/random-lib/"><span>Next</span>RANDOM_LIB</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/MATH_RANDOM.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

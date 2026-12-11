@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is a 1024-bit RSA key still safe? Small keys and curves</title>
+<meta name="description" content="modulusLength: 1024, openssl genrsa 1024, ssh-keygen -b 1024 and curves under 224 bits: when a small key is a finding, and what size to use instead.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/key-size/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Is a 1024-bit RSA key still safe? Small keys and curves">
+<meta property="og:description" content="modulusLength: 1024, openssl genrsa 1024, ssh-keygen -b 1024 and curves under 224 bits: when a small key is a finding, and what size to use instead.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/key-size/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"KEY_SIZE","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/key-size/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Is a 1024-bit RSA key still safe? Small keys and curves","description":"modulusLength: 1024, openssl genrsa 1024, ssh-keygen -b 1024 and curves under 224 bits: when a small key is a finding, and what size to use instead.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/key-size/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/key-size/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">KEY_SIZE</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">KEY_SIZE</span><span class="visually-hidden">: </span>Is a 1024-bit RSA key still safe? Small keys and curves</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-review">review</span> depends on what the value is used for</dd></div>
+<div><dt>What a hit means</dt><dd>RSA / DSA / DH key under 2048 bits, or an elliptic curve under 224 bits (modulusLength, key_size, bits, genrsa, ssh-keygen -b, secp192r1, prime192v1, P-192, ...). The same numbers show up for other things, so check what is being sized</dd></div>
+<div><dt>Languages</dt><dd>JavaScript, TypeScript, Python, Java, Kotlin, C#, Go, PHP, Ruby, Shell, Config files</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/public-key/">Public-key crypto</a></dd></div>
+<div><dt>Weakness</dt><dd><a href="https://cwe.mitre.org/data/definitions/326.html">CWE-326</a>: Inadequate Encryption Strength</dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#when-a-hit-is-a-finding">When a hit is a finding</a></li>
+<li><a href="#when-it-is-harmless">When it is harmless</a></li>
+<li><a href="#what-to-do-instead">What to do instead</a></li>
+<li><a href="#what-the-rule-cannot-see">What the rule cannot see</a></li>
+<li><a href="#what-the-rule-matches">What the rule matches</a></li>
+<li><a href="#run-this-rule-alone">Run this rule alone</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>KEY_SIZE</code> finds a public-key size below 2048 bits or a named elliptic curve below 224 bits: <code>modulusLength: 1024</code>, <code>key_size=1024</code>, <code>'private_key_bits' =&gt; 1024</code>, <code>rsa.GenerateKey(rand.Reader, 1024)</code>, <code>kpg.initialize(1024)</code>, <code>new RSACryptoServiceProvider(1024)</code>, <code>OpenSSL::PKey::RSA.new(1024)</code>, <code>openssl genrsa ... 1024</code>, <code>openssl dhparam ... 1536</code>, <code>ssh-keygen -b 1024</code>, and curves such as <code>secp160r1</code>, <code>secp192r1</code>, <code>prime192v1</code>, <code>P-192</code>, <code>sect163*</code> and <code>brainpoolP160</code> or <code>brainpoolP192</code>. The same numbers also size other things, which is why the rule's kind is <code>review</code>. The question for each hit is whether the number is really the size of an RSA, DSA or DH key, or the choice of a curve. When it is, the key is too small: a 1024-bit RSA key is no longer safe, and 2048 bits is today's floor.</p>
+<h2 id="when-a-hit-is-a-finding">When a hit is a finding</h2>
+<ul>
+<li><strong>An RSA, DSA or Diffie-Hellman key below 2048 bits.</strong> NIST has disallowed these sizes for years. 2048 is today's floor, and 3072 or more is the usual choice for keys meant to last. RSA 1024 is typically Medium.</li>
+<li><strong>A curve below 224 bits</strong>, from the list above.</li>
+</ul>
+<h2 id="when-it-is-harmless">When it is harmless</h2>
+<ul>
+<li><strong>The number sizes something else.</strong> A PBKDF2 output length written as <code>keySize: 512 / 32</code> in CryptoJS, or a buffer size in a variable called <code>bits</code>.</li>
+<li>Tests and fixtures.</li>
+</ul>
+<h2 id="what-to-do-instead">What to do instead</h2>
+<p>Generate RSA keys of 3072 bits, or use an elliptic curve such as P-256 or Ed25519. In Node.js:</p>
+<pre data-lang="js" tabindex="0"><code class="language-js">const crypto = require('node:crypto');
+const rsa = crypto.generateKeyPairSync('rsa', { modulusLength: 3072 });
+const ec = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+const ed = crypto.generateKeyPairSync('ed25519');</code></pre>
+<p>On the command line:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">openssl genrsa -out key.pem 3072
+ssh-keygen -t ed25519 -f id_ed25519</code></pre>
+<p>In Python's <code>cryptography</code> package, pass <code>key_size=3072</code> to <code>rsa.generate_private_key</code>. In Go, <code>rsa.GenerateKey(rand.Reader, 3072)</code>. For Diffie-Hellman in Node.js, use the <code>'modp14'</code> group or larger.</p>
+<p>A new key is a rotation. Issue the new key or certificate, let verifiers accept both for a period, use only the new one, then retire the old one. Data encrypted to the old key has to be decrypted and encrypted again.</p>
+<h2 id="what-the-rule-cannot-see">What the rule cannot see</h2>
+<ul>
+<li><strong>A size held in a constant.</strong> <code>const KEY_BITS = 1024</code> and then <code>modulusLength: KEY_BITS</code> is not listed. <a class="rule-ref" href="/weak-crypto-scan/rules/rsa/"><code>RSA</code></a> lists the <code>modulusLength</code> line, so follow the name.</li>
+<li><strong>Other variable names.</strong> <code>kpg.initialize(1024)</code> and <code>keyPairGenerator.initialize(1024)</code> are listed; <code>gen.initialize(1024)</code> is not.</li>
+<li><strong>Some command-line and Java forms.</strong> <code>keytool ... -keysize 1024</code>, <code>openssl genpkey -pkeyopt rsa_keygen_bits:1024</code> and <code>new RSAKeyGenParameterSpec(1024, ...)</code> are not listed. Search build scripts and Java code for them by hand.</li>
+<li><strong>Curves at 224 bits or more</strong>, such as <code>secp224r1</code> and <code>secp256k1</code>, are left alone on purpose. Judge unusual curves by hand.</li>
+</ul>
+<h2 id="what-the-rule-matches">What the rule matches</h2>
+<p>These lines come from the scanner's self-test, which runs on every release with both regex engines. The rule has to match each line in the first block and leave each line in the second block alone.</p>
+<p class="sample-label">Matched</p>
+<pre class="samples" tabindex="0"><code>crypto.generateKeyPairSync('rsa', { modulusLength: 1024 })
+key = rsa.generate_private_key(public_exponent=65537, key_size=1024)
+openssl genrsa -out key.pem 1024
+priv, err := rsa.GenerateKey(rand.Reader, 1024)
+'private_key_bits' =&gt; 1024,
+ssh-keygen -t rsa -b 1024 -f id_rsa
+crypto.generateKeyPairSync('rsa', { modulusLength: 1536 })
+openssl dhparam -out dh.pem 1536
+key = rsa.generate_private_key(public_exponent=65537, key_size=2047)
+crypto.generateKeyPairSync('ec', { namedCurve: 'secp192r1' })
+key = ec.generate_private_key(ec.SECP192R1())
+kpg.initialize(new ECGenParameterSpec("prime192v1"));
+ssl_ecdh_curve secp160r1;
+var curve = ECCurve.NamedCurves.brainpoolP160r1;
+const curve = 'P-192';</code></pre>
+<p class="sample-label">Left alone</p>
+<pre class="samples" tabindex="0"><code>crypto.generateKeyPairSync('rsa', { modulusLength: 2048 })
+key_size=4096
+ssh-keygen -t ed25519 -f id_ed25519
+crypto.generateKeyPairSync('rsa', { modulusLength: 3072 })
+openssl genrsa -out key.pem 20480
+crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' })
+key = ec.generate_private_key(ec.SECP384R1())
+ssl_ecdh_curve X25519:secp256r1;
+const curve = 'P-256';
+const curve = 'secp224r1';
+const curve = 'secp256k1';</code></pre>
+<details>
+<summary>The pattern</summary>
+<pre class="regex" tabindex="0"><code>(?i)(modulusLength|key_?size|key_?length|private_key_bits|\bbits)&lt;Q&gt;?\s*[:=]&gt;?\s*([5-9]\d\d|1\d{3}|20[0-3]\d|204[0-7])\b|\b(RSA|DSA|DH)(::|\.)(generate|new|Create)\(\s*([5-9]\d\d|1\d{3}|20[0-3]\d|204[0-7])\b|RSACryptoServiceProvider\(\s*([5-9]\d\d|1\d{3}|20[0-3]\d|204[0-7])\b|GenerateKey\([^,()]{1,40},\s*([5-9]\d\d|1\d{3}|20[0-3]\d|204[0-7])\b|(keyPairGen\w*|kpg|keyGen\w*)\.initialize\(\s*([5-9]\d\d|1\d{3}|20[0-3]\d|204[0-7])\b|\b(genrsa|dhparam|gendh|ssh-keygen)\b.{0,80}?\b([5-9]\d\d|1\d{3}|20[0-3]\d|204[0-7])\b|\brsa:([5-9]\d\d|1\d{3}|20[0-3]\d|204[0-7])\b|createDiffieHellman\(\s*([5-9]\d\d|1\d{3}|20[0-3]\d|204[0-7])\b|\b(secp1\d\d[rk][12]|sect1\d\d[rk][12]|prime192v[123]|brainpoolP(160|192)[rt]1|P-192)\b</code></pre>
+<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+</details>
+<h2 id="run-this-rule-alone">Run this rule alone</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules KEY_SIZE --out /tmp/key-size-hits.tsv</code></pre>
+<p>Or pick its rows out of a scan you already have. The rule name is the second column of the output file:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "KEY_SIZE"' /tmp/weak-crypto-findings.tsv</code></pre>
+<p>All options are on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/rsa/"><code>RSA</code></a></td><td><span class="badge badge-review">review</span></td><td>RSA padding constants, public/private encrypt calls, key generation, DH / ECDH (check padding and key size)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/sign/"><code>SIGN</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>createSign / createVerify / crypto.sign / crypto.verify (check the digest algorithm)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/openssl-cli/"><code>OPENSSL_CLI</code></a></td><td><span class="badge badge-review">review</span></td><td>openssl command line with a legacy digest or cipher (-md5, -sha1, -des, des3, rc4, ...) or password-based 'enc' (weak key derivation unless -pbkdf2 / -iter is given)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/tls-old/"><code>TLS_OLD</code></a></td><td><span class="badge badge-review">review</span></td><td>TLS / SSL protocol and cipher settings in code, web-server and cloud config (look for SSLv3, TLS 1.0 / 1.1, weak cipher lists, old load-balancer policies)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/ssh-algo/"><code>SSH_ALGO</code></a></td><td><span class="badge badge-review">review</span></td><td>SSH key-exchange / cipher / MAC / host-key algorithm settings (legacy ones are usually there for one old remote server)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/privkey/"><code>PRIVKEY</code></a></td><td><span class="badge badge-weak">weak</span></td><td>private key header in a tracked file</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/public-key/">Public-key crypto</a> in the triage guide. Replacements for the common weak choices are in one table: <a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://cryptography.io/en/latest/hazmat/primitives/asymmetric/rsa/">cryptography: RSA</a></li>
+<li><a href="https://csrc.nist.gov/pubs/sp/800/131/a/r2/final">NIST SP 800-131A Rev. 2: Transitioning the Use of Cryptographic Algorithms and Key Lengths</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html">OWASP Cryptographic Storage Cheat Sheet</a></li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/rsa/"><span>Previous</span>RSA</a>
+<a class="next" href="/weak-crypto-scan/rules/sign/"><span>Next</span>SIGN</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/KEY_SIZE.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

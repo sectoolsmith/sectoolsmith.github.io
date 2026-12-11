@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>openssl enc without -pbkdf2, and -md5 or -sha1 in scripts</title>
+<meta name="description" content="openssl enc with a password and no -pbkdf2, openssl req -sha1 and openssl des3 in shell scripts and CI: when each is a finding, when harmless, and the fix.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/openssl-cli/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="openssl enc without -pbkdf2, and -md5 or -sha1 in scripts">
+<meta property="og:description" content="openssl enc with a password and no -pbkdf2, openssl req -sha1 and openssl des3 in shell scripts and CI: when each is a finding, when harmless, and the fix.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/openssl-cli/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"OPENSSL_CLI","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/openssl-cli/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"openssl enc without -pbkdf2, and -md5 or -sha1 in scripts","description":"openssl enc with a password and no -pbkdf2, openssl req -sha1 and openssl des3 in shell scripts and CI: when each is a finding, when harmless, and the fix.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/openssl-cli/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/openssl-cli/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">OPENSSL_CLI</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">OPENSSL_CLI</span><span class="visually-hidden">: </span>openssl enc without -pbkdf2, and -md5 or -sha1 in scripts</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-review">review</span> depends on what the value is used for</dd></div>
+<div><dt>What a hit means</dt><dd>openssl command line with a legacy digest or cipher (-md5, -sha1, -des, des3, rc4, ...) or password-based 'enc' (weak key derivation unless -pbkdf2 / -iter is given)</dd></div>
+<div><dt>Languages</dt><dd>Shell, YAML, Config files</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/other-languages/">Other languages and tools</a></dd></div>
+<div><dt>Weakness</dt><dd><a href="https://cwe.mitre.org/data/definitions/327.html">CWE-327</a>: Use of a Broken or Risky Cryptographic Algorithm<br><a href="https://cwe.mitre.org/data/definitions/916.html">CWE-916</a>: Use of Password Hash With Insufficient Computational Effort</dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#when-a-hit-is-a-finding">When a hit is a finding</a></li>
+<li><a href="#when-it-is-harmless">When it is harmless</a></li>
+<li><a href="#what-to-do-instead">What to do instead</a></li>
+<li><a href="#what-the-rule-cannot-see">What the rule cannot see</a></li>
+<li><a href="#what-the-rule-matches">What the rule matches</a></li>
+<li><a href="#run-this-rule-alone">Run this rule alone</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>OPENSSL_CLI</code> finds <code>openssl</code> on a command line in shell scripts, Dockerfiles and CI pipelines. Markdown files are excluded by default. It flags three shapes: any <code>openssl enc</code>, a cipher used as a sub-command (<code>openssl des3</code>, <code>openssl bf</code>, <code>openssl rc4</code>, <code>openssl aes-256-cbc</code>), and any sub-command followed on the same line by <code>-md5</code>, <code>-md4</code>, <code>-sha1</code>, <code>-des</code>, <code>-des3</code>, <code>-rc4</code>, <code>-rc2</code> or <code>-bf</code>. The rule's kind is <code>review</code>: the question is whether the command makes something that has to resist an attacker.</p>
+<h2 id="when-a-hit-is-a-finding">When a hit is a finding</h2>
+<ul>
+<li><strong><code>-md5</code> or <code>-sha1</code> on <code>req</code>, <code>x509</code>, <code>ca</code> or <code>dgst</code></strong> that makes a certificate or a signature. Judge it as <a class="rule-ref" href="/weak-crypto-scan/rules/sig-alg-weak/"><code>SIG_ALG_WEAK</code></a>.</li>
+<li><strong><code>openssl enc</code> or a cipher sub-command with a password</strong> (<code>-k</code>, <code>-pass</code>) and neither <code>-pbkdf2</code> nor <code>-iter</code>. The key then comes from the password with a single hash round, which makes guessing cheap.</li>
+<li><strong>DES, 3DES, RC4, RC2 or Blowfish</strong> as the cipher.</li>
+<li><strong>The password in the command itself</strong>, as in <code>-pass pass:...</code> or <code>-k ...</code>. The OpenSSL manual warns that other programs such as <code>ps</code> can see it, and a committed one is a committed secret.</li>
+</ul>
+<h2 id="when-it-is-harmless">When it is harmless</h2>
+<ul>
+<li>A fingerprint printed with <code>-sha1</code>, as in <code>openssl x509 -noout -fingerprint -sha1</code>.</li>
+<li><code>openssl enc</code> with <code>-K</code> and <code>-iv</code> from secret variables uses a key, not a password, so the key-derivation concern does not apply. The key is still on the command line, where <code>ps</code> can read it, and the IV must change for every file. Rate it by who can see the process list on that host.</li>
+<li><code>openssl enc -pbkdf2 -iter ...</code> with the password read from a file. The rule lists every <code>openssl enc</code>, so this still shows up.</li>
+</ul>
+<h2 id="what-to-do-instead">What to do instead</h2>
+<p>Use SHA-256 for certificates and digests, and PBKDF2 for password-based encryption. Take the iteration count from the OWASP Password Storage Cheat Sheet:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">openssl enc -aes-256-cbc -pbkdf2 -iter "$KDF_ITER" -salt -in backup.tar -out backup.tar.enc -pass file:"$BACKUP_PASS_FILE"
+openssl req -x509 -sha256 -newkey rsa:3072 -noenc -keyout key.pem -out cert.pem -subj "/CN=api.example"
+openssl dgst -sha256 release.tgz</code></pre>
+<p><code>-noenc</code> needs OpenSSL 3; older releases call it <code>-nodes</code>. <code>openssl enc</code> adds no integrity check, and its manual says it does not support GCM or CCM. Files that must not be altered need a signature or MAC as well. Backups already encrypted the old way need a migration: decrypt them with the old options, re-encrypt with the new ones, and keep the old command until the last old file is gone.</p>
+<h2 id="what-the-rule-cannot-see">What the rule cannot see</h2>
+<ul>
+<li><strong>A command split over lines.</strong> In <code>openssl req -x509 \</code> followed by <code>-sha1</code> on the next line, the rule sees no digest.</li>
+<li><strong>Other spellings.</strong> <code>openssl ca -md md5</code>, <code>openssl passwd -1</code> and <code>openssl pkcs12 -descert</code> fire no rule. A small RSA key in <code>openssl genrsa</code> shows up under <a class="rule-ref" href="/weak-crypto-scan/rules/key-size/"><code>KEY_SIZE</code></a>.</li>
+</ul>
+<h2 id="what-the-rule-matches">What the rule matches</h2>
+<p>These lines come from the scanner's self-test, which runs on every release with both regex engines. The rule has to match each line in the first block and leave each line in the second block alone.</p>
+<p class="sample-label">Matched</p>
+<pre class="samples" tabindex="0"><code>openssl enc -aes-256-cbc -salt -in backup.tar -out backup.tar.enc -pass pass:EXAMPLEclipass6
+openssl dgst -md5 release.tgz
+openssl req -x509 -sha1 -newkey rsa:2048 -keyout key.pem -out cert.pem
+openssl des3 -in a.txt -out a.enc -k EXAMPLEclikey7</code></pre>
+<p class="sample-label">Left alone</p>
+<pre class="samples" tabindex="0"><code>openssl req -x509 -sha256 -newkey rsa:4096 -keyout key.pem -out cert.pem
+openssl dgst -sha256 release.tgz</code></pre>
+<details>
+<summary>The pattern</summary>
+<pre class="regex" tabindex="0"><code>\bopenssl\s+enc\b|\bopenssl\s+(aes-?\d{3}(-\w+)?|des3?|des-\w+|bf|rc4|rc2)\b|\bopenssl\s+[\w-]+\b.{0,300}?\s-(md5|md4|sha1|des|des3|rc4|rc2|bf)\b</code></pre>
+<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+</details>
+<h2 id="run-this-rule-alone">Run this rule alone</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules OPENSSL_CLI --out /tmp/openssl-cli-hits.tsv</code></pre>
+<p>Or pick its rows out of a scan you already have. The rule name is the second column of the output file:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "OPENSSL_CLI"' /tmp/weak-crypto-findings.tsv</code></pre>
+<p>All options are on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/sig-alg-weak/"><code>SIG_ALG_WEAK</code></a></td><td><span class="badge badge-weak">weak</span></td><td>signature or MAC algorithm built on SHA-1 or MD5, named in a string or identifier (RSA-SHA1, SHA1withRSA, HMAC-SHA1, xmldsig rsa-sha1, signatureAlgorithm: 'sha1')</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-algo/"><code>CIPHER_ALGO</code></a></td><td><span class="badge badge-review">review</span></td><td>cipher name in a string literal (des, 3des, rc4, blowfish, aes-*-ecb/cbc/gcm, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/kdf/"><code>KDF</code></a></td><td><span class="badge badge-review">review</span></td><td>password hashing and key derivation: pbkdf2, scrypt, argon2, bcrypt cost / salt rounds, PBEKeySpec, SecretKeyFactory, *PasswordEncoder, Rfc2898DeriveBytes (check the algorithm and the work factor)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-size/"><code>KEY_SIZE</code></a></td><td><span class="badge badge-review">review</span></td><td>RSA / DSA / DH key under 2048 bits, or an elliptic curve under 224 bits (modulusLength, key_size, bits, genrsa, ssh-keygen -b, secp192r1, prime192v1, P-192, ...). The same numbers show up for other things, so check what is being sized</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/secret-default/"><code>SECRET_DEFAULT</code></a></td><td><span class="badge badge-weak">weak</span></td><td>secret read from the environment or configuration with a literal fallback: process.env.X || '...', os.environ.get('X', '...'), env('X', '...'), ${X:-...} in shell and compose files, Spring ${x:...} (a missing variable silently runs on a public value)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/privkey/"><code>PRIVKEY</code></a></td><td><span class="badge badge-weak">weak</span></td><td>private key header in a tracked file</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/tls-old/"><code>TLS_OLD</code></a></td><td><span class="badge badge-review">review</span></td><td>TLS / SSL protocol and cipher settings in code, web-server and cloud config (look for SSLv3, TLS 1.0 / 1.1, weak cipher lists, old load-balancer policies)</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/other-languages/">Other languages and tools</a> in the triage guide. Replacements for the common weak choices are in one table: <a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.openssl.org/master/man1/openssl-enc/">openssl-enc, OpenSSL documentation</a></li>
+<li><a href="https://docs.openssl.org/master/man1/openssl-passphrase-options/">openssl-passphrase-options, OpenSSL documentation</a></li>
+<li><a href="https://docs.openssl.org/master/man1/openssl-req/">openssl-req, OpenSSL documentation</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">Password Storage Cheat Sheet, OWASP</a></li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/apple-crypto/"><span>Previous</span>APPLE_CRYPTO</a>
+<a class="next" href="/weak-crypto-scan/rules/sql-crypto/"><span>Next</span>SQL_CRYPTO</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/OPENSSL_CLI.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

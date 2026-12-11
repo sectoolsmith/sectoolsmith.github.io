@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>process.env.JWT_SECRET || 'secret': hardcoded fallbacks</title>
+<meta name="description" content="Why process.env.JWT_SECRET || &#x27;secret&#x27; and other environment variables with a hardcoded fallback are findings, when they are not, and how to fail at startup.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/secret-default/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="process.env.JWT_SECRET || &#x27;secret&#x27;: hardcoded fallbacks">
+<meta property="og:description" content="Why process.env.JWT_SECRET || &#x27;secret&#x27; and other environment variables with a hardcoded fallback are findings, when they are not, and how to fail at startup.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/secret-default/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"SECRET_DEFAULT","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/secret-default/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"process.env.JWT_SECRET || 'secret': hardcoded fallbacks","description":"Why process.env.JWT_SECRET || 'secret' and other environment variables with a hardcoded fallback are findings, when they are not, and how to fail at startup.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/secret-default/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/secret-default/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">SECRET_DEFAULT</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">SECRET_DEFAULT</span><span class="visually-hidden">: </span>process.env.JWT_SECRET || 'secret': hardcoded fallbacks</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-weak">weak</span> usually a real problem, or needs a stated reason</dd></div>
+<div><dt>What a hit means</dt><dd>secret read from the environment or configuration with a literal fallback: process.env.X || '...', os.environ.get('X', '...'), env('X', '...'), ${X:-...} in shell and compose files, Spring ${x:...} (a missing variable silently runs on a public value)</dd></div>
+<div><dt>Languages</dt><dd>JavaScript, TypeScript, Python, PHP, Ruby, Java, C#, Shell, YAML, Config files</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/keys-and-secrets/">Keys and secrets</a></dd></div>
+<div><dt>Weakness</dt><dd><a href="https://cwe.mitre.org/data/definitions/1188.html">CWE-1188</a>: Initialization of a Resource with an Insecure Default<br><a href="https://cwe.mitre.org/data/definitions/798.html">CWE-798</a>: Use of Hard-coded Credentials</dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#when-a-hit-is-a-finding">When a hit is a finding</a></li>
+<li><a href="#when-it-is-harmless">When it is harmless</a></li>
+<li><a href="#what-to-do-instead">What to do instead</a></li>
+<li><a href="#what-the-rule-cannot-see">What the rule cannot see</a></li>
+<li><a href="#what-the-rule-matches">What the rule matches</a></li>
+<li><a href="#run-this-rule-alone">Run this rule alone</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>SECRET_DEFAULT</code> fires when a secret is read from the environment or from configuration with a literal value to fall back on: <code>process.env.JWT_SECRET || 'secret'</code> or <code>?? '...'</code>, Python's <code>os.environ.get('SECRET_KEY', '...')</code> and <code>os.getenv(...) or '...'</code>, Laravel's <code>env('APP_KEY', '...')</code>, Ruby's <code>ENV.fetch('JWT_SECRET', '...')</code>, .NET's <code>GetEnvironmentVariable(...) ?? "..."</code>, <code>${JWT_SECRET:-...}</code> in shell and compose files, and Spring's <code>${jwt.secret:...}</code>. The name has to contain a word such as <code>SECRET</code>, <code>KEY</code>, <code>TOKEN</code>, <code>PASSWORD</code> or <code>SALT</code>.</p>
+<p>The rule's kind is <code>weak</code>. If the variable is ever unset, the service runs on a value that anyone with the source can read. Ask of each hit: does any environment run on the fallback, and was the literal ever a real value?</p>
+<h2 id="when-a-hit-is-a-finding">When a hit is a finding</h2>
+<ul>
+<li><strong>Any fallback for a real secret</strong>, even when production sets the variable, because nothing fails when it does not. Medium when production does not use the fallback.</li>
+<li><strong>The literal is the real production value</strong>, pasted from a working environment. That raises the severity.</li>
+</ul>
+<p>When the code cannot tell you whether any environment runs on the fallback, report it as conditional, for example Critical if any environment runs on the fallback and Medium otherwise. Count it at the higher rating in the summary and put the question to the owner.</p>
+<h2 id="when-it-is-harmless">When it is harmless</h2>
+<ul>
+<li>The name matches but the value is not a secret, as in <code>process.env.PUBLIC_KEY_URL || 'https://keys.example/jwks.json'</code>.</li>
+<li>Tests, fixtures and examples. Confirm with the imports or the build config that the file does not ship.</li>
+</ul>
+<h2 id="what-to-do-instead">What to do instead</h2>
+<p>Read the variable without a default and fail at startup when it is missing:</p>
+<pre data-lang="js" tabindex="0"><code class="language-js">const jwtSecret = process.env.JWT_SECRET;
+if (!jwtSecret) {
+  throw new Error('JWT_SECRET is not set');
+}</code></pre>
+<p>In Python, <code>os.environ['SECRET_KEY']</code> raises <code>KeyError</code> when the variable is unset. In compose files, <code>${JWT_SECRET:?JWT_SECRET must be set}</code> stops with an error instead of using a default. If the literal was ever used as a real secret, rotate it as well.</p>
+<h2 id="what-the-rule-cannot-see">What the rule cannot see</h2>
+<ul>
+<li>An empty fallback (<code>|| ''</code>), and a fallback chosen by a condition, as in <code>NODE_ENV === 'test' ? '...' : process.env.JWT_SECRET</code>.</li>
+<li>A fallback set on a later line, as in Go's <code>if secret == "" { secret = "..." }</code>. <a class="rule-ref" href="/weak-crypto-scan/rules/hard-key/"><code>HARD_KEY</code></a> usually catches that line instead.</li>
+<li><code>${VAR-default}</code> without the colon.</li>
+<li>A fallback shorter than three characters. In shell and compose files the <code>-</code> of <code>:-</code> is counted, so two characters are enough there.</li>
+<li>Ruby's block form, <code>ENV.fetch('JWT_SECRET') { '...' }</code>. Only the two-argument form is matched.</li>
+<li>Variable names without one of the secret words, and in code names that spell the word in lower case, such as <code>process.env.jwtSecret</code>. In shell and compose files the list is shorter: <code>${APP_KEY:-...}</code> and <code>${ENCRYPTION_KEY:-...}</code> are not matched.</li>
+</ul>
+<h2 id="what-the-rule-matches">What the rule matches</h2>
+<p>These lines come from the scanner's self-test, which runs on every release with both regex engines. The rule has to match each line in the first block and leave each line in the second block alone.</p>
+<p class="sample-label">Matched</p>
+<pre class="samples" tabindex="0"><code>const secret = process.env.JWT_SECRET || 'EXAMPLE-fallback-value'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'EXAMPLE-django-fallback')
+const s = process.env['SESSION_SECRET'] || 'EXAMPLE-bracket-fallback'
+$key = env('APP_KEY', 'EXAMPLE-laravel-fallback');
+secret = ENV.fetch('JWT_SECRET', 'EXAMPLE-ruby-fallback')
+String s = System.getenv().getOrDefault("JWT_SECRET", "EXAMPLE-java-fallback");
+var s = Environment.GetEnvironmentVariable("JWT_SECRET") ?? "EXAMPLE-dotnet-fallback";
+@Value("${app.jwt-secret:EXAMPLE-spring-fallback}")
+JWT_SECRET: ${JWT_SECRET:-EXAMPLE-compose-fallback}</code></pre>
+<p class="sample-label">Left alone</p>
+<pre class="samples" tabindex="0"><code>const s = process.env.JWT_SECRET
+debug = os.environ.get('APP_DEBUG', 'false')
+@Value("${token.validity-seconds:3600}")
+@Value("${server.ssl.key-store:classpath:keystore.p12}")
+JWT_SECRET: ${JWT_SECRET:?must be set}
+short=${API_TOKEN:0:8}</code></pre>
+<details>
+<summary>The pattern</summary>
+<pre class="regex" tabindex="0"><code>(process\.env|import\.meta\.env)\.\w*(SECRET|KEY|TOKEN|PASSWORD|PASS|SALT|IV)\w*\s*(\|\||\?\?)\s*&lt;Q&gt;[^'\"`]{3,}&lt;Q&gt;|process\.env\[\s*&lt;Q&gt;\w*(SECRET|KEY|TOKEN|PASSWORD|PASS|SALT|IV)\w*&lt;Q&gt;\s*\]\s*(\|\||\?\?)\s*&lt;Q&gt;[^'\"`]{3,}&lt;Q&gt;|(getenv|environ\.get|ENV\.fetch|\benv|getOrDefault)\(\s*&lt;Q&gt;\w*(SECRET|KEY|TOKEN|PASSWORD|PASS|SALT)\w*&lt;Q&gt;\s*,\s*&lt;Q&gt;[^'\"`]{3,}&lt;Q&gt;|(getenv|environ\.get|env\.get|GetEnvironmentVariable)\(\s*&lt;Q&gt;\w*(SECRET|KEY|TOKEN|PASSWORD|PASS|SALT)\w*&lt;Q&gt;\s*\)\s*(\|\||\?\?|\?:|or\b)\s*&lt;Q&gt;[^'\"`]{3,}&lt;Q&gt;|(ENV|environ|\$_ENV|\$_SERVER)\[\s*&lt;Q&gt;\w*(SECRET|KEY|TOKEN|PASSWORD|PASS|SALT)\w*&lt;Q&gt;\s*\]\s*(\|\||\?\?|\?:|or\b)\s*&lt;Q&gt;[^'\"`]{3,}&lt;Q&gt;|\$\{[\w.\-]*(?i:secret|passw|token|api_?key|private_?key|signing_?key|salt)[\w.\-]*:-?(?![?+]|\d+(:\d+)?\})[^}\s]{3,}\}</code></pre>
+<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+</details>
+<h2 id="run-this-rule-alone">Run this rule alone</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules SECRET_DEFAULT --out /tmp/secret-default-hits.tsv</code></pre>
+<p>Or pick its rows out of a scan you already have. The rule name is the second column of the output file:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "SECRET_DEFAULT"' /tmp/weak-crypto-findings.tsv</code></pre>
+<p>All options are on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hard-key/"><code>HARD_KEY</code></a></td><td><span class="badge badge-weak">weak</span></td><td>secret / key / salt / IV-like name assigned a string literal</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-literal/"><code>KEY_LITERAL</code></a></td><td><span class="badge badge-weak">weak</span></td><td>string literal passed where a key or password belongs (createHmac, createCipheriv, jwt.sign / verify, CryptoJS, pbkdf2 / scrypt, AES.new, Fernet, SecretKeySpec, aes.NewCipher, hash_hmac, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-sign/"><code>JWT_SIGN</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>JWT signing (check algorithm, expiry, where the secret comes from)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-verify/"><code>JWT_VERIFY</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>JWT verification (is there an algorithms allow-list? where does the secret come from?)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-assign/"><code>KEY_ASSIGN</code></a></td><td><span class="badge badge-review">review</span></td><td>name ending in 'key' assigned a long random-looking literal: an encryption key, an API key or a public identifier, so decide which (names that say site / public / publishable key are left out)</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/keys-and-secrets/">Keys and secrets</a> in the triage guide. Replacements for the common weak choices are in one table: <a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/">Docker Compose: interpolation</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html">OWASP Secrets Management Cheat Sheet</a></li>
+<li><a href="https://cwe.mitre.org/data/definitions/1188.html">CWE-1188: Initialization of a Resource with an Insecure Default</a></li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/privkey/"><span>Previous</span>PRIVKEY</a>
+<a class="next" href="/weak-crypto-scan/rules/key-literal/"><span>Next</span>KEY_LITERAL</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/SECRET_DEFAULT.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

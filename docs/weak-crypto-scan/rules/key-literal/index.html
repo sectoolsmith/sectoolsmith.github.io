@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>createHmac('sha256', 'secret') and jwt.sign: literal keys</title>
+<meta name="description" content="A string literal passed as the key to createHmac, jwt.sign or AES.new: when it is a finding, when it is only a test double, and how to load the key instead.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/key-literal/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="createHmac(&#x27;sha256&#x27;, &#x27;secret&#x27;) and jwt.sign: literal keys">
+<meta property="og:description" content="A string literal passed as the key to createHmac, jwt.sign or AES.new: when it is a finding, when it is only a test double, and how to load the key instead.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/key-literal/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"KEY_LITERAL","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/key-literal/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"createHmac('sha256', 'secret') and jwt.sign: literal keys","description":"A string literal passed as the key to createHmac, jwt.sign or AES.new: when it is a finding, when it is only a test double, and how to load the key instead.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/key-literal/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/key-literal/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">KEY_LITERAL</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">KEY_LITERAL</span><span class="visually-hidden">: </span>createHmac('sha256', 'secret') and jwt.sign: literal keys</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-weak">weak</span> usually a real problem, or needs a stated reason</dd></div>
+<div><dt>What a hit means</dt><dd>string literal passed where a key or password belongs (createHmac, createCipheriv, jwt.sign / verify, CryptoJS, pbkdf2 / scrypt, AES.new, Fernet, SecretKeySpec, aes.NewCipher, hash_hmac, ...)</dd></div>
+<div><dt>Languages</dt><dd>JavaScript, TypeScript, Python, PHP, Java, Kotlin, Go, Ruby</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/keys-and-secrets/">Keys and secrets</a></dd></div>
+<div><dt>Weakness</dt><dd><a href="https://cwe.mitre.org/data/definitions/321.html">CWE-321</a>: Use of Hard-coded Cryptographic Key<br><a href="https://cwe.mitre.org/data/definitions/798.html">CWE-798</a>: Use of Hard-coded Credentials</dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#when-a-hit-is-a-finding">When a hit is a finding</a></li>
+<li><a href="#when-it-is-harmless">When it is harmless</a></li>
+<li><a href="#what-to-do-instead">What to do instead</a></li>
+<li><a href="#what-the-rule-cannot-see">What the rule cannot see</a></li>
+<li><a href="#what-the-rule-matches">What the rule matches</a></li>
+<li><a href="#run-this-rule-alone">Run this rule alone</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>KEY_LITERAL</code> fires when a string literal sits where a key or password belongs: <code>createHmac('sha256', '...')</code>, <code>createCipheriv</code>, <code>jwt.sign(payload, '...')</code> and <code>jwt.verify</code>, CryptoJS, <code>pbkdf2</code> and <code>scrypt</code>, Python's <code>AES.new(b'...')</code>, <code>hmac.new</code> and <code>Fernet</code>, Java's <code>new SecretKeySpec("...".getBytes(), ...)</code> and <code>Algorithm.HMAC256</code>, Go's <code>aes.NewCipher([]byte("..."))</code> and <code>hmac.New</code>, PHP's <code>hash_hmac</code> and <code>openssl_encrypt</code>, and Ruby's <code>OpenSSL::HMAC</code>. JWT algorithm names such as <code>'HS256'</code> are not taken for keys.</p>
+<p>The rule's kind is <code>weak</code>, and a hit is usually the real thing. Ask of each one: is this a test double, and where else does the same literal appear? The scanner masks the value in its output, and <code>--mask</code> prints a whole file the same way, for reading the code around a hit.</p>
+<h2 id="when-a-hit-is-a-finding">When a hit is a finding</h2>
+<ul>
+<li><strong>The call is in code that ships</strong>: an HMAC over a webhook or callback, a JWT signing or verifying key, a cipher key. A live key that signs sessions or tokens, or guards money or personal data, is Critical. Encryption of sensitive data with a hardcoded key is High.</li>
+<li><strong>A literal password goes into <code>pbkdf2</code> or <code>scrypt</code>.</strong> The derived key is then only as secret as the source code.</li>
+</ul>
+<p>Rate by exposure as well: the same hardcoded HMAC key is worse on a public callback endpoint than in a nightly batch job. The same literal in other repositories widens the blast radius.</p>
+<h2 id="when-it-is-harmless">When it is harmless</h2>
+<ul>
+<li>A test double in a unit test, or a fixture or example that does not ship. Confirm with the imports or the build config before you drop it.</li>
+</ul>
+<h2 id="what-to-do-instead">What to do instead</h2>
+<p>First rotate the key, then remove it and load it from the environment or a secret manager. Deleting the line alone leaves the key in git history. Fail at startup when it is missing:</p>
+<pre data-lang="js" tabindex="0"><code class="language-js">const crypto = require('node:crypto');
+
+const webhookSecret = process.env.WEBHOOK_SECRET;
+if (!webhookSecret) throw new Error('WEBHOOK_SECRET is not set');
+const sig = crypto.createHmac('sha256', webhookSecret).update(body).digest('hex');</code></pre>
+<pre data-lang="python" tabindex="0"><code class="language-python">import hashlib, hmac, os
+
+key = os.environ["WEBHOOK_SECRET"].encode()  # KeyError when it is not set
+mac = hmac.new(key, msg, hashlib.sha256).hexdigest()</code></pre>
+<p>When the key encrypts stored data or signs long-lived tokens, rotation is a migration: accept both keys for a period, write only with the new one, then remove the old.</p>
+<h2 id="what-the-rule-cannot-see">What the rule cannot see</h2>
+<ul>
+<li>A key held in a constant and passed by name, as in <code>createHmac('sha256', KEY)</code>. The constant itself may show up under <a class="rule-ref" href="/weak-crypto-scan/rules/hard-key/"><code>HARD_KEY</code></a> or <a class="rule-ref" href="/weak-crypto-scan/rules/key-assign/"><code>KEY_ASSIGN</code></a>.</li>
+<li>Literals shorter than four characters.</li>
+<li>A literal salt passed to <code>pbkdf2</code> or <code>scrypt</code>. Only the first argument is read; <a class="rule-ref" href="/weak-crypto-scan/rules/kdf/"><code>KDF</code></a> lists the call, and a fixed salt shared by all users defeats the purpose of salting.</li>
+<li>.NET key constructors such as <code>new HMACSHA256(Encoding.UTF8.GetBytes("..."))</code>.</li>
+</ul>
+<h2 id="what-the-rule-matches">What the rule matches</h2>
+<p>These lines come from the scanner's self-test, which runs on every release with both regex engines. The rule has to match each line in the first block and leave each line in the second block alone.</p>
+<p class="sample-label">Matched</p>
+<pre class="samples" tabindex="0"><code>const sig = crypto.createHmac('sha256', 'EXAMPLE-keylit-hmac').update(body).digest('hex')
+const c = crypto.createCipheriv('aes-256-cbc', 'EXAMPLE-keylit-cipher-0123456789', iv)
+const t = jwt.sign({ id: user.id, role: 'admin' }, 'EXAMPLE-keylit-jwt', { expiresIn: '1h' })
+payload = jwt.decode(token, 'EXAMPLE-keylit-pyjwt', algorithms=['HS256'])
+var enc = CryptoJS.AES.encrypt(text, 'EXAMPLE-keylit-cryptojs').toString()
+cipher = AES.new(b'EXAMPLE-keylit-pyaes!', AES.MODE_GCM)
+SecretKeySpec k = new SecretKeySpec("EXAMPLE-keylit-java".getBytes(), "AES");
+block, err := aes.NewCipher([]byte("EXAMPLE-keylit-golang"))
+$sig = hash_hmac('sha256', $payload, 'EXAMPLE-keylit-php');
+const key = crypto.scryptSync('EXAMPLE-keylit-password', salt, 32)</code></pre>
+<p class="sample-label">Left alone</p>
+<pre class="samples" tabindex="0"><code>crypto.createHmac('sha256', secret)
+jwt.sign(payload, secret, { expiresIn: '1h' })
+jwt.encode(payload, key, 'HS256')
+$sig = hash_hmac('sha256', $data, $key);
+CryptoJS.AES.encrypt(text, key)
+jwt.verify(token, key, { algorithms: ['RS256'], issuer: 'accounts.example' })</code></pre>
+<details>
+<summary>The pattern</summary>
+<pre class="regex" tabindex="0"><code>createHmac\(\s*&lt;Q&gt;[\w-]+&lt;Q&gt;\s*,\s*&lt;Q&gt;[^'\"`]{4,}&lt;Q&gt;|create(Cipher|Decipher)(iv)?\(\s*&lt;Q&gt;[\w-]+&lt;Q&gt;\s*,\s*&lt;Q&gt;[^'\"`]{4,}&lt;Q&gt;|(?i:jwt|jsonwebtoken)\w*\.(sign|verify|encode|decode)\(.{1,300}?,\s*b?&lt;Q&gt;(?!(?:HS|RS|ES|PS)\d{3}&lt;Q&gt;)[^'\"`]{4,}&lt;Q&gt;\s*[,)]|CryptoJS\.(AES|DES|TripleDES|RC4|Rabbit)\.(en|de)crypt\(.{1,200}?,\s*&lt;Q&gt;(?!(?:HS|RS|ES|PS)\d{3}&lt;Q&gt;)[^'\"`]{4,}&lt;Q&gt;|CryptoJS\.Hmac\w+\(.{1,200}?,\s*&lt;Q&gt;(?!(?:HS|RS|ES|PS)\d{3}&lt;Q&gt;)[^'\"`]{4,}&lt;Q&gt;|(pbkdf2|scrypt)(Sync)?\(\s*&lt;Q&gt;(?!(?:HS|RS|ES|PS)\d{3}&lt;Q&gt;)[^'\"`]{4,}&lt;Q&gt;|createSecretKey\(\s*(Buffer\.from\(\s*)?&lt;Q&gt;|\b(AES|DES3?|Blowfish|ARC4|ARC2|ChaCha20)\.new\(\s*b?&lt;Q&gt;|\bFernet\(\s*b?&lt;Q&gt;|\bhmac\.new\(\s*b?&lt;Q&gt;|SecretKeySpec\(\s*\"|IvParameterSpec\(\s*\"|setSigningKey\(\s*\"|signWith\([^)]{0,80}\"[^\"]{4,}\"|Algorithm\.HMAC(256|384|512)\(\s*\"|\b(aes|des)\.New\w*Cipher\(\s*\[\]byte\(\s*\"|\bhmac\.New\([^,()]{1,40},\s*\[\]byte\(\s*\"|\[\]byte\(\s*\"[^\"]{6,}\"\s*\)\s*,\s*nil|\bhash_hmac\(\s*&lt;Q&gt;\w+&lt;Q&gt;\s*,.{1,200}?,\s*&lt;Q&gt;(?!(?:HS|RS|ES|PS)\d{3}&lt;Q&gt;)[^'\"`]{4,}&lt;Q&gt;\s*[,)]|\bopenssl_(en|de)crypt\(.{1,200}?,\s*&lt;Q&gt;[\w-]+&lt;Q&gt;\s*,\s*&lt;Q&gt;[^'\"`]{4,}&lt;Q&gt;|OpenSSL::HMAC\.(hex|base64)?digest\(\s*[^,]{1,60},\s*&lt;Q&gt;(?!(?:HS|RS|ES|PS)\d{3}&lt;Q&gt;)[^'\"`]{4,}&lt;Q&gt;</code></pre>
+<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+</details>
+<h2 id="run-this-rule-alone">Run this rule alone</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules KEY_LITERAL --out /tmp/key-literal-hits.tsv</code></pre>
+<p>Or pick its rows out of a scan you already have. The rule name is the second column of the output file:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "KEY_LITERAL"' /tmp/weak-crypto-findings.tsv</code></pre>
+<p>All options are on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hard-key/"><code>HARD_KEY</code></a></td><td><span class="badge badge-weak">weak</span></td><td>secret / key / salt / IV-like name assigned a string literal</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/secret-default/"><code>SECRET_DEFAULT</code></a></td><td><span class="badge badge-weak">weak</span></td><td>secret read from the environment or configuration with a literal fallback: process.env.X || '...', os.environ.get('X', '...'), env('X', '...'), ${X:-...} in shell and compose files, Spring ${x:...} (a missing variable silently runs on a public value)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-sign/"><code>JWT_SIGN</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>JWT signing (check algorithm, expiry, where the secret comes from)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-verify/"><code>JWT_VERIFY</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>JWT verification (is there an algorithms allow-list? where does the secret come from?)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-iv/"><code>CIPHER_IV</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>createCipheriv / createDecipheriv (check algorithm, where the key and IV come from, auth tag)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/kdf/"><code>KDF</code></a></td><td><span class="badge badge-review">review</span></td><td>password hashing and key derivation: pbkdf2, scrypt, argon2, bcrypt cost / salt rounds, PBEKeySpec, SecretKeyFactory, *PasswordEncoder, Rfc2898DeriveBytes (check the algorithm and the work factor)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-assign/"><code>KEY_ASSIGN</code></a></td><td><span class="badge badge-review">review</span></td><td>name ending in 'key' assigned a long random-looking literal: an encryption key, an API key or a public identifier, so decide which (names that say site / public / publishable key are left out)</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/keys-and-secrets/">Keys and secrets</a> in the triage guide. Replacements for the common weak choices are in one table: <a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html">OWASP Secrets Management Cheat Sheet</a></li>
+<li><a href="https://cwe.mitre.org/data/definitions/321.html">CWE-321: Use of Hard-coded Cryptographic Key</a></li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/secret-default/"><span>Previous</span>SECRET_DEFAULT</a>
+<a class="next" href="/weak-crypto-scan/rules/static-iv/"><span>Next</span>STATIC_IV</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/KEY_LITERAL.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

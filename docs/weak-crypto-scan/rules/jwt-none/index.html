@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>alg: 'none' in a JWT allow-list: unsigned tokens accepted</title>
+<meta name="description" content="algorithms: [&#x27;none&#x27;] or alg: &#x27;none&#x27; lets a verifier trust unsigned JSON Web Tokens. When a hit is Critical, when the string is unrelated, and the fix.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/jwt-none/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="alg: &#x27;none&#x27; in a JWT allow-list: unsigned tokens accepted">
+<meta property="og:description" content="algorithms: [&#x27;none&#x27;] or alg: &#x27;none&#x27; lets a verifier trust unsigned JSON Web Tokens. When a hit is Critical, when the string is unrelated, and the fix.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/jwt-none/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"JWT_NONE","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/jwt-none/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"alg: 'none' in a JWT allow-list: unsigned tokens accepted","description":"algorithms: ['none'] or alg: 'none' lets a verifier trust unsigned JSON Web Tokens. When a hit is Critical, when the string is unrelated, and the fix.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/jwt-none/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/jwt-none/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">JWT_NONE</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">JWT_NONE</span><span class="visually-hidden">: </span>alg: 'none' in a JWT allow-list: unsigned tokens accepted</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-weak">weak</span> usually a real problem, or needs a stated reason</dd></div>
+<div><dt>What a hit means</dt><dd>'none' algorithm set or accepted</dd></div>
+<div><dt>Languages</dt><dd>JavaScript, TypeScript, Python</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/jwt/">JWT</a></dd></div>
+<div><dt>Weakness</dt><dd><a href="https://cwe.mitre.org/data/definitions/347.html">CWE-347</a>: Improper Verification of Cryptographic Signature</dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#when-a-hit-is-a-finding">When a hit is a finding</a></li>
+<li><a href="#when-it-is-harmless">When it is harmless</a></li>
+<li><a href="#what-to-do-instead">What to do instead</a></li>
+<li><a href="#what-the-rule-cannot-see">What the rule cannot see</a></li>
+<li><a href="#what-the-rule-matches">What the rule matches</a></li>
+<li><a href="#run-this-rule-alone">Run this rule alone</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>JWT_NONE</code> flags the string <code>'none'</code> where a JSON Web Token algorithm is set or accepted: <code>algorithms: ['none']</code>, <code>alg: 'none'</code>, or <code>algorithms=["none"]</code> in Python. <code>none</code> is the algorithm name for an unsecured token, one that carries no signature at all. A verifier that accepts it will take a token that anyone wrote, with any user, role and expiry they chose. RFC 7518 says implementations must not accept unsecured tokens by default. The rule's kind is <code>weak</code>, but it also matches unrelated <code>'none'</code> strings, so first confirm that the hit is a JWT algorithm setting.</p>
+<h2 id="when-a-hit-is-a-finding">When a hit is a finding</h2>
+<ul>
+<li><code>'none'</code> is in the allow-list of a verify or decode call, and the token drives authentication: who the user is, what role they have, which tenant they belong to. That is Critical, because no key is needed to forge a token.</li>
+<li>The service issues tokens with <code>alg: 'none'</code>. Every verifier of those tokens then has to accept unsigned tokens too.</li>
+</ul>
+<h2 id="when-it-is-harmless">When it is harmless</h2>
+<ul>
+<li>The <code>'none'</code> is not a JWT algorithm: a list of CSS values such as <code>['none']</code>, or an option list in a form or a config file. The rule fires on any <code>'none'</code> at the end of an array.</li>
+<li>A test that sends an unsigned token and expects it to be rejected. Confirm the file is a test and is not shipped.</li>
+</ul>
+<h2 id="what-to-do-instead">What to do instead</h2>
+<p>Pass the exact algorithms your issuer uses, and nothing else. In Node.js with <code>jsonwebtoken</code>:</p>
+<pre data-lang="js" tabindex="0"><code class="language-js">const claims = jwt.verify(token, process.env.JWT_PUBLIC_KEY, { algorithms: ['RS256'] });</code></pre>
+<p>In Python with PyJWT:</p>
+<pre data-lang="python" tabindex="0"><code class="language-python">claims = jwt.decode(token, public_key, algorithms=["RS256"])</code></pre>
+<p>If the service also issues unsigned tokens, move the issuer to a signed algorithm first, then remove <code>none</code> from every verifier as soon as you can. While <code>none</code> is accepted, anyone can forge a token with any expiry, so the gap is the Critical hole itself and token lifetimes do not shorten it. The simplest way out is to remove <code>none</code> everywhere at once and make users sign in again.</p>
+<h2 id="what-the-rule-cannot-see">What the rule cannot see</h2>
+<ul>
+<li><strong>A verify call with no allow-list.</strong> Older versions of some libraries accept whatever algorithm the token's header names, <code>none</code> included, and nothing on the line says so. Check the <a class="rule-ref" href="/weak-crypto-scan/rules/jwt-verify/"><code>JWT_VERIFY</code></a> hits and the library version in the lock file.</li>
+<li><strong><code>'none'</code> in the middle of a list.</strong> <code>algorithms: ['RS256', 'none', 'HS256']</code> does not match. The rule sees <code>none</code> only first in a list or last before the closing bracket.</li>
+<li><strong>Checks that reject <code>none</code>.</strong> A guard such as <code>if (header.alg === 'none')</code> is not matched.</li>
+</ul>
+<h2 id="what-the-rule-matches">What the rule matches</h2>
+<p>These lines come from the scanner's self-test, which runs on every release with both regex engines. The rule has to match each line in the first block and leave each line in the second block alone.</p>
+<p class="sample-label">Matched</p>
+<pre class="samples" tabindex="0"><code>algorithms: ['none']
+jwt.decode(token, algorithms=["none"])</code></pre>
+<p class="sample-label">Left alone</p>
+<pre class="samples" tabindex="0"><code>display: 'none'</code></pre>
+<details>
+<summary>The pattern</summary>
+<pre class="regex" tabindex="0"><code>(?i)(alg\w*\s*[:=]\s*\[?\s*&lt;Q&gt;none&lt;Q&gt;|&lt;Q&gt;none&lt;Q&gt;\s*\])</code></pre>
+<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+</details>
+<h2 id="run-this-rule-alone">Run this rule alone</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules JWT_NONE --out /tmp/jwt-none-hits.tsv</code></pre>
+<p>Or pick its rows out of a scan you already have. The rule name is the second column of the output file:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "JWT_NONE"' /tmp/weak-crypto-findings.tsv</code></pre>
+<p>All options are on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-alg/"><code>JWT_ALG</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>algorithm settings (algorithms: [...], alg: '...')</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-verify/"><code>JWT_VERIFY</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>JWT verification (is there an algorithms allow-list? where does the secret come from?)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-decode/"><code>JWT_DECODE</code></a></td><td><span class="badge badge-review">review</span></td><td>JWT read without verification: jwt.decode, jwt-decode, ParseUnverified, ReadJwtToken, get_unverified_claims (a finding when the claims drive an auth decision; in PyJWT and php-jwt decode() does verify, so read the arguments)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-ignore-exp/"><code>JWT_IGNORE_EXP</code></a></td><td><span class="badge badge-weak">weak</span></td><td>expiry or signature checks switched off (ignoreExpiration, verify_signature: False, ValidateLifetime = false, RequireSignedTokens = false)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-sign/"><code>JWT_SIGN</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>JWT signing (check algorithm, expiry, where the secret comes from)</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/jwt/">JWT</a> in the triage guide. Replacements for the common weak choices are in one table: <a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7518.html">RFC 7518, section 3.6: Using the algorithm none</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8725.html">RFC 8725: JSON Web Token Best Current Practices</a></li>
+<li><a href="https://github.com/auth0/node-jsonwebtoken/blob/master/README.md">jsonwebtoken README</a></li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/jwt-alg/"><span>Previous</span>JWT_ALG</a>
+<a class="next" href="/weak-crypto-scan/rules/jwt-ignore-exp/"><span>Next</span>JWT_IGNORE_EXP</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/JWT_NONE.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

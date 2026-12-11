@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triage guide: how to judge a weak-crypto hit | weak-crypto-scan</title>
+<meta name="description" content="How to decide whether a scanner hit is a finding: the test every hit must pass, how to rate severity, what is usually harmless, and a chapter per rule group.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/guide/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Triage guide: how to judge a weak-crypto hit">
+<meta property="og:description" content="How to decide whether a scanner hit is a finding: the test every hit must pass, how to rate severity, what is usually harmless, and a chapter per rule group.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/guide/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Triage guide","item":"https://sectoolsmith.github.io/weak-crypto-scan/guide/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Triage guide: how to judge a weak-crypto hit","description":"How to decide whether a scanner hit is a finding: the test every hit must pass, how to rate severity, what is usually harmless, and a chapter per rule group.","url":"https://sectoolsmith.github.io/weak-crypto-scan/guide/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/guide/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-guide">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li aria-current="page">Triage guide</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1>Triage guide: how to judge a hit</h1>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#the-test-every-hit-has-to-pass">The test every hit has to pass</a></li>
+<li><a href="#severity">Severity</a></li>
+<li><a href="#things-that-are-usually-not-findings">Things that are usually not findings</a></li>
+<li><a href="#rule-groups">Rule groups</a></li>
+<li><a href="#home-made-helpers">Home-made helpers</a></li>
+<li><a href="#pseudo-rules">Pseudo-rules</a></li>
+<li><a href="#what-to-use-instead">What to use instead</a></li>
+<li><a href="#keeping-perspective">Keeping perspective</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p class="lead">How to decide, rule by rule, whether a scanner hit is a finding. Read the first three sections once, then jump to the rule group you are working on.</p>
+<p class="note">This is the triage guide that ships with weak-crypto-scan 1.0.1 (<a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.1/skills/weak-crypto-scan/references/triage.md"><code>references/triage.md</code></a>). It is written for a person or an AI agent who has a list of scanner hits and has to decide which of them are findings.</p>
+<h2 id="the-test-every-hit-has-to-pass">The test every hit has to pass</h2>
+<p>A weak primitive is only a problem when something depends on it. For each hit, answer:</p>
+<ol>
+<li><strong>What does it protect?</strong> Follow the value. Where does the hash, token or ciphertext go, and what does the code trust it for?</li>
+<li><strong>Who can reach it?</strong> Anyone on the internet, a logged-in user, another service on the same network, or nobody (a build script, a migration).</li>
+<li><strong>What does an attacker gain?</strong> State it as an action: "forge a payment callback", "log in as another user", "predict the next reset code". If you cannot name the action, you do not have a finding yet.</li>
+</ol>
+<p>Then read far enough to be sure. The usual traps:</p>
+<ul>
+<li>The weak call sits in a helper. Find the callers; the helper is only as bad as its most sensitive use. When nothing in the scanned code calls it (a library module, a service whose routes live in another repo), rate it by what it is for, going by its name, its comments and where it sits, and say that the callers were not visible. Do not call it dead code unless you can see that it is.</li>
+<li>A check that looks missing is done one layer up, or a check that looks present is never called.</li>
+<li>The line is in a file that is not shipped: tests, fixtures, seed data, examples, an abandoned folder. Confirm with imports or the build config before you drop it, because "legacy" folders are sometimes still routed.</li>
+<li>The same line exists in many repos. Judge it once, then confirm each copy is used the same way.</li>
+</ul>
+<p>Write the answers down as you go. They become the "why it matters" and "how it was checked" lines of the report.</p>
+<h2 id="severity">Severity</h2>
+<p>Rate by what the attacker gains and how reachable it is, not by how bad the algorithm's name sounds.</p>
+<div class="table-wrap" role="group" aria-label="Table: Severity; Typical cases" tabindex="0"><table>
+<thead><tr><th scope="col">Severity</th><th scope="col">Typical cases</th></tr></thead>
+<tbody>
+<tr><td><strong>Critical</strong></td><td>A live secret or private key in the repo that signs sessions or tokens, or guards money or personal data. A token accepted without signature verification, or with <code>none</code>, where it drives authentication. Predictable values that let an anonymous attacker take over accounts (reset codes, session IDs). A public webhook or callback that can be forged to mark an order paid, move money or change an account, because its signature check is missing or can be skipped.</td></tr>
+<tr><td><strong>High</strong></td><td>Passwords stored with a fast or unsalted hash. Encryption of sensitive data with a hardcoded key, ECB, or a fixed IV. Non-cryptographic random numbers for OTPs, reset tokens, API keys or vouchers with money value. Certificate verification switched off on a connection that carries credentials or personal data over an untrusted network. A webhook or callback whose signature is never checked, when a forged call does less than the Critical case above.</td></tr>
+<tr><td><strong>Medium</strong></td><td>The same weaknesses behind a meaningful barrier: internal-only service, authenticated admin feature, short-lived low-value token. Signature comparison that is not constant time. Low password-hash work factor. TLS 1.0 / 1.1 still enabled. RSA 1024. An environment-variable fallback to a literal secret that production does not actually use.</td></tr>
+<tr><td><strong>Low</strong></td><td>Weak primitive with little to gain: SHA-1 HMAC on an internal integration, MD5 in a non-adversarial integrity check that should still move, legacy algorithm kept for one old peer with a plan to retire it.</td></tr>
+<tr><td><strong>Info / not a finding</strong></td><td>No security purpose at all. Record the count and the reason, do not list each one.</td></tr>
+</tbody>
+</table></div>
+<p>Predictable values appear in two rows. Critical is for a value the attacker can work out directly, such as a hash of an email address and the time. High is for one they have to guess or reconstruct, such as the output of <code>Math.random()</code>. No limit on wrong guesses makes either one worse.</p>
+<p>Adjust for exposure. The same hardcoded HMAC key is worse on a public callback endpoint than in a nightly batch job. Say which one it is.</p>
+<p>When a rating hangs on a fact the code cannot show (does any environment run on the fallback secret, is the committed key live), do not pick one silently. Report it as conditional, for example "Critical if any environment runs on the fallback, Medium otherwise", count it at the higher rating in the summary, and put the question to the owner. Treat a control that a comment says exists somewhere else the same way, such as a gateway that is said to verify the token first: rate the code as it stands, say what would lower the rating, and ask.</p>
+<p>If a secret is committed, the severity depends on whether it is live. When you cannot tell, report it as "committed, unconfirmed whether live", rate it for the live case, and name who can confirm.</p>
+<h2 id="things-that-are-usually-not-findings">Things that are usually not findings</h2>
+<p>These account for most raw hits. Check quickly, count them, move on.</p>
+<ul>
+<li><strong>MD5 or SHA-1 with no adversary</strong>: cache keys, ETags, file de-duplication, sharding, Gravatar URLs, content addressing where a collision gains nothing. (If an attacker could profit from two inputs colliding, such as de-duplicating uploads across users, it is a finding after all.)</li>
+<li><strong><code>Math.random()</code> and friends for non-secrets</strong>: UI effects, jitter and backoff, sampling, test data, shuffling a carousel, picking a server.</li>
+<li><strong>Algorithms a third party dictates</strong>: payment gateways, older SSO or SAML peers, OAuth 1.0a, some cloud signature schemes, ecosystem checksums. Not a finding against the team, but report it under "forced by a third party" with the provider named. Check that the weak hash is all the provider asks for; teams often add their own weak comparison or hardcoded key on top, and that part is theirs.</li>
+<li><strong>Tests, fixtures, examples, generated code, vendored copies.</strong></li>
+<li><strong>Algorithm names in deny-lists, comments or migration code</strong> that exists to move away from them.</li>
+<li><strong>Decoding a token only to read a non-sensitive claim</strong> after it was verified elsewhere, or on the client purely for display.</li>
+</ul>
+<h2 id="rule-groups">Rule groups</h2>
+<p>One chapter for each group of rules. Each says what makes a hit of those rules a finding and what usually does not. The two shortest groups follow on this page.</p>
+<ul class="chapter-list">
+<li><a href="/weak-crypto-scan/guide/hashing/">Hashing</a><span class="chapter-rules"><a class="rule-ref" href="/weak-crypto-scan/rules/hash-md5/"><code>HASH_MD5</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/hash-sha1/"><code>HASH_SHA1</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/hmac-weak/"><code>HMAC_WEAK</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/hash-other/"><code>HASH_OTHER</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/md5-lib/"><code>MD5_LIB</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/md5-call/"><code>MD5_CALL</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/hash-name/"><code>HASH_NAME</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/cryptojs-weak/"><code>CRYPTOJS_WEAK</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/py-hash/"><code>PY_HASH</code></a></span></li>
+<li><a href="/weak-crypto-scan/guide/password-hashing/">Password hashing and key derivation</a><span class="chapter-rules"><a class="rule-ref" href="/weak-crypto-scan/rules/kdf/"><code>KDF</code></a></span></li>
+<li><a href="/weak-crypto-scan/guide/ciphers/">Ciphers</a><span class="chapter-rules"><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-noiv/"><code>CIPHER_NOIV</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/cipher-iv/"><code>CIPHER_IV</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/cipher-algo/"><code>CIPHER_ALGO</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/ecb/"><code>ECB</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/cryptojs-aes/"><code>CRYPTOJS_AES</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/static-iv/"><code>STATIC_IV</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/basic-b64/"><code>BASIC_B64</code></a></span></li>
+<li><a href="/weak-crypto-scan/guide/keys-and-secrets/">Keys and secrets</a><span class="chapter-rules"><a class="rule-ref" href="/weak-crypto-scan/rules/hard-key/"><code>HARD_KEY</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/key-assign/"><code>KEY_ASSIGN</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/key-literal/"><code>KEY_LITERAL</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/secret-default/"><code>SECRET_DEFAULT</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/privkey/"><code>PRIVKEY</code></a></span></li>
+<li><a href="/weak-crypto-scan/guide/randomness/">Randomness</a><span class="chapter-rules"><a class="rule-ref" href="/weak-crypto-scan/rules/math-random/"><code>MATH_RANDOM</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/random-lib/"><code>RANDOM_LIB</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/uuid-v1/"><code>UUID_V1</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/lodash-random/"><code>LODASH_RANDOM</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/date-token/"><code>DATE_TOKEN</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/rand-call/"><code>RAND_CALL</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/pseudo-random/"><code>PSEUDO_RANDOM</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/py-random/"><code>PY_RANDOM</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/csprng-good/"><code>CSPRNG_GOOD</code></a></span></li>
+<li><a href="/weak-crypto-scan/guide/jwt/">JWT</a><span class="chapter-rules"><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-verify/"><code>JWT_VERIFY</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/jwt-decode/"><code>JWT_DECODE</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/jwt-sign/"><code>JWT_SIGN</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/jwt-alg/"><code>JWT_ALG</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/jwt-none/"><code>JWT_NONE</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/jwt-ignore-exp/"><code>JWT_IGNORE_EXP</code></a></span></li>
+<li><a href="/weak-crypto-scan/guide/signatures/">Signatures and comparisons</a><span class="chapter-rules"><a class="rule-ref" href="/weak-crypto-scan/rules/sign/"><code>SIGN</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/sig-alg-weak/"><code>SIG_ALG_WEAK</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/sig-compare/"><code>SIG_COMPARE</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/timing-good/"><code>TIMING_GOOD</code></a></span></li>
+<li><a href="/weak-crypto-scan/guide/public-key/">Public-key crypto</a><span class="chapter-rules"><a class="rule-ref" href="/weak-crypto-scan/rules/rsa/"><code>RSA</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/key-size/"><code>KEY_SIZE</code></a></span></li>
+<li><a href="/weak-crypto-scan/guide/transport/">Transport</a><span class="chapter-rules"><a class="rule-ref" href="/weak-crypto-scan/rules/tls-off/"><code>TLS_OFF</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/tls-old/"><code>TLS_OLD</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/ssh-algo/"><code>SSH_ALGO</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/ssh-hostkey-off/"><code>SSH_HOSTKEY_OFF</code></a></span></li>
+<li><a href="#home-made-helpers">Home-made helpers</a><span class="chapter-rules"><a class="rule-ref" href="/weak-crypto-scan/rules/crypto-fn/"><code>CRYPTO_FN</code></a></span></li>
+<li><a href="/weak-crypto-scan/guide/other-languages/">Other languages and tools</a><span class="chapter-rules"><a class="rule-ref" href="/weak-crypto-scan/rules/py-crypto/"><code>PY_CRYPTO</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/php-crypto/"><code>PHP_CRYPTO</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/java-dotnet-crypto/"><code>JAVA_DOTNET_CRYPTO</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/go-crypto/"><code>GO_CRYPTO</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/ruby-crypto/"><code>RUBY_CRYPTO</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/apple-crypto/"><code>APPLE_CRYPTO</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/openssl-cli/"><code>OPENSSL_CLI</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/sql-crypto/"><code>SQL_CRYPTO</code></a></span></li>
+<li><a href="#pseudo-rules">Pseudo-rules</a><span class="chapter-rules"><a class="rule-ref" href="/weak-crypto-scan/rules/longline/"><code>LONGLINE</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/unlabeled/"><code>UNLABELED</code></a></span></li>
+</ul>
+<h2 id="home-made-helpers">Home-made helpers</h2>
+<p><a class="rule-ref" href="/weak-crypto-scan/rules/crypto-fn/"><code>CRYPTO_FN</code></a> (<code>inventory</code>): functions named like <code>encrypt</code>, <code>decrypt</code>, <code>hashPassword</code>, <code>generateToken</code>, <code>generateOtp</code>, <code>randomString</code>.</p>
+<p>This is the best place to start reading whole files. A typical helper combines several of the weaknesses from the other chapters: a literal key, a fixed IV, CBC without a MAC and <code>Math.random()</code> for the token. Report the helper once with all its problems, then list its callers to show what depends on it.</p>
+<p>Also look for what is absent: an <code>encrypt</code> with no matching authenticity check, a <code>generateToken</code> with no expiry anywhere near it.</p>
+<div class="table-wrap" role="group" aria-label="Rules: Home-made helpers" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/crypto-fn/"><code>CRYPTO_FN</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>home-made encrypt / decrypt / hashPassword / generateToken / generateOtp / randomString style function (best place to start reading)</td></tr>
+</tbody>
+</table></div>
+<h2 id="pseudo-rules">Pseudo-rules</h2>
+<ul>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/longline/"><code>LONGLINE</code></a></strong>: a rule matched on a line longer than 1500 characters. It is almost always a minified bundle, generated code or embedded data. Find out what the file is. If it is third-party or generated, exclude it (<code>--exclude</code>) and rerun. If it is the team's own code in one long line, open it and search around the named rules.</li>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/unlabeled/"><code>UNLABELED</code></a></strong>: git's engine matched a line that the labelling step could not name. Rare. Read the line by hand.</li>
+</ul>
+<div class="table-wrap" role="group" aria-label="Rules: Pseudo-rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/longline/"><code>LONGLINE</code></a></td><td><span class="badge badge-review">review</span></td><td>a rule matched on a line longer than 1500 characters (minified or generated file): open the file, or exclude it</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/unlabeled/"><code>UNLABELED</code></a></td><td><span class="badge badge-review">review</span></td><td>git matched the line but no rule could be named for it (regex engine difference): read it by hand</td></tr>
+</tbody>
+</table></div>
+<h2 id="what-to-use-instead">What to use instead</h2>
+<p>The replacement for each weak choice, in one table: <a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead of MD5, SHA-1, DES, ECB and Math.random</a>.</p>
+<h2 id="keeping-perspective">Keeping perspective</h2>
+<p>People often ask for this scan after reading that "encryption has been broken". Keep the report factual.</p>
+<ul>
+<li>The algorithms flagged here are weak for long-known, specific reasons: MD5 and SHA-1 collisions, short DES keys, RC4 biases, ECB's determinism, predictable generators, missing authentication. None of it depends on a recent breakthrough.</li>
+<li>AES with 128-bit or longer keys, SHA-2, SHA-3, and RSA or elliptic curves at current sizes are not broken by any public classical attack. Do not tell a team to replace them in a hurry.</li>
+<li><strong>Quantum computers</strong> are the long-term exception for public-key crypto. A large enough one would break RSA, DH and elliptic curves; symmetric ciphers and hashes are affected much less and stay sound at 256 bits. Standards bodies have published post-quantum algorithms and migration timelines. For this report that means: record where RSA, DH and ECC are used (the <a class="rule-ref" href="/weak-crypto-scan/rules/rsa/"><code>RSA</code></a>, <a class="rule-ref" href="/weak-crypto-scan/rules/sign/"><code>SIGN</code></a>, <a class="rule-ref" href="/weak-crypto-scan/rules/jwt-alg/"><code>JWT_ALG</code></a> and <a class="rule-ref" href="/weak-crypto-scan/rules/tls-old/"><code>TLS_OLD</code></a> hits are that inventory), note data that must stay confidential for many years, since traffic recorded now could be decrypted later, and present it as planning input, not as vulnerabilities. Check current guidance from the relevant standards body before quoting dates.</li>
+<li>A secret in a repo, a token nobody verifies and a predictable reset code are far more likely to hurt a team this year than any algorithmic break. Order the report accordingly.</li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<span></span>
+<a class="next" href="/weak-crypto-scan/guide/hashing/"><span>Next</span>Hashing</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.1/skills/weak-crypto-scan/references/triage.md">source of this page</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/" aria-current="page">Triage guide</a>
+<ul>
+<li><a href="/weak-crypto-scan/guide/hashing/">Hashing</a></li>
+<li><a href="/weak-crypto-scan/guide/password-hashing/">Password hashing and key derivation</a></li>
+<li><a href="/weak-crypto-scan/guide/ciphers/">Ciphers</a></li>
+<li><a href="/weak-crypto-scan/guide/keys-and-secrets/">Keys and secrets</a></li>
+<li><a href="/weak-crypto-scan/guide/randomness/">Randomness</a></li>
+<li><a href="/weak-crypto-scan/guide/jwt/">JWT</a></li>
+<li><a href="/weak-crypto-scan/guide/signatures/">Signatures and comparisons</a></li>
+<li><a href="/weak-crypto-scan/guide/public-key/">Public-key crypto</a></li>
+<li><a href="/weak-crypto-scan/guide/transport/">Transport</a></li>
+<li><a href="/weak-crypto-scan/guide/other-languages/">Other languages and tools</a></li>
+<li><a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a></li>
+</ul></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

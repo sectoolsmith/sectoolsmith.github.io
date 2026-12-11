@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crypto.createCipher in Node.js: why it was removed | weak-crypto-scan</title>
+<meta name="description" content="crypto.createCipher and createDecipher derive the key and a fixed IV from a password with MD5. When a hit matters, and how to move to createCipheriv.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/cipher-noiv/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="crypto.createCipher in Node.js: why it was removed">
+<meta property="og:description" content="crypto.createCipher and createDecipher derive the key and a fixed IV from a password with MD5. When a hit matters, and how to move to createCipheriv.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/cipher-noiv/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"CIPHER_NOIV","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/cipher-noiv/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"crypto.createCipher in Node.js: why it was removed","description":"crypto.createCipher and createDecipher derive the key and a fixed IV from a password with MD5. When a hit matters, and how to move to createCipheriv.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/cipher-noiv/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/cipher-noiv/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">CIPHER_NOIV</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">CIPHER_NOIV</span><span class="visually-hidden">: </span>crypto.createCipher in Node.js: why it was removed</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-weak">weak</span> usually a real problem, or needs a stated reason</dd></div>
+<div><dt>What a hit means</dt><dd>crypto.createCipher / createDecipher (deprecated: MD5 key derivation, no IV)</dd></div>
+<div><dt>Languages</dt><dd>JavaScript, TypeScript</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/ciphers/">Ciphers</a></dd></div>
+<div><dt>Weakness</dt><dd><a href="https://cwe.mitre.org/data/definitions/327.html">CWE-327</a>: Use of a Broken or Risky Cryptographic Algorithm<br><a href="https://cwe.mitre.org/data/definitions/1204.html">CWE-1204</a>: Generation of Weak Initialization Vector (IV)</dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#when-a-hit-is-a-finding">When a hit is a finding</a></li>
+<li><a href="#when-it-is-harmless">When it is harmless</a></li>
+<li><a href="#what-to-do-instead">What to do instead</a></li>
+<li><a href="#what-the-rule-cannot-see">What the rule cannot see</a></li>
+<li><a href="#what-the-rule-matches">What the rule matches</a></li>
+<li><a href="#run-this-rule-alone">Run this rule alone</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>CIPHER_NOIV</code> finds calls to <code>crypto.createCipher(</code> and <code>crypto.createDecipher(</code> in Node.js code. Both take a password instead of a key, turn it into a key with one round of MD5 and no salt, and use no random IV, so the same password and the same plaintext always give the same ciphertext. Node.js deprecated them for years and removed them in Node.js 22. The rule's kind is <code>weak</code>. The question for each hit is what the ciphertext protects, and whether data encrypted this way must still be read.</p>
+<h2 id="when-a-hit-is-a-finding">When a hit is a finding</h2>
+<ul>
+<li><strong>It protects anything</strong>: stored fields, cookies, tokens, values in URLs, files. A guessable password becomes a guessable key, and equal plaintexts are visible as equal ciphertexts.</li>
+<li><strong>The code still has to run.</strong> On a current Node.js release the call no longer exists, and the line fails with <code>TypeError: crypto.createCipher is not a function</code>. That makes it a reliability risk on upgrade as well as a security one.</li>
+</ul>
+<h2 id="when-it-is-harmless">When it is harmless</h2>
+<ul>
+<li>Tests, fixtures and sample code that do not ship.</li>
+<li>Migration code whose only job is to read old ciphertext once and write it again with a modern scheme.</li>
+</ul>
+<h2 id="what-to-do-instead">What to do instead</h2>
+<p>Use <code>crypto.createCipheriv</code> with AES-256-GCM, a 32-byte key loaded from the environment or a secret manager, and a fresh random IV for every message. Store the IV and the authentication tag next to the ciphertext, and verify the tag on decrypt:</p>
+<pre data-lang="js" tabindex="0"><code class="language-js">const crypto = require('node:crypto');
+const key = Buffer.from(process.env.DATA_KEY_HEX, 'hex'); // 32 bytes from a secret manager
+function encrypt(plaintext) {
+  const iv = crypto.randomBytes(12); // fresh for every message
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const ct = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
+  return Buffer.concat([iv, cipher.getAuthTag(), ct]); // store IV and tag with the ciphertext
+}
+function decrypt(blob) {
+  if (blob.length &lt; 28) throw new Error('ciphertext too short'); // 12-byte IV + 16-byte tag
+  const decipher = crypto.createDecipheriv('aes-256-gcm', key, blob.subarray(0, 12), { authTagLength: 16 });
+  decipher.setAuthTag(blob.subarray(12, 28)); // final() throws if the data was changed
+  return Buffer.concat([decipher.update(blob.subarray(28)), decipher.final()]).toString('utf8');
+}</code></pre>
+<p>Set <code>authTagLength: 16</code> so that a cut-off tag is refused on every Node.js version. The new lines still show up under <a class="rule-ref" href="/weak-crypto-scan/rules/cipher-iv/"><code>CIPHER_IV</code></a> and <a class="rule-ref" href="/weak-crypto-scan/rules/cipher-algo/"><code>CIPHER_ALGO</code></a>, which list every cipher call and name. That is expected.</p>
+<p>If the code only has a password, the Node.js documentation recommends deriving the key with <code>crypto.scrypt()</code> or <code>crypto.pbkdf2()</code> and a random salt.</p>
+<p>Stored ciphertext changes format, so plan a migration: read with both schemes for a period, write only the new one, then remove the old one. Re-encrypting before the upgrade is simplest. After it the old data can still be read: derive the key and IV from the password with MD5 the way <code>createDecipher</code> did (OpenSSL's <code>EVP_BytesToKey</code>, one round, no salt) and pass them to <code>createDecipheriv</code>.</p>
+<h2 id="what-the-rule-cannot-see">What the rule cannot see</h2>
+<p>The pattern matches the name <code>createCipher(</code> wherever it appears. node-forge has a call with the same name, <code>forge.cipher.createCipher('AES-CBC', key)</code>, which takes a real key and gets its IV from <code>cipher.start({ iv })</code>. It is listed too, and should be judged like <a class="rule-ref" href="/weak-crypto-scan/rules/cipher-iv/"><code>CIPHER_IV</code></a> and <a class="rule-ref" href="/weak-crypto-scan/rules/cipher-algo/"><code>CIPHER_ALGO</code></a>: check the mode and where the key and IV come from.</p>
+<h2 id="what-the-rule-matches">What the rule matches</h2>
+<p>These lines come from the scanner's self-test, which runs on every release with both regex engines. The rule has to match each line in the first block and leave each line in the second block alone.</p>
+<p class="sample-label">Matched</p>
+<pre class="samples" tabindex="0"><code>crypto.createCipher('aes192', pw)</code></pre>
+<p class="sample-label">Left alone</p>
+<pre class="samples" tabindex="0"><code>crypto.createCipheriv('aes-256-gcm', k, iv)</code></pre>
+<details>
+<summary>The pattern</summary>
+<pre class="regex" tabindex="0"><code>create(Cipher|Decipher)\(</code></pre>
+<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+</details>
+<h2 id="run-this-rule-alone">Run this rule alone</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules CIPHER_NOIV --out /tmp/cipher-noiv-hits.tsv</code></pre>
+<p>Or pick its rows out of a scan you already have. The rule name is the second column of the output file:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "CIPHER_NOIV"' /tmp/weak-crypto-findings.tsv</code></pre>
+<p>All options are on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-iv/"><code>CIPHER_IV</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>createCipheriv / createDecipheriv (check algorithm, where the key and IV come from, auth tag)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-algo/"><code>CIPHER_ALGO</code></a></td><td><span class="badge badge-review">review</span></td><td>cipher name in a string literal (des, 3des, rc4, blowfish, aes-*-ecb/cbc/gcm, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/static-iv/"><code>STATIC_IV</code></a></td><td><span class="badge badge-review">review</span></td><td>IV or nonce that looks constant: all zeros, an empty fixed-size buffer, read from configuration, or sliced from the key (it must be random or unique per message)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-literal/"><code>KEY_LITERAL</code></a></td><td><span class="badge badge-weak">weak</span></td><td>string literal passed where a key or password belongs (createHmac, createCipheriv, jwt.sign / verify, CryptoJS, pbkdf2 / scrypt, AES.new, Fernet, SecretKeySpec, aes.NewCipher, hash_hmac, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/ecb/"><code>ECB</code></a></td><td><span class="badge badge-weak">weak</span></td><td>ECB mode</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cryptojs-aes/"><code>CRYPTOJS_AES</code></a></td><td><span class="badge badge-review">review</span></td><td>CryptoJS AES and its mode / padding / KDF helpers (passphrase mode derives the key with MD5; a key shipped to the browser protects nothing)</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/ciphers/">Ciphers</a> in the triage guide. Replacements for the common weak choices are in one table: <a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://nodejs.org/api/deprecations.html#dep0106-cryptocreatecipher-and-cryptocreatedecipher">Node.js deprecations: DEP0106</a></li>
+<li><a href="https://nodejs.org/api/crypto.html#cryptocreatecipherivalgorithm-key-iv-options">Node.js crypto.createCipheriv</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html">OWASP Cryptographic Storage Cheat Sheet</a></li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/cryptojs-aes/"><span>Previous</span>CRYPTOJS_AES</a>
+<a class="next" href="/weak-crypto-scan/rules/cipher-iv/"><span>Next</span>CIPHER_IV</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/CIPHER_NOIV.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

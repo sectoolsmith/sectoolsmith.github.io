@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example report: a weak-crypto review of a Node.js service</title>
+<meta name="description" content="A complete report written by Claude with the weak-crypto-scan skill. 41 scanner hits on a sample Node.js service became 8 findings, each with file and line.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/example-report/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Example report: a weak-crypto review of a Node.js service">
+<meta property="og:description" content="A complete report written by Claude with the weak-crypto-scan skill. 41 scanner hits on a sample Node.js service became 8 findings, each with file and line.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/example-report/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Example report","item":"https://sectoolsmith.github.io/weak-crypto-scan/example-report/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Example report: a weak-crypto review of a Node.js service","description":"A complete report written by Claude with the weak-crypto-scan skill. 41 scanner hits on a sample Node.js service became 8 findings, each with file and line.","url":"https://sectoolsmith.github.io/weak-crypto-scan/example-report/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/example-report/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-doc">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li aria-current="page">Example report</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1>Example report: a weak-crypto review of a Node.js service</h1>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#summary">Summary</a></li>
+<li><a href="#findings">Findings</a></li>
+<li><a href="#forced-by-a-third-party">Forced by a third party</a></li>
+<li><a href="#open-questions-for-owners">Open questions for owners</a></li>
+<li><a href="#checked-not-a-finding">Checked, not a finding</a></li>
+<li><a href="#dependencies">Dependencies</a></li>
+<li><a href="#also-noticed-outside-crypto">Also noticed, outside crypto</a></li>
+<li><a href="#coverage">Coverage</a></li>
+<li><a href="#recommended-order-of-work">Recommended order of work</a></li>
+<li><a href="#how-the-report-was-checked">How the report was checked</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p class="lead">This is one complete answer, as Claude wrote it with the skill. The request, in short: "We have a pen test coming up in two weeks. Tell me where we're using weak or outdated crypto, with what to fix first." Its full wording is in the test case's <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.1/evals/node-service-audit/prompt.md"><code>prompt.md</code></a>. The code is <code>shop-api</code>, a sample Node.js service of 22 files that ships with the repository as a test case. The scanner gave 41 raw hits, and the report has 8 findings.</p>
+<p>The report is copied without edits from <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.1/examples/shop-api-crypto-review.md"><code>examples/shop-api-crypto-review.md</code></a> at version 1.0.1. It was written on 5 December 2026 by Claude Fable 5.2, with an earlier version of the skill. The repository holds <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.1/examples/README.md">three more examples</a>, among them a short answer to a quick question and a review of three repositories at once. <a href="#how-the-report-was-checked">How the report was checked</a> follows the report.</p>
+<div class="report">
+<p class="sample-label">The report, as it was written</p>
+<p><strong>Date:</strong> 2026-12-05</p>
+<p><strong>Scope:</strong> <code>shop-api</code>, the files on disk on 2026-12-05 (22 files, about 500 lines). The folder is not a git repository, so there is no commit to cite. Please confirm it matches what is deployed.</p>
+<p><strong>Method:</strong> pattern scan for leads, then every file read in full, since the service is small. The findings rest on reading; the few things I ran on Node's built-in modules are marked "Ran". <code>express</code>, <code>jsonwebtoken</code> and <code>nodemailer</code> are not installed in the folder, so nothing involving them was run. The production data stores are not in the folder either (<code>src/store/users.js:1</code>): where an outcome passes through a store, I assumed it behaves like the in-memory one.</p>
+<p>Paths are relative to <code>shop-api/</code>.</p>
+<h2 id="summary">Summary</h2>
+<p>The most urgent problems are not old algorithms but checks that can be skipped: the back-office routes accept a token nobody verified (finding 1), the payment webhook accepts calls with no signature (2), and password-reset tokens can be computed from an email address and the time (3). Each is open to an outsider and fixed in a few lines, so do those first. Password storage (7) and the encryption of bank details (8) rank lower but need a data migration, so start them in the same week. MD5 is used in four places: two matter (3 and 7), one is dictated by the payment provider and one is a harmless cache key.</p>
+<div class="table-wrap" role="group" aria-label="Table: Severity; Findings" tabindex="0"><table>
+<thead><tr><th scope="col">Severity</th><th scope="col">Findings</th></tr></thead>
+<tbody>
+<tr><td>Critical</td><td>4</td></tr>
+<tr><td>High</td><td>4</td></tr>
+<tr><td>Medium</td><td>0</td></tr>
+<tr><td>Low</td><td>0</td></tr>
+</tbody>
+</table></div>
+<p>Also: 1 item forced by a third party and 4 open questions for owners. Two ratings depend on facts the code cannot show and are counted at the higher rating: finding 1 (Medium if a gateway in front really verifies the token) and finding 4 (Medium if every environment sets <code>JWT_SECRET</code>).</p>
+<h2 id="findings">Findings</h2>
+<p>Numbered in the order to fix them. The last section says why.</p>
+<div class="table-wrap" role="group" aria-label="Table: #; Severity; Finding; Where" tabindex="0"><table>
+<thead><tr><th scope="col">#</th><th scope="col">Severity</th><th scope="col">Finding</th><th scope="col">Where</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Critical (conditional)</td><td>Back-office routes accept a token whose signature is never checked</td><td><code>src/auth/token.js:25</code></td></tr>
+<tr><td>2</td><td>Critical</td><td>Payment webhook accepts calls with no signature</td><td><code>src/payments/webhook.js:13</code></td></tr>
+<tr><td>3</td><td>Critical</td><td>Password-reset tokens can be computed</td><td><code>src/auth/otp.js:10</code></td></tr>
+<tr><td>4</td><td>Critical (conditional)</td><td>Session-signing secret falls back to a value in the source</td><td><code>src/config.js:3</code></td></tr>
+<tr><td>5</td><td>High</td><td>Login codes come from <code>Math.random()</code>, and nothing here limits guesses</td><td><code>src/auth/otp.js:5</code></td></tr>
+<tr><td>6</td><td>High</td><td>Mail server certificate is not verified</td><td><code>src/services/mailer.js:10</code></td></tr>
+<tr><td>7</td><td>High</td><td>Passwords are stored as unsalted MD5</td><td><code>src/auth/password.js:5</code></td></tr>
+<tr><td>8</td><td>High</td><td>Bank details are encrypted with a key in the source and a fixed IV</td><td><code>src/utils/crypto.js:3</code></td></tr>
+</tbody>
+</table></div>
+<h3 id="1-back-office-routes-accept-a-token-whose-signature-is-never-checked">1. Back-office routes accept a token whose signature is never checked</h3>
+<ul>
+<li><strong>Severity:</strong> Critical as the code stands. Medium if a gateway in front verifies the token on every request and cannot be bypassed (question 1).</li>
+<li><strong>Where:</strong> <code>src/auth/token.js:25</code>, mounted at <code>src/server.js:20</code>.</li>
+<li><strong>What the code does:</strong> <code>requireAdmin</code> reads the token with <code>jwt.decode</code>, which is documented not to check the signature, and accepts any payload that says <code>role: 'admin'</code>. Its comment says the session was checked upstream, but nothing in this code does that.</li>
+<li><strong>Why it matters:</strong> Anyone can write such a token and then list all orders, read customers' decrypted bank details and change roles (<code>src/routes/admin.js:17</code>, <code>:21</code>).</li>
+<li><strong>Fix:</strong> Use <code>jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] })</code>, as <code>requireUser</code> does, and then check the role. Afterwards review who holds the admin role, because a role granted with a forged token survives the fix.</li>
+<li><strong>Checked by:</strong> Read the middleware, its mount and the admin routes.</li>
+</ul>
+<h3 id="2-payment-webhook-accepts-calls-with-no-signature">2. Payment webhook accepts calls with no signature</h3>
+<ul>
+<li><strong>Severity:</strong> Critical: a public endpoint, and a forged call marks an order paid.</li>
+<li><strong>Where:</strong> <code>src/payments/webhook.js:13</code>, route at <code>src/server.js:14</code>.</li>
+<li><strong>What the code does:</strong> The handler rejects a call only when a signature header is present and wrong, so a call without the <code>x-paynova-signature</code> header goes straight to <code>orders.markPaid</code>.</li>
+<li><strong>Why it matters:</strong> One unauthenticated request marks an order paid, for any amount. A customer knows their own order ID, so the simplest abuse is to order and never pay.</li>
+<li><strong>Fix:</strong> Reject when the header is missing, and compare with <code>crypto.timingSafeEqual</code> (as in <code>src/services/partner-keys.js:11</code>) instead of <code>!==</code>. Compute the HMAC over the raw request bytes, which the <code>verify</code> option of <code>express.json()</code> (<code>src/server.js:10</code>) can keep, not over <code>JSON.stringify(req.body)</code>. Test with a PayNova sandbox callback first, or genuine payments may be rejected. Refuse to start when <code>PAYNOVA_WEBHOOK_SECRET</code> is missing or empty.</li>
+<li><strong>Checked by:</strong> Read the handler, the route and the order store. Ran: Node's <code>createHmac</code> accepts an empty key, so an empty secret would yield signatures anyone can compute.</li>
+</ul>
+<h3 id="3-password-reset-tokens-can-be-computed">3. Password-reset tokens can be computed</h3>
+<ul>
+<li><strong>Severity:</strong> Critical: takes over any account whose email address is known, without access to the mailbox.</li>
+<li><strong>Where:</strong> <code>src/auth/otp.js:10</code>; issued at <code>src/routes/auth.js:43</code>, redeemed at <code>:51</code>.</li>
+<li><strong>What the code does:</strong> The reset token is the MD5 of the account's email address followed by the server clock in milliseconds, so nothing in it is secret.</li>
+<li><strong>Why it matters:</strong> An attacker requests a reset for a victim and tries the one or two thousand tokens that fit the seconds around the request on <code>POST /auth/reset-password</code>, where nothing in this code limits attempts (question 3). The right one sets a new password, for admin accounts too.</li>
+<li><strong>Fix:</strong> <code>crypto.randomBytes(32).toString('hex')</code>, as <code>src/services/partner-keys.js:5</code> already does. A stronger hash would not help, because the input is the problem. No migration is needed.</li>
+<li><strong>Checked by:</strong> Read the generator, both routes and the store lookup (<code>src/store/users.js:34</code>).</li>
+</ul>
+<h3 id="4-session-signing-secret-falls-back-to-a-value-in-the-source">4. Session-signing secret falls back to a value in the source</h3>
+<ul>
+<li><strong>Severity:</strong> Critical if any environment runs without <code>JWT_SECRET</code>, Medium otherwise (question 2).</li>
+<li><strong>Where:</strong> <code>src/config.js:3</code>; used at <code>src/auth/token.js:5</code> and <code>:15</code>.</li>
+<li><strong>What the code does:</strong> When <code>JWT_SECRET</code> is unset or empty, session tokens are signed and verified with a literal from the source file, and nothing fails or logs.</li>
+<li><strong>Why it matters:</strong> In such an environment anyone who has seen the source can mint a valid token for any customer, and for an admin once finding 1 is fixed.</li>
+<li><strong>Fix:</strong> Remove the fallback and refuse to start without <code>JWT_SECRET</code>. Where an environment ever ran on the literal, set a new random secret; sessions end, but they last only 12 hours anyway. The literal stays in git history, so treat it as public.</li>
+<li><strong>Checked by:</strong> Read the config and both uses. The value was not viewed.</li>
+</ul>
+<h3 id="5-login-codes-come-from-math-random-and-nothing-here-limits-guesses">5. Login codes come from <code>Math.random()</code>, and nothing here limits guesses</h3>
+<ul>
+<li><strong>Severity:</strong> High, at the top of the band: the code alone logs a user in.</li>
+<li><strong>Where:</strong> <code>src/auth/otp.js:5</code>; issued at <code>src/routes/auth.js:26</code>, checked at <code>:33</code>.</li>
+<li><strong>What the code does:</strong> The six-digit SMS code comes from <code>Math.random()</code>, which is not a cryptographic generator, and a correct code returns a session token.</li>
+<li><strong>Why it matters:</strong> The generator's state can be reconstructed from a run of codes that an attacker requests to their own phone, after which codes sent to other people can be computed. A wrong guess also leaves the code valid and nothing in this code limits attempts (question 3), so the 900,000 possible codes can simply be tried.</li>
+<li><strong>Fix:</strong> <code>String(crypto.randomInt(100000, 1000000))</code>: one line, same format. Discard a code after about five wrong attempts and limit requests per phone number.</li>
+<li><strong>Checked by:</strong> Read the generator, both routes and the store lookup (<code>src/store/users.js:23</code>).</li>
+</ul>
+<h3 id="6-mail-server-certificate-is-not-verified">6. Mail server certificate is not verified</h3>
+<ul>
+<li><strong>Severity:</strong> High: the connection goes to an outside mail provider and carries the SMTP password and the reset links.</li>
+<li><strong>Where:</strong> <code>src/services/mailer.js:10</code>; mail is sent from <code>src/routes/auth.js:45</code>.</li>
+<li><strong>What the code does:</strong> The SMTP connection uses TLS, but <code>rejectUnauthorized: false</code> switches certificate verification off, so any server that answers as the mail host is accepted.</li>
+<li><strong>Why it matters:</strong> Someone on the network path to the mail provider, or able to redirect its DNS name, can pose as it, collect the SMTP credentials and read the reset links. Needing that position makes it harder to reach than findings 1 to 3.</li>
+<li><strong>Fix:</strong> Remove the option. Its comment says the provider's chain failed on an old base image, so update the image's CA certificates, or pass the provider's CA with <code>tls.ca</code> or <code>NODE_EXTRA_CA_CERTS</code>, and send a test mail from the real image.</li>
+<li><strong>Checked by:</strong> Read the transport settings and <code>src/config.js:10-15</code> (port 465, <code>secure: true</code>, an outside provider as the default host).</li>
+</ul>
+<h3 id="7-passwords-are-stored-as-unsalted-md5">7. Passwords are stored as unsalted MD5</h3>
+<ul>
+<li><strong>Severity:</strong> High: every customer password, recoverable from a copy of the user table.</li>
+<li><strong>Where:</strong> <code>src/auth/password.js:5</code>; called at <code>src/routes/auth.js:13</code>, <code>:19</code> and <code>:55</code>, and at <code>scripts/seed.js:14</code>.</li>
+<li><strong>What the code does:</strong> Passwords are hashed with one round of MD5 and no salt. The comment says the format has not changed since the first release, so every account is on it.</li>
+<li><strong>Why it matters:</strong> MD5 can be tried billions of times a second and unsalted hashes can be looked up in precomputed tables, so whoever obtains the user table recovers most passwords, which customers reuse elsewhere.</li>
+<li><strong>Fix:</strong> Argon2id or bcrypt (cost 12 or more) through a maintained package, or Node's built-in <code>crypto.scrypt</code> with a random salt per user. Take the cost parameters from current OWASP guidance. Migration: mark the scheme in the stored value, wrap the existing hashes in one batch (new hash over the old MD5 value) so that no bare MD5 remains, re-hash from the real password at each login, then drop the MD5 path.</li>
+<li><strong>Checked by:</strong> Read the helper and its four callers.</li>
+</ul>
+<h3 id="8-bank-details-are-encrypted-with-a-key-in-the-source-and-a-fixed-iv">8. Bank details are encrypted with a key in the source and a fixed IV</h3>
+<ul>
+<li><strong>Severity:</strong> High: customers' bank details, under a key that everyone with the code can read.</li>
+<li><strong>Where:</strong> <code>src/utils/crypto.js:3</code> (key) and <code>:4</code> (IV); called at <code>src/routes/orders.js:27</code> and <code>src/routes/admin.js:17</code>.</li>
+<li><strong>What the code does:</strong> Refund bank details are encrypted with AES-256-CBC under a key that is a constant in the file and an IV of sixteen zero bytes for every record, with no integrity check.</li>
+<li><strong>Why it matters:</strong> A copy of the database plus the source is enough to read every customer's bank details. The fixed IV also makes equal details encrypt to equal ciphertext, and the ciphertext is not authenticated, so tampering is not reliably detected.</li>
+<li><strong>Fix:</strong> AES-256-GCM with a random 12-byte nonce per record from <code>crypto.randomBytes</code>, stored with the ciphertext and auth tag, and the tag checked on decrypt. Load a new random 32-byte key from the environment or a secret manager and refuse to start without it. Migration: version the stored format, re-encrypt the existing records in a batch, then delete the old key. It stays in git history, so treat it as known.</li>
+<li><strong>Checked by:</strong> Read the helper end to end (the IV is never filled with random bytes) and both callers. The key value was not viewed.</li>
+</ul>
+<h2 id="forced-by-a-third-party">Forced by a third party</h2>
+<div class="table-wrap" role="group" aria-label="Table: What; Where; Required by; Note" tabindex="0"><table>
+<thead><tr><th scope="col">What</th><th scope="col">Where</th><th scope="col">Required by</th><th scope="col">Note</th></tr></thead>
+<tbody>
+<tr><td>MD5 request signature, <code>MD5(merchantId + orderId + amount + merchantKey)</code></td><td><code>src/payments/gateway.js:11</code></td><td>PayNova's "classic" checkout API, according to the comment at <code>src/payments/gateway.js:5-8</code></td><td>The comment adds that PayNova's v3 API takes HMAC-SHA256 and the merchant account has not been moved, so ask PayNova for the move. Nothing weak was added on top: the merchant key comes from the environment. No route in this folder calls <code>createPayment</code>, and I could not check PayNova's guide.</td></tr>
+</tbody>
+</table></div>
+<h2 id="open-questions-for-owners">Open questions for owners</h2>
+<div class="table-wrap" role="group" aria-label="Table: #; Question; Where; Why it matters" tabindex="0"><table>
+<thead><tr><th scope="col">#</th><th scope="col">Question</th><th scope="col">Where</th><th scope="col">Why it matters</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Does a gateway in front of <code>/admin</code> verify the token's signature on every request, and can the service be reached around it?</td><td><code>src/auth/token.js:22</code></td><td>Critical or Medium for finding 1. Fix it either way.</td></tr>
+<tr><td>2</td><td>Does every environment, the demo deployment included, set <code>JWT_SECRET</code>? Was the literal ever a real value?</td><td><code>src/config.js:3</code></td><td>Critical or Medium for finding 4, and where to rotate.</td></tr>
+<tr><td>3</td><td>Does anything limit attempts on <code>/auth/*</code>: a gateway, or the production data stores?</td><td><code>src/routes/auth.js</code></td><td>How practical the guessing in findings 3 and 5 is.</td></tr>
+<tr><td>4</td><td>Which Node version and base image run in production?</td><td><code>src/services/mailer.js:9</code></td><td>They decide the CA bundle behind finding 6 and the default TLS versions and ciphers, which the code does not set.</td></tr>
+</tbody>
+</table></div>
+<h2 id="checked-not-a-finding">Checked, not a finding</h2>
+<div class="table-wrap" role="group" aria-label="Table: What; Places reviewed; Why they are not findings" tabindex="0"><table>
+<thead><tr><th scope="col">What</th><th scope="col">Places reviewed</th><th scope="col">Why they are not findings</th></tr></thead>
+<tbody>
+<tr><td>MD5 as a cache key</td><td>1</td><td><code>src/utils/cache.js:7</code> names cached catalogue responses, and nothing is trusted on the strength of it. Scanners will still flag it.</td></tr>
+<tr><td><code>Math.random()</code> outside login codes</td><td>3</td><td>Retry jitter (<code>src/utils/retry.js:10</code>) and demo seed data (<code>scripts/seed.js:9</code>, <code>:15</code>).</td></tr>
+<tr><td>UUID v1 order IDs</td><td>1</td><td><code>src/utils/id.js:6</code> is an identifier, not a secret: the customer routes check the owner (<code>src/routes/orders.js:15</code>, <code>:24</code>). It must never be the only gate, as it is today on the webhook (finding 2).</td></tr>
+<tr><td>JWT signing and customer-route verification</td><td>2</td><td>Signature and expiry are checked, and tokens last 12 hours. Passing <code>algorithms: ['HS256']</code> at <code>src/auth/token.js:15</code> as well is worthwhile hardening.</td></tr>
+<tr><td>Secret literal in a test</td><td>2</td><td><code>test/auth.test.js:9-10</code> signs a throwaway token. By its length the value is not the one in finding 4.</td></tr>
+<tr><td>Partner API keys</td><td>2</td><td><code>src/services/partner-keys.js</code> already uses <code>crypto.randomBytes</code> and a constant-time compare.</td></tr>
+<tr><td>Outbound URLs; key and env files</td><td>3; 0</td><td>All URLs are <code>https</code>. No key, keystore or env file is in the folder.</td></tr>
+</tbody>
+</table></div>
+<h2 id="dependencies">Dependencies</h2>
+<p>No lock file is in the folder, so the installed versions are not known, and advisories were not checked because there was no network access. <code>package.json</code> declares <code>jsonwebtoken</code> <code>8.5.1</code> (exact pin, session tokens), <code>nodemailer</code> <code>^6.9.13</code> (SMTP over TLS) and <code>uuid</code> <code>^9.0.1</code> (order IDs). The <code>jsonwebtoken</code> pin is an old major version that picks up no fixes by itself. I expect an audit to flag it but could not confirm that here, so take the target version from the audit output. Run <code>npm audit</code> in the real checkout, after <code>npm install --package-lock-only</code> if it has no lock file. No abandoned crypto package (<code>crypto-js</code>, <code>bcrypt-nodejs</code>, <code>node-uuid</code>) is used, and there is no password-hashing package at all, which matches finding 7.</p>
+<h2 id="also-noticed-outside-crypto">Also noticed, outside crypto</h2>
+<p>Not rated and not investigated further.</p>
+<ul>
+<li><code>/auth/otp</code> texts any number on request, and nothing in this code limits how often.</li>
+<li>The route handlers are <code>async</code> with no error handling, and Express 4 does not catch a rejected handler, so a request that makes one throw, such as a non-string <code>password</code> on <code>/auth/register</code>, is an unhandled rejection. Ran: the hash call throws on a non-string, and on Node 26 an unhandled rejection ends the process.</li>
+</ul>
+<h2 id="coverage">Coverage</h2>
+<div class="table-wrap" role="group" aria-label="Table: Repo; Ref; Commit; Commit date; Raw hits; Note" tabindex="0"><table>
+<thead><tr><th scope="col">Repo</th><th scope="col">Ref</th><th scope="col">Commit</th><th scope="col">Commit date</th><th scope="col">Raw hits</th><th scope="col">Note</th></tr></thead>
+<tbody>
+<tr><td>shop-api</td><td>files on disk</td><td>none</td><td>none</td><td>41</td><td>Not a git repository. 22 files, all JavaScript plus <code>package.json</code>. None skipped or excluded.</td></tr>
+</tbody>
+</table></div>
+<p><strong>Not covered:</strong> git history and other branches (run gitleaks or trufflehog on the real repository, because the literals in findings 4 and 8 will be in its history); the production data stores; dependency advisories; the Node version and base image, and with them the default TLS settings; anything configured outside the code, such as load-balancer TLS, a gateway, rate limiting and the real environment values.</p>
+<p><strong>Scanner:</strong> weak-crypto-scan 1.0.0, 56 rules, 20 of them with hits. <strong>Raw output:</strong> <code>../tmp/weak-crypto-findings.tsv</code>, relative to this file and kept outside the project on purpose. Secret-looking values are masked on a best-effort basis; treat the file as sensitive.</p>
+<h2 id="recommended-order-of-work">Recommended order of work</h2>
+<ul>
+<li><strong>Days 1 to 3: findings 1 to 6, in that order.</strong> They are small changes and can ship together. 1, 2 and 3 lead because each is open to an outsider and is a change of a few lines; for 2, allow a day to test against a PayNova sandbox callback. 4 is quick in code, but ask question 2 on day 1, because the answer decides whether a secret must be rotated. 5 is one line plus an attempt limit. 6 is quick in code but needs an image rebuild and a test send.</li>
+<li><strong>Also start on day 1: findings 7 and 8.</strong> They rank lower, but each needs a data migration that should be finished before the test. For 7, ship the new scheme and then run the batch that wraps the existing hashes. For 8, a new key, a new format and re-encryption of the existing records.</li>
+<li><strong>Send today, because the wait is on someone else:</strong> the request to PayNova for the move to v3, the four open questions, and an <code>npm audit</code> run on a machine with network access.</li>
+</ul>
+</div>
+<div class="report">
+<h2 id="how-the-report-was-checked">How the report was checked</h2>
+<p>A separate Claude session checked the report against the sample project and a checklist of 20 points. It saw the report and the code, but not the skill. All 20 checks passed, and each of the 55 file-and-line references in the report was exact. The reviewer also noted the following, and all of it is left in:</p>
+<ul>
+<li>The fix for finding 1 says to call <code>jwt.verify</code> with an <code>algorithms</code> list "as <code>requireUser</code> does". <code>requireUser</code> passes no such list, as the report itself says further down. The recommended call is right; the comparison is not.</li>
+<li>Finding 5 states as a fact that the state of <code>Math.random()</code> can be rebuilt from login codes an attacker requests. That agrees with published work on the generator, but nobody demonstrated it here for six-digit codes.</li>
+<li>Finding 5 does not mention that a code expires after five minutes, which limits how far guessing a single code gets.</li>
+</ul>
+<p>Passing a checklist is not the same as being flawless. Read the report as an example of the form and the depth to expect, and check a report on your own code in the same way.</p>
+</div>
+</div>
+</article>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.1/examples/shop-api-crypto-review.md">source of this page</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/" aria-current="page">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

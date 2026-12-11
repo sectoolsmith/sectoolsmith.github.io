@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cryptography inventory for post-quantum planning | weak-crypto-scan</title>
+<meta name="description" content="The source-code part of a cryptography inventory: where RSA, Diffie-Hellman, signatures and JWT algorithms appear in your code, and what a scan leaves out.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/crypto-inventory/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Cryptography inventory for post-quantum planning">
+<meta property="og:description" content="The source-code part of a cryptography inventory: where RSA, Diffie-Hellman, signatures and JWT algorithms appear in your code, and what a scan leaves out.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/crypto-inventory/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Cryptography inventory","item":"https://sectoolsmith.github.io/weak-crypto-scan/crypto-inventory/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Cryptography inventory for post-quantum planning","description":"The source-code part of a cryptography inventory: where RSA, Diffie-Hellman, signatures and JWT algorithms appear in your code, and what a scan leaves out.","url":"https://sectoolsmith.github.io/weak-crypto-scan/crypto-inventory/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/crypto-inventory/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-doc">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li aria-current="page">Cryptography inventory</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1>Cryptography inventory for post-quantum planning</h1>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#why-an-inventory-comes-first">Why an inventory comes first</a></li>
+<li><a href="#what-changes-and-what-does-not">What changes and what does not</a></li>
+<li><a href="#what-the-scanner-contributes">What the scanner contributes</a></li>
+<li><a href="#run-an-inventory-scan">Run an inventory scan</a></li>
+<li><a href="#what-the-scan-leaves-out">What the scan leaves out</a></li>
+<li><a href="#it-is-not-a-cbom">It is not a CBOM</a></li>
+<li><a href="#sources">Sources</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p class="lead">Moving to post-quantum cryptography starts with a list of where cryptography is used today. weak-crypto-scan can supply part of the source-code side of that list in minutes, for one repository or for hundreds, with the most detail for JavaScript and TypeScript. It does not tell you whether you are ready, and this page says plainly what it leaves out.</p>
+<h2 id="why-an-inventory-comes-first">Why an inventory comes first</h2>
+<p>The bodies that publish migration guidance agree on the first step: find out where cryptography is used.</p>
+<div class="table-wrap" role="group" aria-label="Table: Who; What they ask for, and by when; Applies to" tabindex="0"><table>
+<thead><tr><th scope="col">Who</th><th scope="col">What they ask for, and by when</th><th scope="col">Applies to</th></tr></thead>
+<tbody>
+<tr><td><a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST, IR 8547</a> (final, October 2026)</td><td>Start with cryptographic inventories and migration planning. Quantum-vulnerable public-key algorithms are deprecated after 2030 and disallowed after 2035. Earlier deadlines, which the report cites from EO 14412 and OMB M-26-15: post-quantum key establishment by 31 December 2030 and post-quantum signatures by 31 December 2031</td><td>use under NIST's standards and guidelines, which US federal agencies follow; the two earlier deadlines apply to the most sensitive US government systems</td></tr>
+<tr><td><a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">UK NCSC</a> (March 2025)</td><td>By 2028 a full discovery exercise and an initial plan. By 2031 the highest-priority migrations. By 2035 migration complete</td><td>all organisations, and mainly large ones and critical national infrastructure</td></tr>
+<tr><td><a href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography">EU roadmap</a> (June 2025)</td><td>By the end of 2026 the first steps, among them cryptographic asset management. By the end of 2030 high-risk use cases migrated. By the end of 2035 medium-risk use cases</td><td>EU Member States</td></tr>
+<tr><td><a href="https://www.cyber.gc.ca/en/guidance/roadmap-migration-post-quantum-cryptography-government-canada-itsm40001">Canada, ITSM.40.001</a> (June 2025)</td><td>A departmental migration plan by April 2026, which must say how systems that use cryptography will be found and listed. High-priority systems by the end of 2031, the rest by the end of 2035</td><td>federal departments and agencies</td></tr>
+</tbody>
+</table></div>
+<p>These pages were read on 11 December 2026. Dates move, so read the source before you quote one.</p>
+<p>The EU roadmap calls such steps "no-regret" moves, because they improve security in general, whatever the timeline turns out to be. An inventory is a good example: the same list shows where MD5, SHA-1 and DES are still in use today.</p>
+<h2 id="what-changes-and-what-does-not">What changes and what does not</h2>
+<p>Quantum computers threaten public-key cryptography: RSA, Diffie-Hellman and elliptic-curve algorithms such as ECDH, ECDSA and EdDSA. Their replacements are standardised. NIST published ML-KEM (FIPS 203), ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) in August 2024.</p>
+<p>Symmetric cryptography and hashing are affected far less. NIST does not expect to move away from its symmetric-cryptography standards in this migration. The NCSC says that symmetric algorithms with keys of at least 128 bits, such as AES, and hash functions such as SHA-256 can continue to be used.</p>
+<p>Two consequences for an inventory:</p>
+<ul>
+<li><strong>Public-key use is what to look for:</strong> key exchange, public-key encryption, signatures, certificates, and tokens signed with RSA or elliptic-curve keys.</li>
+<li><strong>Key exchange comes before signatures.</strong> Traffic that is recorded today can be decrypted once a capable quantum computer exists ("harvest now, decrypt later"). Signatures are not exposed in that way, although NIST calls their migration urgent as well.</li>
+</ul>
+<p>MD5, SHA-1, DES and RC4 are a separate matter. They are weak against ordinary computers, now. The same scan finds them, and the <a href="/weak-crypto-scan/guide/">triage guide</a> says which uses need fixing.</p>
+<h2 id="what-the-scanner-contributes">What the scanner contributes</h2>
+<p>These rules show where public-key cryptography and its settings appear in the code:</p>
+<div class="table-wrap" role="group" aria-label="Rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/rsa/"><code>RSA</code></a></td><td><span class="badge badge-review">review</span></td><td>RSA padding constants, public/private encrypt calls, key generation, DH / ECDH (check padding and key size)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-size/"><code>KEY_SIZE</code></a></td><td><span class="badge badge-review">review</span></td><td>RSA / DSA / DH key under 2048 bits, or an elliptic curve under 224 bits (modulusLength, key_size, bits, genrsa, ssh-keygen -b, secp192r1, prime192v1, P-192, ...). The same numbers show up for other things, so check what is being sized</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/sign/"><code>SIGN</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>createSign / createVerify / crypto.sign / crypto.verify (check the digest algorithm)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/sig-alg-weak/"><code>SIG_ALG_WEAK</code></a></td><td><span class="badge badge-weak">weak</span></td><td>signature or MAC algorithm built on SHA-1 or MD5, named in a string or identifier (RSA-SHA1, SHA1withRSA, HMAC-SHA1, xmldsig rsa-sha1, signatureAlgorithm: 'sha1')</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-alg/"><code>JWT_ALG</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>algorithm settings (algorithms: [...], alg: '...')</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-sign/"><code>JWT_SIGN</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>JWT signing (check algorithm, expiry, where the secret comes from)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-verify/"><code>JWT_VERIFY</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>JWT verification (is there an algorithms allow-list? where does the secret come from?)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-decode/"><code>JWT_DECODE</code></a></td><td><span class="badge badge-review">review</span></td><td>JWT read without verification: jwt.decode, jwt-decode, ParseUnverified, ReadJwtToken, get_unverified_claims (a finding when the claims drive an auth decision; in PyJWT and php-jwt decode() does verify, so read the arguments)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/tls-old/"><code>TLS_OLD</code></a></td><td><span class="badge badge-review">review</span></td><td>TLS / SSL protocol and cipher settings in code, web-server and cloud config (look for SSLv3, TLS 1.0 / 1.1, weak cipher lists, old load-balancer policies)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/ssh-algo/"><code>SSH_ALGO</code></a></td><td><span class="badge badge-review">review</span></td><td>SSH key-exchange / cipher / MAC / host-key algorithm settings (legacy ones are usually there for one old remote server)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/privkey/"><code>PRIVKEY</code></a></td><td><span class="badge badge-weak">weak</span></td><td>private key header in a tracked file</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/py-crypto/"><code>PY_CRYPTO</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>Python crypto imports and primitives (PyCrypto / PyCryptodome, cryptography, jwt / jose, passlib, Fernet, DES / ARC4 / Blowfish, cipher modes)</td></tr>
+</tbody>
+</table></div>
+<p>The depth differs a great deal by language, and for an inventory that matters more than anywhere else:</p>
+<ul>
+<li><strong>JavaScript and TypeScript:</strong> the rules name key generation, public-key encryption, Diffie-Hellman, signing and JWT algorithm settings.</li>
+<li><strong>Python:</strong> <a class="rule-ref" href="/weak-crypto-scan/rules/py-crypto/"><code>PY_CRYPTO</code></a> shows where PyCryptodome, <code>cryptography</code>, PyJWT, python-jose and passlib are imported, and <a class="rule-ref" href="/weak-crypto-scan/rules/jwt-decode/"><code>JWT_DECODE</code></a> lists each <code>jwt.decode(...)</code> call with its <code>algorithms</code> argument. Start reading there. Other libraries, such as <code>rsa</code>, PyNaCl and <code>paramiko</code>, are not listed, so the plain search below names them.</li>
+<li><strong>Java, Kotlin, C#, Go, Ruby, PHP, Swift:</strong> the rules for these languages look for weak choices. They do not list ordinary RSA or elliptic-curve use, with one exception: a Java cipher string such as <code>RSA/ECB/OAEPWithSHA-256AndMGF1Padding</code> is reported by <a class="rule-ref" href="/weak-crypto-scan/rules/java-dotnet-crypto/"><code>JAVA_DOTNET_CRYPTO</code></a> because of the <a class="rule-ref" href="/weak-crypto-scan/rules/ecb/"><code>ECB</code></a> in its name, which means nothing for RSA. <a class="rule-ref" href="/weak-crypto-scan/rules/key-size/"><code>KEY_SIZE</code></a> reports a key under 2048 bits in several of them, and a 2048-bit RSA key, which is exactly what a post-quantum inventory wants to see, is not reported.</li>
+<li><strong>C, C++, Rust and others:</strong> no rules of their own. Only the rules that look for plain text, such as <a class="rule-ref" href="/weak-crypto-scan/rules/privkey/"><code>PRIVKEY</code></a> for a PEM private key, still fire. The summary names these languages in its <code>no rules for</code> note.</li>
+</ul>
+<p>A plain search fills part of that gap. It is not part of the tool, it has no triage guide behind it, and it reads a branch without checking it out in the same way:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">git -C ~/work/billing-api grep -nE 'KeyPairGenerator|KeyAgreement|Signature\.getInstance|crypto/(rsa|ecdsa|ecdh|ed25519|dsa)|RSA\.Create|ECDsa|ECDiffieHellman|openssl_(pkey_new|sign|verify|public_encrypt)|OpenSSL::PKey|(rsa|ec|dsa)\.generate_private_key|(import|from) (rsa|nacl|paramiko)' origin/main</code></pre>
+<p>For hashing and symmetric encryption, the inventory rules are <a class="rule-ref" href="/weak-crypto-scan/rules/hash-other/"><code>HASH_OTHER</code></a>, <a class="rule-ref" href="/weak-crypto-scan/rules/cipher-iv/"><code>CIPHER_IV</code></a>, <a class="rule-ref" href="/weak-crypto-scan/rules/cipher-algo/"><code>CIPHER_ALGO</code></a> and <a class="rule-ref" href="/weak-crypto-scan/rules/kdf/"><code>KDF</code></a>, and <a class="rule-ref" href="/weak-crypto-scan/rules/crypto-fn/"><code>CRYPTO_FN</code></a> finds home-made helpers.</p>
+<h2 id="run-an-inventory-scan">Run an inventory scan</h2>
+<p>Scan the folder that holds your repositories, and keep the summary next to the hits:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --fetch --out /tmp/crypto-inventory.tsv | tee /tmp/crypto-inventory-summary.txt</code></pre>
+<p>Then count hits for each repository and rule, and pull out the public-key rows:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">tail -n +2 /tmp/crypto-inventory.tsv | cut -f1,2 | sort | uniq -c | sort -rn
+awk -F'\t' '$2 ~ /^(RSA|KEY_SIZE|SIGN|SIG_ALG_WEAK|JWT_ALG|JWT_SIGN|JWT_VERIFY|JWT_DECODE|SSH_ALGO|TLS_OLD|PRIVKEY|PY_CRYPTO)$/' /tmp/crypto-inventory.tsv &gt; /tmp/public-key-hits.tsv</code></pre>
+<p>The summary is the coverage statement of the inventory. Three parts of it belong in whatever you hand on:</p>
+<ul>
+<li>the table of repositories, with the ref, commit and date that were read</li>
+<li>the <code>no hits from</code> line, which names the rules that ran and found nothing</li>
+<li>the notes, such as <code>no rules for: Rust (12 files)</code> or a clone that was last fetched weeks ago</li>
+</ul>
+<p>A hit in an inventory is a place to read, not a verdict. <a class="rule-ref" href="/weak-crypto-scan/rules/jwt-alg/"><code>JWT_ALG</code></a> on <code>algorithms: ['HS256']</code> is a symmetric algorithm and of no concern here. On <code>['RS256']</code> it is an RSA signature and belongs on the list.</p>
+<p>With Claude and the skill, the request can be as short as "We need a cryptography inventory for the post-quantum readiness questionnaire". The skill tells the agent to answer for the code it reviewed and to say plainly that this says nothing about the rest: see <a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a>.</p>
+<h2 id="what-the-scan-leaves-out">What the scan leaves out</h2>
+<p>Much of an organisation's public-key cryptography is not in its source code at all.</p>
+<ul>
+<li><strong>Certificates, and where TLS ends.</strong> Key types and sizes of deployed certificates, and the protocol settings of load balancers, CDNs and proxies. <a class="rule-ref" href="/weak-crypto-scan/rules/tls-old/"><code>TLS_OLD</code></a> sees such settings only when they are written in files in the repository.</li>
+<li><strong>Key stores.</strong> Hardware security modules, cloud key management services and secret managers.</li>
+<li><strong>What you buy.</strong> VPNs, databases, SaaS products, devices and their firmware.</li>
+<li><strong>Dependencies.</strong> The scan leaves third-party code out by default. Which algorithms a TLS or JWT library negotiates by default is not visible in your own code.</li>
+<li><strong>Binaries</strong> and anything that is not text.</li>
+<li><strong>How long the data must stay secret.</strong> That decides how urgent each item is, and it is a business fact, not a code fact.</li>
+</ul>
+<h2 id="it-is-not-a-cbom">It is not a CBOM</h2>
+<p>A Cryptography Bill of Materials (CBOM) is a structured inventory of cryptographic assets: algorithms, keys, certificates and protocols, with their parameters and how they relate to software components. <a href="https://cyclonedx.org/capabilities/cbom/">CycloneDX</a> defines the format, and the EU roadmap recommends a standard format such as CBOM for cryptographic inventories.</p>
+<p>weak-crypto-scan writes a tab-separated list of regex hits. It does not write a CBOM, it does not resolve the key size or mode of each use, and it does not link assets to one another. These tools build one from source code or from a system:</p>
+<div class="table-wrap" role="group" aria-label="Table: Tool; What it reads; Licence" tabindex="0"><table>
+<thead><tr><th scope="col">Tool</th><th scope="col">What it reads</th><th scope="col">Licence</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/cbomkit/sonar-cryptography">sonar-cryptography</a></td><td>source code, as a SonarQube plugin: Java, Python, Go, and C# in development</td><td>Apache-2.0</td></tr>
+<tr><td><a href="https://github.com/cbomkit/cbomkit">CBOMkit</a></td><td>a git address or package, through a self-hosted service that runs the same analysis</td><td>Apache-2.0</td></tr>
+<tr><td><a href="https://github.com/cbomkit/cbomkit-theia">CBOMkit-theia</a></td><td>directories and container images: certificates, keys, OpenSSL configuration</td><td>Apache-2.0</td></tr>
+<tr><td><a href="https://github.com/cdxgen/cdxgen">cdxgen</a></td><td>Java keystores and certificates, and algorithms in JavaScript and TypeScript source</td><td>Apache-2.0</td></tr>
+<tr><td><a href="https://github.com/santandersecurityresearch/cryptobom-forge">cryptobom-forge</a></td><td>the output of CodeQL queries, which it turns into a CBOM</td><td>GPL-3.0</td></tr>
+</tbody>
+</table></div>
+<p>The two approaches fit together. A regex sweep reads every repository within minutes. For JavaScript and TypeScript it shows where public-key cryptography is used, and for other languages it shows mainly the weak choices, as described above. A CBOM tool then describes those in the standard format, for the languages it parses.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>NIST: <a href="https://csrc.nist.gov/pubs/ir/8547/final">IR 8547, Transition to Post-Quantum Cryptography Standards</a>, and the <a href="https://csrc.nist.gov/projects/post-quantum-cryptography/post-quantum-cryptography-standardization">status of the standards</a></li>
+<li>UK NCSC: <a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">Timelines for migration to post-quantum cryptography</a> and <a href="https://www.ncsc.gov.uk/paper/next-steps-in-preparing-for-post-quantum-cryptography">Next steps in preparing for post-quantum cryptography</a></li>
+<li>European Commission: <a href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography">A Coordinated Implementation Roadmap for the Transition to Post-Quantum Cryptography</a></li>
+<li>Canadian Centre for Cyber Security: <a href="https://www.cyber.gc.ca/en/guidance/roadmap-migration-post-quantum-cryptography-government-canada-itsm40001">Roadmap for the migration to post-quantum cryptography for the Government of Canada</a></li>
+<li>CycloneDX: <a href="https://cyclonedx.org/capabilities/cbom/">Cryptography Bill of Materials</a></li>
+</ul>
+</div>
+</article>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/pages/weak-crypto-scan/crypto-inventory.md">source of this page</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/" aria-current="page">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

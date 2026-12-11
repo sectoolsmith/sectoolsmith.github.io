@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 56 rules of weak-crypto-scan: what each one looks for</title>
+<meta name="description" content="All 56 rules of weak-crypto-scan by group, with kind and meaning: hashing, ciphers, keys, randomness, JWT, signatures, public-key crypto and transport.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="The 56 rules of weak-crypto-scan: what each one looks for">
+<meta property="og:description" content="All 56 rules of weak-crypto-scan by group, with kind and meaning: hashing, ciphers, keys, randomness, JWT, signatures, public-key crypto and transport.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"The 56 rules of weak-crypto-scan: what each one looks for","description":"All 56 rules of weak-crypto-scan by group, with kind and meaning: hashing, ciphers, keys, randomness, JWT, signatures, public-key crypto and transport.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-doc">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li aria-current="page">Rules</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1>The 56 rules of weak-crypto-scan</h1>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#kinds">The four kinds</a></li>
+<li><a href="#hashing">Hashing</a></li>
+<li><a href="#password-hashing">Password hashing and key derivation</a></li>
+<li><a href="#ciphers">Ciphers</a></li>
+<li><a href="#keys-and-secrets">Keys and secrets</a></li>
+<li><a href="#randomness">Randomness</a></li>
+<li><a href="#jwt">JWT</a></li>
+<li><a href="#signatures">Signatures and comparisons</a></li>
+<li><a href="#public-key">Public-key crypto</a></li>
+<li><a href="#transport">Transport</a></li>
+<li><a href="#home-made-helpers">Home-made helpers</a></li>
+<li><a href="#other-languages">Other languages and tools</a></li>
+<li><a href="#pseudo-rules">Pseudo-rules</a></li>
+<li><a href="#about-these-pages">About these pages</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p class="lead">The scanner runs 56 rules, each a regular expression with a name, a kind and a one-line meaning. This page lists them by group. Each rule has a page of its own that says what a hit looks like, when it matters and what to do about it.</p>
+<h2 id="kinds">The four kinds</h2>
+<p>The kind says how much reading a hit needs.</p>
+<div class="table-wrap" role="group" aria-label="Table: Kind; Meaning; Rules" tabindex="0"><table>
+<thead><tr><th scope="col">Kind</th><th scope="col">Meaning</th><th scope="col" class="right">Rules</th></tr></thead>
+<tbody>
+<tr><td><span class="badge badge-weak">weak</span></td><td>usually a real problem, or needs a stated reason</td><td class="right">18</td></tr>
+<tr><td><span class="badge badge-review">review</span></td><td>depends on what the value is used for</td><td class="right">28</td></tr>
+<tr><td><span class="badge badge-inventory">inventory</span></td><td>neutral: shows where crypto happens</td><td class="right">8</td></tr>
+<tr><td><span class="badge badge-good">good</span></td><td>the safe primitive is already in use</td><td class="right">2</td></tr>
+</tbody>
+</table></div>
+<h2 id="hashing">Hashing</h2>
+<p>How to judge these hits: <a href="/weak-crypto-scan/guide/hashing/">Weak hashes in code: when MD5 and SHA-1 are a risk</a>.</p>
+<div class="table-wrap" role="group" aria-label="Rules: Hashing" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hash-md5/"><code>HASH_MD5</code></a></td><td><span class="badge badge-weak">weak</span></td><td>MD5 through crypto.createHash</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hash-sha1/"><code>HASH_SHA1</code></a></td><td><span class="badge badge-weak">weak</span></td><td>SHA-1 through crypto.createHash</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hmac-weak/"><code>HMAC_WEAK</code></a></td><td><span class="badge badge-weak">weak</span></td><td>HMAC-MD5 or HMAC-SHA1 through crypto.createHmac</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hash-other/"><code>HASH_OTHER</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>every createHash / createHmac call (what is each hash used for? a fast hash on a password is a finding)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/md5-lib/"><code>MD5_LIB</code></a></td><td><span class="badge badge-review">review</span></td><td>import of a standalone hash library (md5, sha1, js-sha256, object-hash, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/md5-call/"><code>MD5_CALL</code></a></td><td><span class="badge badge-weak">weak</span></td><td>bare md5( / sha1( call (JavaScript helpers, PHP built-ins, SQL) and node-forge md.md5 / md.sha1</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hash-name/"><code>HASH_NAME</code></a></td><td><span class="badge badge-review">review</span></td><td>MD5 / SHA-1 / MD4 / RIPEMD-160 named in a string literal, where the algorithm is passed as a value (WebCrypto subtle.digest('SHA-1'), { hash: 'SHA-1' }, a config constant, SQL HASHBYTES)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cryptojs-weak/"><code>CRYPTOJS_WEAK</code></a></td><td><span class="badge badge-weak">weak</span></td><td>CryptoJS MD5 / SHA1 / DES / TripleDES / RC4 / Rabbit</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/py-hash/"><code>PY_HASH</code></a></td><td><span class="badge badge-weak">weak</span></td><td>Python MD5 / SHA-1: hashlib.md5 / sha1, digestmod, cryptography hashes.MD5 / SHA1, PyCrypto MD5.new / SHA.new, Django MD5 / SHA1 password hashers</td></tr>
+</tbody>
+</table></div>
+<h2 id="password-hashing">Password hashing and key derivation</h2>
+<p>How to judge these hits: <a href="/weak-crypto-scan/guide/password-hashing/">Password hashing and key derivation: what to check</a>.</p>
+<div class="table-wrap" role="group" aria-label="Rules: Password hashing and key derivation" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/kdf/"><code>KDF</code></a></td><td><span class="badge badge-review">review</span></td><td>password hashing and key derivation: pbkdf2, scrypt, argon2, bcrypt cost / salt rounds, PBEKeySpec, SecretKeyFactory, *PasswordEncoder, Rfc2898DeriveBytes (check the algorithm and the work factor)</td></tr>
+</tbody>
+</table></div>
+<h2 id="ciphers">Ciphers</h2>
+<p>How to judge these hits: <a href="/weak-crypto-scan/guide/ciphers/">Ciphers: DES, RC4, ECB, fixed IVs and modes without integrity</a>.</p>
+<div class="table-wrap" role="group" aria-label="Rules: Ciphers" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-noiv/"><code>CIPHER_NOIV</code></a></td><td><span class="badge badge-weak">weak</span></td><td>crypto.createCipher / createDecipher (deprecated: MD5 key derivation, no IV)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-iv/"><code>CIPHER_IV</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>createCipheriv / createDecipheriv (check algorithm, where the key and IV come from, auth tag)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-algo/"><code>CIPHER_ALGO</code></a></td><td><span class="badge badge-review">review</span></td><td>cipher name in a string literal (des, 3des, rc4, blowfish, aes-*-ecb/cbc/gcm, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/ecb/"><code>ECB</code></a></td><td><span class="badge badge-weak">weak</span></td><td>ECB mode</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cryptojs-aes/"><code>CRYPTOJS_AES</code></a></td><td><span class="badge badge-review">review</span></td><td>CryptoJS AES and its mode / padding / KDF helpers (passphrase mode derives the key with MD5; a key shipped to the browser protects nothing)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/static-iv/"><code>STATIC_IV</code></a></td><td><span class="badge badge-review">review</span></td><td>IV or nonce that looks constant: all zeros, an empty fixed-size buffer, read from configuration, or sliced from the key (it must be random or unique per message)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/basic-b64/"><code>BASIC_B64</code></a></td><td><span class="badge badge-weak">weak</span></td><td>'encrypt' / 'decrypt' that is really base64 encoding</td></tr>
+</tbody>
+</table></div>
+<h2 id="keys-and-secrets">Keys and secrets</h2>
+<p>How to judge these hits: <a href="/weak-crypto-scan/guide/keys-and-secrets/">Keys and secrets: hardcoded keys, fallbacks and private keys</a>.</p>
+<div class="table-wrap" role="group" aria-label="Rules: Keys and secrets" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hard-key/"><code>HARD_KEY</code></a></td><td><span class="badge badge-weak">weak</span></td><td>secret / key / salt / IV-like name assigned a string literal</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-assign/"><code>KEY_ASSIGN</code></a></td><td><span class="badge badge-review">review</span></td><td>name ending in 'key' assigned a long random-looking literal: an encryption key, an API key or a public identifier, so decide which (names that say site / public / publishable key are left out)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-literal/"><code>KEY_LITERAL</code></a></td><td><span class="badge badge-weak">weak</span></td><td>string literal passed where a key or password belongs (createHmac, createCipheriv, jwt.sign / verify, CryptoJS, pbkdf2 / scrypt, AES.new, Fernet, SecretKeySpec, aes.NewCipher, hash_hmac, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/secret-default/"><code>SECRET_DEFAULT</code></a></td><td><span class="badge badge-weak">weak</span></td><td>secret read from the environment or configuration with a literal fallback: process.env.X || '...', os.environ.get('X', '...'), env('X', '...'), ${X:-...} in shell and compose files, Spring ${x:...} (a missing variable silently runs on a public value)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/privkey/"><code>PRIVKEY</code></a></td><td><span class="badge badge-weak">weak</span></td><td>private key header in a tracked file</td></tr>
+</tbody>
+</table></div>
+<h2 id="randomness">Randomness</h2>
+<p>How to judge these hits: <a href="/weak-crypto-scan/guide/randomness/">Insecure randomness in code: tokens, OTPs, IDs and draws</a>.</p>
+<div class="table-wrap" role="group" aria-label="Rules: Randomness" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/math-random/"><code>MATH_RANDOM</code></a></td><td><span class="badge badge-review">review</span></td><td>Math.random() (a finding only when the value is a token, OTP, code, password or key)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/random-lib/"><code>RANDOM_LIB</code></a></td><td><span class="badge badge-review">review</span></td><td>import of a random / id / OTP generator library (is its generator a CSPRNG in the installed version?)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/uuid-v1/"><code>UUID_V1</code></a></td><td><span class="badge badge-review">review</span></td><td>UUID v1 (timestamp + MAC address: guessable when used as a token)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/lodash-random/"><code>LODASH_RANDOM</code></a></td><td><span class="badge badge-review">review</span></td><td>lodash random / sample / shuffle (Math.random underneath)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/date-token/"><code>DATE_TOKEN</code></a></td><td><span class="badge badge-review">review</span></td><td>token / OTP / secret-like name assigned from a timestamp, or a hash fed with the clock: md5(uniqid()), sha256(email + Date.now()) (predictable when the result is used as a token)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/rand-call/"><code>RAND_CALL</code></a></td><td><span class="badge badge-review">review</span></td><td>bare rand( / srand( call (PHP, Ruby, C, Perl, SQL: not a CSPRNG; a finding only when the value is a token, OTP, code, password or key)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/pseudo-random/"><code>PSEUDO_RANDOM</code></a></td><td><span class="badge badge-weak">weak</span></td><td>crypto.pseudoRandomBytes (deprecated)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/py-random/"><code>PY_RANDOM</code></a></td><td><span class="badge badge-review">review</span></td><td>Python random module (not a CSPRNG; the secrets module is)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/csprng-good/"><code>CSPRNG_GOOD</code></a></td><td><span class="badge badge-good">good</span></td><td>CSPRNG in use: randomBytes / randomInt / randomUUID / getRandomValues, SecureRandom, Python secrets / os.urandom, Go crypto/rand, PHP random_bytes / random_int, .NET RandomNumberGenerator</td></tr>
+</tbody>
+</table></div>
+<h2 id="jwt">JWT</h2>
+<p>How to judge these hits: <a href="/weak-crypto-scan/guide/jwt/">JWT: verification, decode, the none algorithm and expiry</a>.</p>
+<div class="table-wrap" role="group" aria-label="Rules: JWT" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-verify/"><code>JWT_VERIFY</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>JWT verification (is there an algorithms allow-list? where does the secret come from?)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-decode/"><code>JWT_DECODE</code></a></td><td><span class="badge badge-review">review</span></td><td>JWT read without verification: jwt.decode, jwt-decode, ParseUnverified, ReadJwtToken, get_unverified_claims (a finding when the claims drive an auth decision; in PyJWT and php-jwt decode() does verify, so read the arguments)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-sign/"><code>JWT_SIGN</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>JWT signing (check algorithm, expiry, where the secret comes from)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-alg/"><code>JWT_ALG</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>algorithm settings (algorithms: [...], alg: '...')</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-none/"><code>JWT_NONE</code></a></td><td><span class="badge badge-weak">weak</span></td><td>'none' algorithm set or accepted</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-ignore-exp/"><code>JWT_IGNORE_EXP</code></a></td><td><span class="badge badge-weak">weak</span></td><td>expiry or signature checks switched off (ignoreExpiration, verify_signature: False, ValidateLifetime = false, RequireSignedTokens = false)</td></tr>
+</tbody>
+</table></div>
+<h2 id="signatures">Signatures and comparisons</h2>
+<p>How to judge these hits: <a href="/weak-crypto-scan/guide/signatures/">Signatures and comparisons: SHA-1 signatures and == on MACs</a>.</p>
+<div class="table-wrap" role="group" aria-label="Rules: Signatures and comparisons" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/sign/"><code>SIGN</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>createSign / createVerify / crypto.sign / crypto.verify (check the digest algorithm)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/sig-alg-weak/"><code>SIG_ALG_WEAK</code></a></td><td><span class="badge badge-weak">weak</span></td><td>signature or MAC algorithm built on SHA-1 or MD5, named in a string or identifier (RSA-SHA1, SHA1withRSA, HMAC-SHA1, xmldsig rsa-sha1, signatureAlgorithm: 'sha1')</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/sig-compare/"><code>SIG_COMPARE</code></a></td><td><span class="badge badge-review">review</span></td><td>signature / HMAC / hash compared with ==, ===, .equals(, strcmp( or bytes.Equal( (not constant time; also check the signature is verified at all)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/timing-good/"><code>TIMING_GOOD</code></a></td><td><span class="badge badge-good">good</span></td><td>constant-time comparison in use (timingSafeEqual, hmac.compare_digest, hash_equals, MessageDigest.isEqual, ConstantTimeCompare, secure_compare, FixedTimeEquals)</td></tr>
+</tbody>
+</table></div>
+<h2 id="public-key">Public-key crypto</h2>
+<p>How to judge these hits: <a href="/weak-crypto-scan/guide/public-key/">Public-key crypto: RSA padding, key sizes and curves</a>.</p>
+<div class="table-wrap" role="group" aria-label="Rules: Public-key crypto" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/rsa/"><code>RSA</code></a></td><td><span class="badge badge-review">review</span></td><td>RSA padding constants, public/private encrypt calls, key generation, DH / ECDH (check padding and key size)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-size/"><code>KEY_SIZE</code></a></td><td><span class="badge badge-review">review</span></td><td>RSA / DSA / DH key under 2048 bits, or an elliptic curve under 224 bits (modulusLength, key_size, bits, genrsa, ssh-keygen -b, secp192r1, prime192v1, P-192, ...). The same numbers show up for other things, so check what is being sized</td></tr>
+</tbody>
+</table></div>
+<h2 id="transport">Transport</h2>
+<p>How to judge these hits: <a href="/weak-crypto-scan/guide/transport/">Transport: TLS verification, old protocols and SSH settings</a>.</p>
+<div class="table-wrap" role="group" aria-label="Rules: Transport" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/tls-off/"><code>TLS_OFF</code></a></td><td><span class="badge badge-weak">weak</span></td><td>certificate verification or TLS switched off (rejectUnauthorized: false, NODE_TLS_REJECT_UNAUTHORIZED, verify=False, InsecureSkipVerify, curl -k, sslmode=disable, Android usesCleartextTraffic, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/tls-old/"><code>TLS_OLD</code></a></td><td><span class="badge badge-review">review</span></td><td>TLS / SSL protocol and cipher settings in code, web-server and cloud config (look for SSLv3, TLS 1.0 / 1.1, weak cipher lists, old load-balancer policies)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/ssh-algo/"><code>SSH_ALGO</code></a></td><td><span class="badge badge-review">review</span></td><td>SSH key-exchange / cipher / MAC / host-key algorithm settings (legacy ones are usually there for one old remote server)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/ssh-hostkey-off/"><code>SSH_HOSTKEY_OFF</code></a></td><td><span class="badge badge-review">review</span></td><td>SSH host-key checking switched off (StrictHostKeyChecking=no, UserKnownHostsFile=/dev/null, Go InsecureIgnoreHostKey, paramiko AutoAddPolicy): the server is not authenticated</td></tr>
+</tbody>
+</table></div>
+<h2 id="home-made-helpers">Home-made helpers</h2>
+<p>How to judge these hits: <a href="/weak-crypto-scan/guide/#home-made-helpers">Home-made helpers</a>.</p>
+<div class="table-wrap" role="group" aria-label="Rules: Home-made helpers" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/crypto-fn/"><code>CRYPTO_FN</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>home-made encrypt / decrypt / hashPassword / generateToken / generateOtp / randomString style function (best place to start reading)</td></tr>
+</tbody>
+</table></div>
+<h2 id="other-languages">Other languages and tools</h2>
+<p>How to judge these hits: <a href="/weak-crypto-scan/guide/other-languages/">Other languages: Python, PHP, Java, C#, Go, Ruby, Swift, SQL</a>.</p>
+<div class="table-wrap" role="group" aria-label="Rules: Other languages and tools" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/py-crypto/"><code>PY_CRYPTO</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>Python crypto imports and primitives (PyCrypto / PyCryptodome, cryptography, jwt / jose, passlib, Fernet, DES / ARC4 / Blowfish, cipher modes)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/php-crypto/"><code>PHP_CRYPTO</code></a></td><td><span class="badge badge-review">review</span></td><td>PHP mcrypt_*, openssl_encrypt / decrypt, password_hash, crypt, mt_rand, uniqid, str_shuffle, crc32, hash('md5' / 'sha1', ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/java-dotnet-crypto/"><code>JAVA_DOTNET_CRYPTO</code></a></td><td><span class="badge badge-review">review</span></td><td>Java / Kotlin / C#: MD5 or SHA-1 digests, DES / RC4 / ECB / default-mode ciphers, java.util.Random / ThreadLocalRandom / RandomStringUtils / System.Random, trust-all TLS and custom hostname verifiers, old protocol versions, ASP.NET machineKey algorithms (new Random( also matches JavaScript PRNG libraries)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/go-crypto/"><code>GO_CRYPTO</code></a></td><td><span class="badge badge-review">review</span></td><td>Go: crypto/md5, crypto/sha1, crypto/des, crypto/rc4, math/rand, TLS 1.0 / 1.1</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/ruby-crypto/"><code>RUBY_CRYPTO</code></a></td><td><span class="badge badge-review">review</span></td><td>Ruby (and Perl Digest::*): Digest::MD5 / SHA1, DES / RC4 / Blowfish / ECB ciphers, VERIFY_NONE</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/apple-crypto/"><code>APPLE_CRYPTO</code></a></td><td><span class="badge badge-review">review</span></td><td>Swift / Objective-C: CommonCrypto MD5 / SHA1 / DES / RC4 / ECB, CryptoKit Insecure.*, App Transport Security switched off, manual server-trust handling</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/openssl-cli/"><code>OPENSSL_CLI</code></a></td><td><span class="badge badge-review">review</span></td><td>openssl command line with a legacy digest or cipher (-md5, -sha1, -des, des3, rc4, ...) or password-based 'enc' (weak key derivation unless -pbkdf2 / -iter is given)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/sql-crypto/"><code>SQL_CRYPTO</code></a></td><td><span class="badge badge-review">review</span></td><td>SQL crypto functions: MySQL AES_ENCRYPT / AES_DECRYPT (ECB unless block_encryption_mode says otherwise, key often a literal), DES_ENCRYPT, OLD_PASSWORD, pgcrypto gen_salt('md5' / 'des'), Oracle DBMS_OBFUSCATION_TOOLKIT and legacy DBMS_CRYPTO modes</td></tr>
+</tbody>
+</table></div>
+<h2 id="pseudo-rules">Pseudo-rules</h2>
+<p>How to judge these hits: <a href="/weak-crypto-scan/guide/#pseudo-rules">The two markers the scanner adds itself</a>.</p>
+<div class="table-wrap" role="group" aria-label="Rules: Pseudo-rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/longline/"><code>LONGLINE</code></a></td><td><span class="badge badge-review">review</span></td><td>a rule matched on a line longer than 1500 characters (minified or generated file): open the file, or exclude it</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/unlabeled/"><code>UNLABELED</code></a></td><td><span class="badge badge-review">review</span></td><td>git matched the line but no rule could be named for it (regex engine difference): read it by hand</td></tr>
+</tbody>
+</table></div>
+<h2 id="about-these-pages">About these pages</h2>
+<p>Each rule page has two parts. The facts at the top, the sample lines and the pattern are copied by a script from the rule pack of weak-crypto-scan 1.0.1, so they cannot drift from what the scanner does. The text in between was written for this site and follows the project's <a href="/weak-crypto-scan/guide/">triage guide</a>.</p>
+<p>That text was drafted with Claude, an AI model, and then checked: statements about what a rule matches were tested with the scanner, code examples were run where the language was at hand and otherwise compared with the official documentation, and references were read before they were cited. A page can still be wrong. If you find a mistake, a rule that misses or a rule that is noisy, please <a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">open an issue</a> with a short made-up code example.</p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<span></span>
+<a class="next" href="/weak-crypto-scan/rules/hash-md5/"><span>Next</span>HASH_MD5</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.1/skills/weak-crypto-scan/scripts/scan_weak_crypto.py">source of this page</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" aria-current="page">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

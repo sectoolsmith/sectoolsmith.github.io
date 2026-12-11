@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keys and secrets: hardcoded keys, fallbacks and private keys</title>
+<meta name="description" content="How to tell a real hardcoded key from a placeholder or a public identifier, why an environment fallback is a finding, and what to do with a committed key.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/guide/keys-and-secrets/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Keys and secrets: hardcoded keys, fallbacks and private keys">
+<meta property="og:description" content="How to tell a real hardcoded key from a placeholder or a public identifier, why an environment fallback is a finding, and what to do with a committed key.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/guide/keys-and-secrets/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Triage guide","item":"https://sectoolsmith.github.io/weak-crypto-scan/guide/"},{"@type":"ListItem","position":4,"name":"Keys and secrets","item":"https://sectoolsmith.github.io/weak-crypto-scan/guide/keys-and-secrets/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Keys and secrets: hardcoded keys, fallbacks and private keys","description":"How to tell a real hardcoded key from a placeholder or a public identifier, why an environment fallback is a finding, and what to do with a committed key.","url":"https://sectoolsmith.github.io/weak-crypto-scan/guide/keys-and-secrets/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/guide/keys-and-secrets/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-guide">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+<li aria-current="page">Keys and secrets</li>
+</ol>
+</nav>
+<article class="doc">
+<header class="doc-head">
+<h1>Keys and secrets: hardcoded keys, fallbacks and private keys</h1>
+</header>
+<div class="prose">
+<p class="note">One chapter of the <a href="/weak-crypto-scan/guide/">triage guide</a> that ships with weak-crypto-scan 1.0.1.</p>
+<p><a class="rule-ref" href="/weak-crypto-scan/rules/hard-key/"><code>HARD_KEY</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/key-literal/"><code>KEY_LITERAL</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/secret-default/"><code>SECRET_DEFAULT</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/privkey/"><code>PRIVKEY</code></a> are <code>weak</code>; <a class="rule-ref" href="/weak-crypto-scan/rules/key-assign/"><code>KEY_ASSIGN</code></a> is <code>review</code>. The output masks the values; judge by name and context, and never print them. To read such a file, use the scanner's <a href="/weak-crypto-scan/usage/#secrets-in-the-output"><code>--mask</code></a>.</p>
+<ul>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/key-literal/"><code>KEY_LITERAL</code></a></strong>: a string literal sitting where a key or password belongs, such as <code>createHmac('sha256', '...')</code>, <code>jwt.sign(payload, '...')</code>, <code>AES.new(b'...')</code>, <code>new SecretKeySpec("...".getBytes(), ...)</code>. This is usually the real thing. Check that it is not a test double and whether the same literal appears in other repos, which widens the blast radius.</li>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/hard-key/"><code>HARD_KEY</code></a></strong>: a secret-like name assigned a literal. More false positives than <a class="rule-ref" href="/weak-crypto-scan/rules/key-literal/"><code>KEY_LITERAL</code></a>: placeholders (<code>changeme</code>, <code>your-secret-here</code>), names of secrets rather than secrets (<code>secretName: 'prod/api/key'</code>), header or field names, i18n keys, public identifiers. A long random-looking value in non-test code is a finding.</li>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/key-assign/"><code>KEY_ASSIGN</code></a></strong>: any other name ending in <code>key</code> that holds a long random-looking literal. Three different things land here, and the name plus the vendor's documentation usually tell them apart:
+<ul>
+<li>an encryption or signing key in a constant (<code>const KEY = '...'</code>): a finding, the same as <a class="rule-ref" href="/weak-crypto-scan/rules/hard-key/"><code>HARD_KEY</code></a>;</li>
+<li>a secret API key for an outside service (payments, messaging, a partner API): a finding in server code, and worse in code that ships to a browser or a mobile app, where anyone can extract it;</li>
+<li>a key that is public by design (map tiles, analytics, client-side SDK identifiers): not a finding, though it is worth a line if the provider lets you restrict it by domain or app and nobody has.</li>
+</ul></li>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/secret-default/"><code>SECRET_DEFAULT</code></a></strong>: <code>process.env.JWT_SECRET || 'literal'</code>, <code>os.environ.get('SECRET_KEY', 'literal')</code>, Laravel's <code>env('APP_KEY', 'literal')</code>, <code>${JWT_SECRET:-literal}</code> in shell and compose files, Spring's <code>@Value("${jwt.secret:literal}")</code>. If the variable is ever unset, the service runs on a value anyone with the source can read. It is a finding even when production sets the variable, because nothing fails loudly when it does not. Higher severity if the literal turns out to be the real production value, which happens when the "default" was pasted from a working environment.</li>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/privkey/"><code>PRIVKEY</code></a></strong>: a private key header in a tracked file. Decide: test fixture generated for the test suite, sample from documentation, or a real key. Check what the key is for (TLS, JWT signing, SSH, a cloud service account) and whether code loads it. Service-account JSON files carry a private key plus the identity it belongs to.</li>
+</ul>
+<p>For any committed secret the fix has two parts in this order: rotate it, then remove it and load it from the environment or a secret manager. Deleting the line alone leaves it in history.</p>
+<p>Whether a committed secret is live is the question that sets severity. See <a href="/weak-crypto-scan/claude-skill/#5-check-what-a-regex-cannot-see">what a regex cannot see</a>.</p>
+<h2 id="rules-in-this-chapter">Rules in this chapter</h2>
+<div class="table-wrap" role="group" aria-label="Rules in this chapter" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hard-key/"><code>HARD_KEY</code></a></td><td><span class="badge badge-weak">weak</span></td><td>secret / key / salt / IV-like name assigned a string literal</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-assign/"><code>KEY_ASSIGN</code></a></td><td><span class="badge badge-review">review</span></td><td>name ending in 'key' assigned a long random-looking literal: an encryption key, an API key or a public identifier, so decide which (names that say site / public / publishable key are left out)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-literal/"><code>KEY_LITERAL</code></a></td><td><span class="badge badge-weak">weak</span></td><td>string literal passed where a key or password belongs (createHmac, createCipheriv, jwt.sign / verify, CryptoJS, pbkdf2 / scrypt, AES.new, Fernet, SecretKeySpec, aes.NewCipher, hash_hmac, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/secret-default/"><code>SECRET_DEFAULT</code></a></td><td><span class="badge badge-weak">weak</span></td><td>secret read from the environment or configuration with a literal fallback: process.env.X || '...', os.environ.get('X', '...'), env('X', '...'), ${X:-...} in shell and compose files, Spring ${x:...} (a missing variable silently runs on a public value)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/privkey/"><code>PRIVKEY</code></a></td><td><span class="badge badge-weak">weak</span></td><td>private key header in a tracked file</td></tr>
+</tbody>
+</table></div>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead of MD5, SHA-1, DES, ECB and Math.random</a>: replacements for the common weak choices, in one table</li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/guide/ciphers/"><span>Previous</span>Ciphers</a>
+<a class="next" href="/weak-crypto-scan/guide/randomness/"><span>Next</span>Randomness</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.1/skills/weak-crypto-scan/references/triage.md">source of this page</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/" class="active">Triage guide</a>
+<ul>
+<li><a href="/weak-crypto-scan/guide/hashing/">Hashing</a></li>
+<li><a href="/weak-crypto-scan/guide/password-hashing/">Password hashing and key derivation</a></li>
+<li><a href="/weak-crypto-scan/guide/ciphers/">Ciphers</a></li>
+<li><a href="/weak-crypto-scan/guide/keys-and-secrets/" aria-current="page">Keys and secrets</a></li>
+<li><a href="/weak-crypto-scan/guide/randomness/">Randomness</a></li>
+<li><a href="/weak-crypto-scan/guide/jwt/">JWT</a></li>
+<li><a href="/weak-crypto-scan/guide/signatures/">Signatures and comparisons</a></li>
+<li><a href="/weak-crypto-scan/guide/public-key/">Public-key crypto</a></li>
+<li><a href="/weak-crypto-scan/guide/transport/">Transport</a></li>
+<li><a href="/weak-crypto-scan/guide/other-languages/">Other languages and tools</a></li>
+<li><a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a></li>
+</ul></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

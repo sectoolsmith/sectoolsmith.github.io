@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signatures and comparisons: SHA-1 signatures and == on MACs</title>
+<meta name="description" content="How to judge SHA-1 and MD5 based signature algorithms, signatures compared with ==, and whether the signature is checked at all.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/guide/signatures/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Signatures and comparisons: SHA-1 signatures and == on MACs">
+<meta property="og:description" content="How to judge SHA-1 and MD5 based signature algorithms, signatures compared with ==, and whether the signature is checked at all.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/guide/signatures/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Triage guide","item":"https://sectoolsmith.github.io/weak-crypto-scan/guide/"},{"@type":"ListItem","position":4,"name":"Signatures and comparisons","item":"https://sectoolsmith.github.io/weak-crypto-scan/guide/signatures/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Signatures and comparisons: SHA-1 signatures and == on MACs","description":"How to judge SHA-1 and MD5 based signature algorithms, signatures compared with ==, and whether the signature is checked at all.","url":"https://sectoolsmith.github.io/weak-crypto-scan/guide/signatures/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/guide/signatures/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-guide">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+<li aria-current="page">Signatures and comparisons</li>
+</ol>
+</nav>
+<article class="doc">
+<header class="doc-head">
+<h1>Signatures and comparisons: SHA-1 signatures and == on MACs</h1>
+</header>
+<div class="prose">
+<p class="note">One chapter of the <a href="/weak-crypto-scan/guide/">triage guide</a> that ships with weak-crypto-scan 1.0.1.</p>
+<p><a class="rule-ref" href="/weak-crypto-scan/rules/sig-alg-weak/"><code>SIG_ALG_WEAK</code></a> is <code>weak</code>; <a class="rule-ref" href="/weak-crypto-scan/rules/sig-compare/"><code>SIG_COMPARE</code></a> is <code>review</code>; <a class="rule-ref" href="/weak-crypto-scan/rules/sign/"><code>SIGN</code></a> is <code>inventory</code>; <a class="rule-ref" href="/weak-crypto-scan/rules/timing-good/"><code>TIMING_GOOD</code></a> is <code>good</code>.</p>
+<ul>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/sig-alg-weak/"><code>SIG_ALG_WEAK</code></a></strong>: <code>RSA-SHA1</code>, <code>SHA1withRSA</code>, <code>HMAC-SHA1</code>, XML-DSig <code>rsa-sha1</code>, SAML <code>signatureAlgorithm: 'sha1'</code>, DKIM <code>rsa-sha1</code>. SHA-1 signatures are a finding where the attacker influences the signed content. Very often the peer dictates the algorithm (an identity provider, a payment or logistics API, OAuth 1.0a): report those under "forced by a third party", and check whether the peer already supports SHA-256 so the fix is a configuration change.</li>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/sig-compare/"><code>SIG_COMPARE</code></a></strong>: a signature, MAC or hash compared with <code>==</code>, <code>===</code>, <code>.equals(</code>, <code>strcmp(</code> or <code>bytes.Equal(</code>. Two separate questions:
+<ol>
+<li><em>Is the comparison constant time?</em> If not, it is a timing side channel. Real but hard to exploit over a network; usually Medium or Low. The fix is the language's constant-time compare (listed under <a class="rule-ref" href="/weak-crypto-scan/rules/timing-good/"><code>TIMING_GOOD</code></a>).</li>
+<li><em>Is the signature verified at all, and over the right bytes?</em> While you are there, check that the handler rejects when the header is missing, that it signs the raw request body and not a re-serialised object, and that the key is not a literal. These are worth more than the timing issue. A webhook that skips the check when the signature header is absent is a High, and Critical when a forged call marks an order paid or moves money.</li>
+</ol>
+<ul>
+<li>In PHP, <code>==</code> on hex digests is also subject to type juggling (<code>"0e123" == "0e456"</code> is true). Treat loose comparison of hashes in PHP as a finding in its own right.</li>
+<li>The rule also fires when the result of a hash call is compared directly, as in <code>md5(password) == stored</code>. For passwords the comparison is the smaller problem: see <a href="/weak-crypto-scan/guide/password-hashing/">Password hashing</a>.</li>
+<li>False positives: comparing a hash for de-duplication or caching, comparing <code>sign</code> in a maths or finance sense, <code>signature</code> meaning a UI signature image.</li>
+</ul></li>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/sign/"><code>SIGN</code></a></strong>: <code>createSign</code> / <code>createVerify</code>. Check the digest in the algorithm name and the key size.</li>
+</ul>
+<h2 id="rules-in-this-chapter">Rules in this chapter</h2>
+<div class="table-wrap" role="group" aria-label="Rules in this chapter" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/sign/"><code>SIGN</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>createSign / createVerify / crypto.sign / crypto.verify (check the digest algorithm)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/sig-alg-weak/"><code>SIG_ALG_WEAK</code></a></td><td><span class="badge badge-weak">weak</span></td><td>signature or MAC algorithm built on SHA-1 or MD5, named in a string or identifier (RSA-SHA1, SHA1withRSA, HMAC-SHA1, xmldsig rsa-sha1, signatureAlgorithm: 'sha1')</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/sig-compare/"><code>SIG_COMPARE</code></a></td><td><span class="badge badge-review">review</span></td><td>signature / HMAC / hash compared with ==, ===, .equals(, strcmp( or bytes.Equal( (not constant time; also check the signature is verified at all)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/timing-good/"><code>TIMING_GOOD</code></a></td><td><span class="badge badge-good">good</span></td><td>constant-time comparison in use (timingSafeEqual, hmac.compare_digest, hash_equals, MessageDigest.isEqual, ConstantTimeCompare, secure_compare, FixedTimeEquals)</td></tr>
+</tbody>
+</table></div>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead of MD5, SHA-1, DES, ECB and Math.random</a>: replacements for the common weak choices, in one table</li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/guide/jwt/"><span>Previous</span>JWT</a>
+<a class="next" href="/weak-crypto-scan/guide/public-key/"><span>Next</span>Public-key crypto</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.1/skills/weak-crypto-scan/references/triage.md">source of this page</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/" class="active">Triage guide</a>
+<ul>
+<li><a href="/weak-crypto-scan/guide/hashing/">Hashing</a></li>
+<li><a href="/weak-crypto-scan/guide/password-hashing/">Password hashing and key derivation</a></li>
+<li><a href="/weak-crypto-scan/guide/ciphers/">Ciphers</a></li>
+<li><a href="/weak-crypto-scan/guide/keys-and-secrets/">Keys and secrets</a></li>
+<li><a href="/weak-crypto-scan/guide/randomness/">Randomness</a></li>
+<li><a href="/weak-crypto-scan/guide/jwt/">JWT</a></li>
+<li><a href="/weak-crypto-scan/guide/signatures/" aria-current="page">Signatures and comparisons</a></li>
+<li><a href="/weak-crypto-scan/guide/public-key/">Public-key crypto</a></li>
+<li><a href="/weak-crypto-scan/guide/transport/">Transport</a></li>
+<li><a href="/weak-crypto-scan/guide/other-languages/">Other languages and tools</a></li>
+<li><a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a></li>
+</ul></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

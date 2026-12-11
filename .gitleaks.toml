@@ -1,0 +1,14 @@
+# gitleaks configuration for this repository.
+#
+# What the default rules flag here is made up on purpose, and comes from weak-crypto-scan:
+#   - the sample lines of the scanner's self-test, shown on the rule pages (they all contain EXAMPLE);
+#   - one rule description that lists API names (PasswordEncoder, Rfc2898DeriveBytes), which look like a key to a generic rule.
+# Anything else gitleaks reports in this repository is worth a look.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "self-test sample lines and rule descriptions copied from weak-crypto-scan"
+regexTarget = "line"
+regexes = ['''EXAMPLE''', '''PasswordEncoder, Rfc2898DeriveBytes''']

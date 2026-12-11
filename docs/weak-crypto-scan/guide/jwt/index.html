@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JWT: verification, decode, the none algorithm and expiry</title>
+<meta name="description" content="Four things to check at every JWT verification call, when a decode without verification is an authentication bypass, and how to read none and expiry settings.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/guide/jwt/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="JWT: verification, decode, the none algorithm and expiry">
+<meta property="og:description" content="Four things to check at every JWT verification call, when a decode without verification is an authentication bypass, and how to read none and expiry settings.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/guide/jwt/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Triage guide","item":"https://sectoolsmith.github.io/weak-crypto-scan/guide/"},{"@type":"ListItem","position":4,"name":"JWT","item":"https://sectoolsmith.github.io/weak-crypto-scan/guide/jwt/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"JWT: verification, decode, the none algorithm and expiry","description":"Four things to check at every JWT verification call, when a decode without verification is an authentication bypass, and how to read none and expiry settings.","url":"https://sectoolsmith.github.io/weak-crypto-scan/guide/jwt/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/guide/jwt/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-guide">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+<li aria-current="page">JWT</li>
+</ol>
+</nav>
+<article class="doc">
+<header class="doc-head">
+<h1>JWT: verification, decode, the none algorithm and expiry</h1>
+</header>
+<div class="prose">
+<p class="note">One chapter of the <a href="/weak-crypto-scan/guide/">triage guide</a> that ships with weak-crypto-scan 1.0.1.</p>
+<p><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-none/"><code>JWT_NONE</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/jwt-ignore-exp/"><code>JWT_IGNORE_EXP</code></a> are <code>weak</code>; <a class="rule-ref" href="/weak-crypto-scan/rules/jwt-decode/"><code>JWT_DECODE</code></a> is <code>review</code>; <a class="rule-ref" href="/weak-crypto-scan/rules/jwt-verify/"><code>JWT_VERIFY</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/jwt-sign/"><code>JWT_SIGN</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/jwt-alg/"><code>JWT_ALG</code></a> are <code>inventory</code>.</p>
+<p>For every <a class="rule-ref" href="/weak-crypto-scan/rules/jwt-verify/"><code>JWT_VERIFY</code></a> hit, check four things:</p>
+<ol>
+<li><strong>An algorithm allow-list is passed</strong> (<code>algorithms: ['RS256']</code>). Without it, older library versions accept whatever the token header says, which enables <code>none</code> and RS-to-HS key confusion. Check the library version in the lock file to know which behaviour applies.</li>
+<li><strong>Where the key comes from</strong>: config or a key service, a literal (<a class="rule-ref" href="/weak-crypto-scan/rules/key-literal/"><code>KEY_LITERAL</code></a>), or an env fallback (<a class="rule-ref" href="/weak-crypto-scan/rules/secret-default/"><code>SECRET_DEFAULT</code></a>).</li>
+<li><strong>The result is used.</strong> A <code>verify</code> whose error is swallowed, or whose output is ignored in favour of <code>decode</code>, verifies nothing.</li>
+<li><strong>Claims that matter are checked</strong>: expiry, plus issuer and audience when several services share a key.</li>
+</ol>
+<p><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-decode/"><code>JWT_DECODE</code></a> is a finding when the decoded claims drive a decision: who the user is, what role they have, which tenant they belong to. Trace the token back. If it was verified earlier in the request (middleware, API gateway) the decode is fine; if this decode is the only thing between the request and the decision, it is authentication bypass and Critical.</p>
+<p>What <code>decode</code> means depends on the library. In <code>jsonwebtoken</code> (Node) and java-jwt it skips verification. In PyJWT and firebase/php-jwt it verifies unless told not to (<code>options={"verify_signature": False}</code>, which fires <a class="rule-ref" href="/weak-crypto-scan/rules/jwt-ignore-exp/"><code>JWT_IGNORE_EXP</code></a>). The rule also lists <code>ParseUnverified</code> (Go), <code>ReadJwtToken</code> (.NET) and <code>get_unverified_claims</code> (python-jose). Reading only the header to pick a key by <code>kid</code> before verifying is normal.</p>
+<p><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-none/"><code>JWT_NONE</code></a> also matches unrelated <code>'none'</code> strings in arrays or <code>alg</code>-like fields. Confirm it is a JWT algorithm setting.</p>
+<p><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-ignore-exp/"><code>JWT_IGNORE_EXP</code></a>: <code>ignoreExpiration: true</code>, <code>verify_signature: False</code> and .NET's <code>ValidateLifetime = false</code> or <code>RequireSignedTokens = false</code> are sometimes right (a refresh flow that checks the signature and then applies its own expiry rule) and often not. Read the flow.</p>
+<p><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-sign/"><code>JWT_SIGN</code></a>: check that tokens expire, that the algorithm suits the trust model (a shared HMAC secret across many services means any of them can mint tokens for all), and that nothing sensitive is in the payload, which is only encoded.</p>
+<h2 id="rules-in-this-chapter">Rules in this chapter</h2>
+<div class="table-wrap" role="group" aria-label="Rules in this chapter" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-verify/"><code>JWT_VERIFY</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>JWT verification (is there an algorithms allow-list? where does the secret come from?)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-decode/"><code>JWT_DECODE</code></a></td><td><span class="badge badge-review">review</span></td><td>JWT read without verification: jwt.decode, jwt-decode, ParseUnverified, ReadJwtToken, get_unverified_claims (a finding when the claims drive an auth decision; in PyJWT and php-jwt decode() does verify, so read the arguments)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-sign/"><code>JWT_SIGN</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>JWT signing (check algorithm, expiry, where the secret comes from)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-alg/"><code>JWT_ALG</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>algorithm settings (algorithms: [...], alg: '...')</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-none/"><code>JWT_NONE</code></a></td><td><span class="badge badge-weak">weak</span></td><td>'none' algorithm set or accepted</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-ignore-exp/"><code>JWT_IGNORE_EXP</code></a></td><td><span class="badge badge-weak">weak</span></td><td>expiry or signature checks switched off (ignoreExpiration, verify_signature: False, ValidateLifetime = false, RequireSignedTokens = false)</td></tr>
+</tbody>
+</table></div>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead of MD5, SHA-1, DES, ECB and Math.random</a>: replacements for the common weak choices, in one table</li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/guide/randomness/"><span>Previous</span>Randomness</a>
+<a class="next" href="/weak-crypto-scan/guide/signatures/"><span>Next</span>Signatures and comparisons</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.1/skills/weak-crypto-scan/references/triage.md">source of this page</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/" class="active">Triage guide</a>
+<ul>
+<li><a href="/weak-crypto-scan/guide/hashing/">Hashing</a></li>
+<li><a href="/weak-crypto-scan/guide/password-hashing/">Password hashing and key derivation</a></li>
+<li><a href="/weak-crypto-scan/guide/ciphers/">Ciphers</a></li>
+<li><a href="/weak-crypto-scan/guide/keys-and-secrets/">Keys and secrets</a></li>
+<li><a href="/weak-crypto-scan/guide/randomness/">Randomness</a></li>
+<li><a href="/weak-crypto-scan/guide/jwt/" aria-current="page">JWT</a></li>
+<li><a href="/weak-crypto-scan/guide/signatures/">Signatures and comparisons</a></li>
+<li><a href="/weak-crypto-scan/guide/public-key/">Public-key crypto</a></li>
+<li><a href="/weak-crypto-scan/guide/transport/">Transport</a></li>
+<li><a href="/weak-crypto-scan/guide/other-languages/">Other languages and tools</a></li>
+<li><a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a></li>
+</ul></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

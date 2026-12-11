@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run weak-crypto-scan: options, output file and exit codes</title>
+<meta name="description" content="Run the weak-crypto-scan scanner on one git repository or many: which commit it reads, the summary, the output file, every option and the exit codes.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/usage/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Run weak-crypto-scan: options, output file and exit codes">
+<meta property="og:description" content="Run the weak-crypto-scan scanner on one git repository or many: which commit it reads, the summary, the output file, every option and the exit codes.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/usage/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Use the scanner","item":"https://sectoolsmith.github.io/weak-crypto-scan/usage/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Run weak-crypto-scan: options, output file and exit codes","description":"Run the weak-crypto-scan scanner on one git repository or many: which commit it reads, the summary, the output file, every option and the exit codes.","url":"https://sectoolsmith.github.io/weak-crypto-scan/usage/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/usage/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-doc">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li aria-current="page">Use the scanner</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1>Run weak-crypto-scan: options, output file and exit codes</h1>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#run-a-scan">Run a scan</a></li>
+<li><a href="#which-commit-is-scanned">Which commit is scanned</a></li>
+<li><a href="#read-the-summary-first">Read the summary first</a></li>
+<li><a href="#the-output-file">The output file</a></li>
+<li><a href="#options">Options</a></li>
+<li><a href="#pick-rules-and-paths">Pick rules and paths</a></li>
+<li><a href="#compare-two-scans">Compare two scans</a></li>
+<li><a href="#a-library-of-your-own-that-the-service-depends-on">A library of your own that the service depends on</a></li>
+<li><a href="#secrets-in-the-output">Secrets in the output</a></li>
+<li><a href="#check-the-scanner-itself">Check the scanner itself</a></li>
+<li><a href="#exit-codes">Exit codes</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p class="lead">The scanner is one Python file. It reads code straight from git, prints a summary on the terminal and writes the raw hits to a tab-separated file. It needs git and Python 3.9 or newer.</p>
+<h2 id="run-a-scan">Run a scan</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --out /tmp/weak-crypto-findings.tsv</code></pre>
+<p>The path can be any of these, and several paths can be given in one run:</p>
+<ul>
+<li>a git repository, normal or bare</li>
+<li>a folder that holds many repositories (they are found up to four levels down)</li>
+<li>a folder inside a repository</li>
+<li>a plain folder that is not under git</li>
+</ul>
+<p>Pass the folder that holds the repositories, not each repository in turn: one run gives one summary. Repositories deeper than four levels are not found, and the summary does not name them. A plain folder that sits next to the repositories is skipped, not scanned: pass it as a path of its own.</p>
+<p>Write <code>--out</code> somewhere outside the repositories you scan, so that the result cannot end up in a commit. The folder has to exist: the scanner does not create it, and stops with a Python error, and no summary, if it is missing.</p>
+<h2 id="which-commit-is-scanned">Which commit is scanned</h2>
+<p>By default each repository is scanned at its remote's default branch, as the clone last fetched it. That is the code that ships, and local checkouts are often on another branch, stale or half edited. Nothing is checked out and the working copy is not touched.</p>
+<div class="table-wrap" role="group" aria-label="Table: You want; Option" tabindex="0"><table>
+<thead><tr><th scope="col">You want</th><th scope="col">Option</th></tr></thead>
+<tbody>
+<tr><td>the remote's default branch as last fetched</td><td>nothing: this is the default, <code>--ref auto</code></td></tr>
+<tr><td>another branch, a tag or a commit</td><td><code>--ref origin/staging</code>, <code>--ref v2.3.0</code>, <code>--ref 04badcf</code></td></tr>
+<tr><td>what is checked out</td><td><code>--ref HEAD</code></td></tr>
+<tr><td>the files on disk, uncommitted work included</td><td><code>--worktree</code></td></tr>
+<tr><td>the newest state of the remote</td><td>add <code>--fetch</code></td></tr>
+</tbody>
+</table></div>
+<p><code>--fetch</code> runs <code>git fetch --no-tags origin</code> in each repository first. It updates remote-tracking branches only, not tags, and leaves working copies and local branches alone, but it needs network access and credentials. With git's default settings the fetch also reaches into a submodule whose repository the clone already holds, from the submodule's own remote, when the update moves the commit that submodule is pinned to. To scan a tag that is newer than your clone, run <code>git fetch --tags</code> in that repository first. Without <code>--fetch</code> the scan stays offline, with one exception: in a partial clone (one made with <code>--filter=blob:none</code>, for example), git downloads from the remote the objects the clone does not hold yet, mostly file contents. Scan a partial clone only where that remote can be reached. Without it, when the scan needs an object the clone does not hold, the git engine (the usual default) reports the repository as <code>FAILED</code>, and the built-in engine (<code>--engine python</code>) can stop the whole run with a Python error or leave out a file it could not read, without a note.</p>
+<p>A plain folder has no branch and no commit, so it is scanned as it is on disk.</p>
+<h2 id="read-the-summary-first">Read the summary first</h2>
+<p>The summary tells you whether the scan covered what you think it covered. Check it before the hits, because a quiet repository and an unscanned repository look the same in the hit list.</p>
+<pre data-lang="text" tabindex="0"><code class="language-text">weak-crypto scan 1.0.1   engine=git   rules=56   redaction=on
+targets: 3 scanned, 0 skipped, 0 failed   raw hits: 18   output: /tmp/weak-crypto-findings.tsv
+
+repo           ref          commit     date         hits  note
+billing-api    origin/main  04badcf    2025-03-01     11
+gateway        origin/main  54fc68d    2025-03-01      7
+notifications  origin/main  f4ec3e8    2025-03-01      0  almost no files at this ref: is the code on another branch, or not committed (--worktree)?
+
+rule               kind         hits  repos
+CSPRNG_GOOD        good            1      1
+TLS_OFF            weak            2      2
+SECRET_DEFAULT     weak            1      1
+HARD_KEY           weak            1      1
+TIMING_GOOD        good            2      2
+SIG_COMPARE        review          2      1
+CRYPTO_FN          inventory       1      1
+PY_HASH            weak            2      1
+PY_RANDOM          review          2      1
+GO_CRYPTO          review          4      1
+no hits from 46 rule(s): HASH_MD5, HASH_SHA1, HMAC_WEAK, HASH_OTHER, MD5_LIB, MD5_CALL, HASH_NAME, CRYPTOJS_WEAK,
+  ...
+
+Note: 1 repo(s) were scanned at the ref shown above, which is not the commit checked out there.
+      Use --ref HEAD for the checkout, or --worktree for the files on disk including uncommitted work.
+Raw hits are leads, not findings. Read each one in context before reporting it.</code></pre>
+<p>Three things to look at:</p>
+<ul>
+<li><strong>Targets.</strong> Fix or note every failed or skipped target. A repository that dropped out is not a clean repository.</li>
+<li><strong>The table of repositories.</strong> It names the ref, the commit and the commit date that were read, and a note when something is off.</li>
+<li><strong>The table of rules.</strong> Only rules with hits get a row. The others are named on the <code>no hits from</code> line, which is worth keeping when the scan is used as an inventory.</li>
+</ul>
+<p>The notes and what to do about them:</p>
+<div class="table-wrap" role="group" aria-label="Table: Note; What it means" tabindex="0"><table>
+<thead><tr><th scope="col">Note</th><th scope="col">What it means</th></tr></thead>
+<tbody>
+<tr><td><code>almost no files at this ref</code></td><td>The code is not at the commit that was scanned. Often the default branch is empty and the code lives on another one. Find it with <code>git branch -r --sort=-committerdate</code> and scan again with <code>--ref</code>, or with <code>--worktree</code> if the files were never committed. The repository is not covered until then.</td></tr>
+<tr><td><code>not a git repository: these are the files on disk</code></td><td>The target is a plain folder. There is no commit to cite, and nothing says whether this is the code that ships.</td></tr>
+<tr><td><code>SKIPPED: not a git repository: pass this folder by itself to scan its files</code></td><td>A folder next to the repositories that is not one. Nothing in it was scanned. Pass it as a path of its own if it holds code.</td></tr>
+<tr><td><code>last fetch N days ago</code>, <code>cloned N days ago and never fetched</code></td><td>The result describes the code as it was then. Scan again with <code>--fetch</code>.</td></tr>
+<tr><td><code>fetch failed, scanned what was already here</code></td><td><code>--fetch</code> did not complete, so the result may describe older code: compare the commit in the summary with the remote's. The note also appears when only a submodule's remote failed, and the repository itself is then up to date.</td></tr>
+<tr><td><code>no rules for: Rust (12 files)</code></td><td>That part of the repository was not covered.</td></tr>
+<tr><td><code>default branch of the remote not known here, scanned the checkout</code></td><td>The clone does not record which branch the remote treats as default. Name the branch with <code>--ref</code>.</td></tr>
+<tr><td><code>N submodule(s) not scanned</code></td><td>A submodule is a repository of its own. Scan its folder as well if the code is yours.</td></tr>
+<tr><td><code>N repo(s) nested below this folder not scanned</code></td><td>The path is part of a larger repository and has other repositories inside it. Pass those as paths of their own.</td></tr>
+<tr><td><code>git grep gave up on a very long line</code></td><td>Handled for you by the slower built-in engine. Nothing to do.</td></tr>
+</tbody>
+</table></div>
+<h2 id="the-output-file">The output file</h2>
+<p>The file is tab-separated, with a header row and then one row for each hit, in these columns:</p>
+<div class="table-wrap" role="group" aria-label="Table: Column; Content" tabindex="0"><table>
+<thead><tr><th scope="col">Column</th><th scope="col">Content</th></tr></thead>
+<tbody>
+<tr><td><code>repo</code></td><td>the repository, by folder name</td></tr>
+<tr><td><code>rule</code></td><td>the <a href="/weak-crypto-scan/rules/">rule</a> that matched</td></tr>
+<tr><td><code>kind</code></td><td><code>weak</code>, <code>review</code>, <code>inventory</code> or <code>good</code></td></tr>
+<tr><td><code>path</code></td><td>the file, relative to the repository</td></tr>
+<tr><td><code>line</code></td><td>the line number</td></tr>
+<tr><td><code>text</code></td><td>the matching line, with secret-looking values masked</td></tr>
+</tbody>
+</table></div>
+<p>One line of code can match several rules, and then it has one row for each.</p>
+<p>Count before you read:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">tail -n +2 /tmp/weak-crypto-findings.tsv | cut -f2,3 | sort | uniq -c | sort -rn</code></pre>
+<p>A hit is a lead, not a finding. Most are harmless once someone has read the code around them, and the <a href="/weak-crypto-scan/guide/">triage guide</a> says how to decide. The kind sets the order of work:</p>
+<div class="table-wrap" role="group" aria-label="Table: Kind; Meaning; What to do" tabindex="0"><table>
+<thead><tr><th scope="col">Kind</th><th scope="col">Meaning</th><th scope="col">What to do</th></tr></thead>
+<tbody>
+<tr><td><code>weak</code></td><td>usually a real problem, or needs a stated reason</td><td>read every hit</td></tr>
+<tr><td><code>review</code></td><td>depends on what the value is used for</td><td>filter, then read what could matter</td></tr>
+<tr><td><code>inventory</code></td><td>neutral: shows where crypto happens</td><td>use it to find the code worth reading end to end</td></tr>
+<tr><td><code>good</code></td><td>the safe primitive is already in use</td><td>context: the team knows the right tool</td></tr>
+</tbody>
+</table></div>
+<h2 id="options">Options</h2>
+<div class="table-wrap" role="group" aria-label="Table: Option; What it does" tabindex="0"><table>
+<thead><tr><th scope="col">Option</th><th scope="col">What it does</th></tr></thead>
+<tbody>
+<tr><td><code>--out FILE</code></td><td>where the hits go, in a folder that exists. <code>-</code> is standard output. The default is <code>weak-crypto-findings.tsv</code> in the current folder</td></tr>
+<tr><td><code>--ref REF</code></td><td>scan a branch, tag or commit in every repository. <code>--ref HEAD</code> is what is checked out</td></tr>
+<tr><td><code>--worktree</code></td><td>scan the files on disk, tracked and untracked, minus what git ignores</td></tr>
+<tr><td><code>--fetch</code></td><td>run <code>git fetch --no-tags origin</code> in each repository first. Tags are not fetched</td></tr>
+<tr><td><code>--only 'api-*'</code>, <code>--skip '*-docs'</code></td><td>pick repositories by name inside a folder of repositories</td></tr>
+<tr><td><code>--rules 'JWT_*,TLS_OFF'</code>, <code>--skip-rules '*_GOOD'</code></td><td>pick rules by name</td></tr>
+<tr><td><code>--exclude '**/fixtures/**'</code></td><td>leave more paths out, in git's glob syntax. Can be repeated</td></tr>
+<tr><td><code>--no-default-excludes</code></td><td>also scan the paths that are left out by default</td></tr>
+<tr><td><code>--no-redact</code></td><td>write matching lines as they are, secrets included</td></tr>
+<tr><td><code>--engine git</code>, <code>--engine python</code></td><td>which regex engine runs the rules. The default picks git when it supports <code>-P</code></td></tr>
+<tr><td><code>--jobs 8</code>, <code>--timeout 900</code></td><td>repositories scanned in parallel (default 4), and the time limit for each in seconds (default 600)</td></tr>
+<tr><td><code>--diff OLD.tsv NEW.tsv</code></td><td>no scan: compare two output files</td></tr>
+<tr><td><code>--mask FILE</code></td><td>no scan: print a file with secret-looking values masked</td></tr>
+<tr><td><code>--list-rules</code>, <code>--list-excludes</code></td><td>print the rule pack, or the paths left out by default</td></tr>
+<tr><td><code>--self-test</code>, <code>--version</code></td><td>check every rule on this machine, or print the version</td></tr>
+</tbody>
+</table></div>
+<p><code>--only</code>, <code>--skip</code>, <code>--rules</code> and <code>--skip-rules</code> take shell-style patterns, several separated by commas, and can be repeated.</p>
+<h2 id="pick-rules-and-paths">Pick rules and paths</h2>
+<p>To look at one subject, run only its rules:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules 'JWT_*,TLS_OFF' --out /tmp/jwt-tls.tsv</code></pre>
+<p><code>--list-rules</code> prints every rule with its kind and meaning. The same list, with a page for each rule, is under <a href="/weak-crypto-scan/rules/">Rules</a>.</p>
+<p>Some paths are left out by default, because hits in them are almost never yours to fix: third-party code, lock files, minified and generated files, documentation and markup. These are the 44 patterns:</p>
+<p class="code-list"><code>**/node_modules/**</code> <code>**/package-lock.json</code> <code>**/yarn.lock</code> <code>**/pnpm-lock.yaml</code> <code>**/*.min.js</code> <code>**/*.map</code> <code>**/dist/**</code> <code>**/coverage/**</code> <code>**/*.svg</code> <code>**/*.csv</code> <code>**/*.tsv</code> <code>**/*.ipynb</code> <code>**/*.lock</code> <code>**/*.md</code> <code>**/*.html</code> <code>**/*.htm</code> <code>**/*.snap</code> <code>**/*.po</code> <code>**/*.pot</code> <code>**/static/lib/**</code> <code>**/static/src/lib/**</code> <code>**/vendor/**</code> <code>**/bower_components/**</code> <code>**/*.bundle.js</code> <code>**/*.css</code> <code>**/*.scss</code> <code>**/*.geojson</code> <code>**/swagger*.json</code> <code>**/postman*/**</code> <code>**/*.postman_collection.json</code> <code>**/apidoc/**</code> <code>**/apidocs/**</code> <code>**/i18n/**</code> <code>**/locales/**</code> <code>**/Pods/**</code> <code>**/Carthage/**</code> <code>**/site-packages/**</code> <code>**/.venv/**</code> <code>**/venv/**</code> <code>**/__pycache__/**</code> <code>**/third_party/**</code> <code>**/third-party/**</code> <code>**/*.bundle</code> <code>**/*.jsbundle</code></p>
+<p><code>--exclude</code> adds to this list and <code>--no-default-excludes</code> drops it. Inside a git repository, files that git ignores are never scanned, whatever options you pass. That is the usual state of an installed <code>node_modules</code> folder.</p>
+<p>There is no comment that accepts one line. To drop a group of harmless hits, leave the path out with <code>--exclude</code> or the rule out with <code>--skip-rules</code>.</p>
+<h2 id="compare-two-scans">Compare two scans</h2>
+<p><code>--diff</code> prints the hits that are in one output file and not in the other: <code>-</code> rows are only in the first file, <code>+</code> rows only in the second.</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/shop-api --ref origin/main --out /tmp/main.tsv
+python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/shop-api --ref origin/release --out /tmp/release.tsv
+python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py --diff /tmp/main.tsv /tmp/release.tsv</code></pre>
+<p>A line on standard error counts both sides. Each row on standard output starts with <code>-</code> or <code>+</code>, followed by the six columns of the output file. The same code on a different line of the same file counts as the same hit, so moving a function within a file does not show up as a change. Moving it to another file does, and so does renaming the file. When the second scan has more copies of the same line in the same file than the first, there is one <code>+</code> row, with the line number of the first copy.</p>
+<p>Two uses: a branch that holds fixes that have not shipped yet, and a pull request, which can be <a href="/weak-crypto-scan/ci/">checked for the hits it adds</a>.</p>
+<h2 id="a-library-of-your-own-that-the-service-depends-on">A library of your own that the service depends on</h2>
+<p>The code that hashes a service's passwords and signs its tokens often sits in a library that the same team maintains, and that the service pulls in as a dependency. A scan of the service does not read it, because dependency folders are left out. A scan of a folder that holds both repositories reads the library at its default branch, which is often not the commit the service runs. That commit is in the service's lock file, so scan the library there:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">grep 'resolved.*platform-auth' ~/work/bookings-api/package-lock.json
+python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py --ref a2a2bff ~/work/platform-auth --out /tmp/platform-auth-hits.tsv</code></pre>
+<p>The <code>grep</code> shows the line that pins the library, which ends in the commit, here one that starts with <code>a2a2bff</code>. A tag works for <code>--ref</code> too.</p>
+<ul>
+<li>Give the library a run of its own. <code>--ref</code> applies to every path on the command line, and a repository that does not have that commit is skipped.</li>
+<li>When services pin different commits, scan each one. <code>--diff</code> compares two of the scans.</li>
+<li>If nothing pins the library, or your build does not use the lock file, scan the branch the build pulls from.</li>
+<li>Without a clone of the library, copy the installed package (for example <code>node_modules/@scope/name</code>) to a scratch folder and scan the copy, because inside a git repository the scanner leaves out whatever git ignores.</li>
+</ul>
+<h2 id="secrets-in-the-output">Secrets in the output</h2>
+<p>A scan for hardcoded keys finds lines that contain keys. The scanner masks values that look like secrets (<code>&lt;redacted:N&gt;</code>, where N is the length) before it writes them, so that they do not end up in a results file or in an AI agent's context. Masking is pattern-based and best effort:</p>
+<ul>
+<li>Treat the output file as sensitive anyway, and write it outside your repositories.</li>
+<li>A secret that was committed stays in git history after the line is deleted. Rotate it, then remove it.</li>
+<li>This scanner reads one commit, not history. A history scanner such as gitleaks or TruffleHog covers that.</li>
+</ul>
+<p>The same problem comes back when someone, or an agent, opens a flagged file to read the code around a hit: the file holds the key. <code>--mask</code> is for that. It prints the file with line numbers, with its secret-looking values masked and everything else as it is:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py --mask src/config.js
+git show origin/main:src/config.js | python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py --mask</code></pre>
+<pre data-lang="text" tabindex="0"><code class="language-text">9 line(s), 2 masked. Masking is best effort: a secret that does not look like one is still shown.
+     1  'use strict';
+     2
+     3  // If the variable is not set, the service starts anyway, with a key that anyone can read here.
+     4  const VAULT_KEY = process.env.VAULT_KEY || '&lt;redacted:17&gt;';
+     5
+     6  // A signing secret in the source code: everyone who can read the repository has it.
+     7  const SESSION_SECRET = '&lt;redacted:22&gt;';
+     8
+     9  module.exports = { VAULT_KEY, SESSION_SECRET };</code></pre>
+<p><code>--mask</code> hides more than the scan output does, and it still has gaps: a value that does not look random is shown as it is when its line names nothing secret (<code>const DEFAULT = "letmein-please"</code>), or when it is a bare <code>value:</code> line that does not follow a secret-looking <code>name:</code> line.</p>
+<p><code>--no-redact</code> switches masking off for a scan. Use it only when you must see a value to judge a hit, and keep that output file private.</p>
+<p>If you find a secret shape that the masking misses, please <a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">open an issue</a> with a made-up value of the same shape. Never paste a real one.</p>
+<h2 id="check-the-scanner-itself">Check the scanner itself</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py --self-test</code></pre>
+<p>The self-test runs every rule against built-in sample lines, 299 in this release, with each of the two regex engines. The engines are <code>git grep -P</code>, which is fast, and Python's <code>re</code> module, which is slower. They give the same rows, so there is no reason to run both. If results look odd on a machine, the self-test is the first thing to run.</p>
+<h2 id="exit-codes">Exit codes</h2>
+<div class="table-wrap" role="group" aria-label="Table: Code; Meaning" tabindex="0"><table>
+<thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>the scan completed, with or without hits</td></tr>
+<tr><td>1</td><td>a target failed, nothing could be scanned, or an option was wrong, such as a rule pattern that matches no rule</td></tr>
+<tr><td>2</td><td>the command line could not be read, such as an unknown option</td></tr>
+</tbody>
+</table></div>
+<p>Hits do not change the exit code. To act on hits in a build, compare two scans as on the page <a href="/weak-crypto-scan/ci/">Check pull requests</a>.</p>
+</div>
+</article>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/pages/weak-crypto-scan/usage.md">source of this page</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/" aria-current="page">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

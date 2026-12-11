@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Other languages: Python, PHP, Java, C#, Go, Ruby, Swift, SQL</title>
+<meta name="description" content="How to read the catch-all rules for Python, PHP, Java, Kotlin, C#, Go, Ruby, Swift, Objective-C, openssl command lines and SQL crypto functions.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/guide/other-languages/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Other languages: Python, PHP, Java, C#, Go, Ruby, Swift, SQL">
+<meta property="og:description" content="How to read the catch-all rules for Python, PHP, Java, Kotlin, C#, Go, Ruby, Swift, Objective-C, openssl command lines and SQL crypto functions.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/guide/other-languages/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Triage guide","item":"https://sectoolsmith.github.io/weak-crypto-scan/guide/"},{"@type":"ListItem","position":4,"name":"Other languages and tools","item":"https://sectoolsmith.github.io/weak-crypto-scan/guide/other-languages/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Other languages: Python, PHP, Java, C#, Go, Ruby, Swift, SQL","description":"How to read the catch-all rules for Python, PHP, Java, Kotlin, C#, Go, Ruby, Swift, Objective-C, openssl command lines and SQL crypto functions.","url":"https://sectoolsmith.github.io/weak-crypto-scan/guide/other-languages/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/guide/other-languages/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-guide">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+<li aria-current="page">Other languages and tools</li>
+</ol>
+</nav>
+<article class="doc">
+<header class="doc-head">
+<h1>Other languages: Python, PHP, Java, C#, Go, Ruby, Swift, SQL</h1>
+</header>
+<div class="prose">
+<p class="note">One chapter of the <a href="/weak-crypto-scan/guide/">triage guide</a> that ships with weak-crypto-scan 1.0.1.</p>
+<p>One catch-all rule per ecosystem. They mix weak and neutral patterns, so read each hit against the matching chapter of this guide.</p>
+<ul>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/py-crypto/"><code>PY_CRYPTO</code></a></strong> (<code>inventory</code>): imports of crypto libraries. <code>from Crypto</code> may be PyCrypto (unmaintained, known vulnerabilities) or PyCryptodome (maintained); the requirements file says which. <code>Fernet</code> is a sound high-level choice.</li>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/php-crypto/"><code>PHP_CRYPTO</code></a></strong> (<code>review</code>): <code>mcrypt_*</code> was removed from PHP and is a finding wherever it still runs. <code>crypt()</code> without a modern salt prefix, <code>mt_rand</code> / <code>uniqid</code> / <code>str_shuffle</code> for secrets, and <code>hash('md5' | 'sha1', ...)</code> follow the <a href="/weak-crypto-scan/guide/hashing/">hashing</a> and <a href="/weak-crypto-scan/guide/randomness/">randomness</a> chapters. <code>password_hash</code> is the right tool; check the algorithm and cost. <code>openssl_encrypt</code> follows the <a href="/weak-crypto-scan/guide/ciphers/">cipher</a> chapter; note that with a short key PHP pads it with zero bytes silently.</li>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/java-dotnet-crypto/"><code>JAVA_DOTNET_CRYPTO</code></a></strong> (<code>review</code>): <code>MessageDigest.getInstance("SHA")</code> is SHA-1 under its old name. <code>Cipher.getInstance("AES")</code> with no mode means ECB with the default provider. <code>java.util.Random</code>, <code>ThreadLocalRandom</code>, <code>RandomStringUtils</code> and <code>System.Random</code> are not CSPRNGs. Trust-all <code>X509TrustManager</code>s, a <code>hostnameVerifier</code> that returns true and <code>ServerCertificateValidationCallback</code> returning true are <a class="rule-ref" href="/weak-crypto-scan/rules/tls-off/"><code>TLS_OFF</code></a> in other words. In ASP.NET, <code>&lt;machineKey validation="SHA1" decryption="3DES"&gt;</code> sets the algorithms that protect view state and forms tickets. <code>X509TrustManager</code> also appears in correct code that pins or loads a custom CA, so read the implementation. The <code>new Random(</code> pattern also matches JavaScript PRNG libraries; treat those under <a href="/weak-crypto-scan/guide/randomness/">randomness</a>.</li>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/go-crypto/"><code>GO_CRYPTO</code></a></strong> (<code>review</code>): importing <code>crypto/md5</code> or <code>crypto/sha1</code> is a lead, not a verdict. <code>math/rand</code> for secrets is a finding; for jitter it is not. <code>InsecureSkipVerify</code> is under <a class="rule-ref" href="/weak-crypto-scan/rules/tls-off/"><code>TLS_OFF</code></a>.</li>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/ruby-crypto/"><code>RUBY_CRYPTO</code></a></strong> (<code>review</code>): <code>Digest::MD5</code> / <code>SHA1</code>, legacy <code>OpenSSL::Cipher</code> names, <code>VERIFY_NONE</code>, <code>Random.rand</code>.</li>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/apple-crypto/"><code>APPLE_CRYPTO</code></a></strong> (<code>review</code>): CommonCrypto MD5 / SHA1 / DES / RC4 / ECB, CryptoKit's <code>Insecure.*</code> (named that way on purpose), <code>NSAllowsArbitraryLoads</code> (read the value on the next line of the plist and whether it is scoped to a domain), and manual server-trust handling that accepts any certificate.</li>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/openssl-cli/"><code>OPENSSL_CLI</code></a></strong> (<code>review</code>): <code>openssl</code> on a command line in scripts, Dockerfiles and CI files. <code>-md5</code> or <code>-sha1</code> on <code>req</code>, <code>x509</code>, <code>ca</code> or <code>dgst</code> means a legacy digest in a certificate or a signature; a fingerprint printed with <code>-sha1</code> is harmless. <code>openssl enc</code> and the cipher sub-commands derive the key from a password (<code>-k</code>, <code>-pass</code>) with a single hash round unless <code>-pbkdf2</code> or <code>-iter</code> is given. When the command takes <code>-K</code> and <code>-iv</code> from secret variables it is using a key, not a password, and that concern does not apply. Check where the password or key comes from.</li>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/sql-crypto/"><code>SQL_CRYPTO</code></a></strong> (<code>review</code>): crypto done inside the database. MySQL's <code>AES_ENCRYPT</code> / <code>AES_DECRYPT</code> use ECB unless <code>block_encryption_mode</code> is changed, and the key is often a literal in the query or in application config. <code>DES_ENCRYPT</code> and <code>OLD_PASSWORD</code> are legacy. pgcrypto's <code>gen_salt('md5')</code> and <code>gen_salt('des')</code> are weak password hashes, while <code>gen_salt('bf', cost)</code> is bcrypt and fine. Also ask whether the key travels in the query text, because query text ends up in logs.</li>
+</ul>
+<p>Languages the pack has no rules for are named in the scan summary. For those, search by hand for the algorithm names in the rule chapters and in <a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a> and say in the report that coverage was manual.</p>
+<h2 id="rules-in-this-chapter">Rules in this chapter</h2>
+<div class="table-wrap" role="group" aria-label="Rules in this chapter" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/py-crypto/"><code>PY_CRYPTO</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>Python crypto imports and primitives (PyCrypto / PyCryptodome, cryptography, jwt / jose, passlib, Fernet, DES / ARC4 / Blowfish, cipher modes)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/php-crypto/"><code>PHP_CRYPTO</code></a></td><td><span class="badge badge-review">review</span></td><td>PHP mcrypt_*, openssl_encrypt / decrypt, password_hash, crypt, mt_rand, uniqid, str_shuffle, crc32, hash('md5' / 'sha1', ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/java-dotnet-crypto/"><code>JAVA_DOTNET_CRYPTO</code></a></td><td><span class="badge badge-review">review</span></td><td>Java / Kotlin / C#: MD5 or SHA-1 digests, DES / RC4 / ECB / default-mode ciphers, java.util.Random / ThreadLocalRandom / RandomStringUtils / System.Random, trust-all TLS and custom hostname verifiers, old protocol versions, ASP.NET machineKey algorithms (new Random( also matches JavaScript PRNG libraries)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/go-crypto/"><code>GO_CRYPTO</code></a></td><td><span class="badge badge-review">review</span></td><td>Go: crypto/md5, crypto/sha1, crypto/des, crypto/rc4, math/rand, TLS 1.0 / 1.1</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/ruby-crypto/"><code>RUBY_CRYPTO</code></a></td><td><span class="badge badge-review">review</span></td><td>Ruby (and Perl Digest::*): Digest::MD5 / SHA1, DES / RC4 / Blowfish / ECB ciphers, VERIFY_NONE</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/apple-crypto/"><code>APPLE_CRYPTO</code></a></td><td><span class="badge badge-review">review</span></td><td>Swift / Objective-C: CommonCrypto MD5 / SHA1 / DES / RC4 / ECB, CryptoKit Insecure.*, App Transport Security switched off, manual server-trust handling</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/openssl-cli/"><code>OPENSSL_CLI</code></a></td><td><span class="badge badge-review">review</span></td><td>openssl command line with a legacy digest or cipher (-md5, -sha1, -des, des3, rc4, ...) or password-based 'enc' (weak key derivation unless -pbkdf2 / -iter is given)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/sql-crypto/"><code>SQL_CRYPTO</code></a></td><td><span class="badge badge-review">review</span></td><td>SQL crypto functions: MySQL AES_ENCRYPT / AES_DECRYPT (ECB unless block_encryption_mode says otherwise, key often a literal), DES_ENCRYPT, OLD_PASSWORD, pgcrypto gen_salt('md5' / 'des'), Oracle DBMS_OBFUSCATION_TOOLKIT and legacy DBMS_CRYPTO modes</td></tr>
+</tbody>
+</table></div>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead of MD5, SHA-1, DES, ECB and Math.random</a>: replacements for the common weak choices, in one table</li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate MD5 or SHA-1 password hashes to Argon2id or bcrypt</a>: how to move stored password hashes without a mass reset</li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/guide/transport/"><span>Previous</span>Transport</a>
+<a class="next" href="/weak-crypto-scan/guide/what-to-use-instead/"><span>Next</span>What to use instead</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.1/skills/weak-crypto-scan/references/triage.md">source of this page</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/" class="active">Triage guide</a>
+<ul>
+<li><a href="/weak-crypto-scan/guide/hashing/">Hashing</a></li>
+<li><a href="/weak-crypto-scan/guide/password-hashing/">Password hashing and key derivation</a></li>
+<li><a href="/weak-crypto-scan/guide/ciphers/">Ciphers</a></li>
+<li><a href="/weak-crypto-scan/guide/keys-and-secrets/">Keys and secrets</a></li>
+<li><a href="/weak-crypto-scan/guide/randomness/">Randomness</a></li>
+<li><a href="/weak-crypto-scan/guide/jwt/">JWT</a></li>
+<li><a href="/weak-crypto-scan/guide/signatures/">Signatures and comparisons</a></li>
+<li><a href="/weak-crypto-scan/guide/public-key/">Public-key crypto</a></li>
+<li><a href="/weak-crypto-scan/guide/transport/">Transport</a></li>
+<li><a href="/weak-crypto-scan/guide/other-languages/" aria-current="page">Other languages and tools</a></li>
+<li><a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a></li>
+</ul></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

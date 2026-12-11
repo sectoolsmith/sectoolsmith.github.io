@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardcoded API key in source code: secret or public? | weak-crypto-scan</title>
+<meta name="description" content="An API key or other key constant written in source code: how to tell an encryption key, a secret API key and a public key apart, and what to do with each.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/key-assign/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Hardcoded API key in source code: secret or public?">
+<meta property="og:description" content="An API key or other key constant written in source code: how to tell an encryption key, a secret API key and a public key apart, and what to do with each.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/key-assign/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"KEY_ASSIGN","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/key-assign/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Hardcoded API key in source code: secret or public?","description":"An API key or other key constant written in source code: how to tell an encryption key, a secret API key and a public key apart, and what to do with each.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/key-assign/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/key-assign/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">KEY_ASSIGN</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">KEY_ASSIGN</span><span class="visually-hidden">: </span>Hardcoded API key in source code: secret or public?</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-review">review</span> depends on what the value is used for</dd></div>
+<div><dt>What a hit means</dt><dd>name ending in 'key' assigned a long random-looking literal: an encryption key, an API key or a public identifier, so decide which (names that say site / public / publishable key are left out)</dd></div>
+<div><dt>Languages</dt><dd>Any</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/keys-and-secrets/">Keys and secrets</a></dd></div>
+<div><dt>Weakness</dt><dd><a href="https://cwe.mitre.org/data/definitions/798.html">CWE-798</a>: Use of Hard-coded Credentials</dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#when-a-hit-is-a-finding">When a hit is a finding</a></li>
+<li><a href="#when-it-is-harmless">When it is harmless</a></li>
+<li><a href="#what-to-do-instead">What to do instead</a></li>
+<li><a href="#what-the-rule-cannot-see">What the rule cannot see</a></li>
+<li><a href="#what-the-rule-matches">What the rule matches</a></li>
+<li><a href="#run-this-rule-alone">Run this rule alone</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>KEY_ASSIGN</code> finds a hardcoded API key or other key constant. It fires when a name ending in <code>key</code>, such as <code>KEY</code>, <code>apiKey</code>, <code>api_key</code> or <code>client_key</code>, is assigned a quoted value of 16 characters or more that contains at least three digits. Names that <a class="rule-ref" href="/weak-crypto-scan/rules/hard-key/"><code>HARD_KEY</code></a> covers (<code>encryptionKey</code>, <code>secretKey</code>, <code>signingKey</code> and the like) are left out, as are names that say the key is public: <code>siteKey</code>, <code>publicKey</code>, <code>publishableKey</code>.</p>
+<p>The kind is <code>review</code>: three different things land here, and the question for each hit is which one it is. The name and the vendor's documentation usually tell them apart. The scanner masks the value in its output, and <code>--mask</code> prints a whole file the same way, for reading the code around a hit.</p>
+<h2 id="when-a-hit-is-a-finding">When a hit is a finding</h2>
+<ul>
+<li><strong>An encryption or signing key in a constant</strong> (<code>const KEY = '...'</code>). This is a finding, the same as <a class="rule-ref" href="/weak-crypto-scan/rules/hard-key/"><code>HARD_KEY</code></a>.</li>
+<li><strong>A secret API key for an outside service</strong>: payments, messaging, a partner API. A finding in server code, and worse in code that ships to a browser or a mobile app, where anyone can extract it.</li>
+</ul>
+<p>Whether a committed key is live sets the severity. If you cannot tell, report it as committed, unconfirmed whether live, rate it for the live case, and name who can confirm.</p>
+<h2 id="when-it-is-harmless">When it is harmless</h2>
+<ul>
+<li><strong>A key that is public by design</strong>: map tiles, analytics, client-side SDK identifiers. Not a finding, though it is worth a line if the provider lets you restrict the key by domain or app and nobody has.</li>
+<li><strong>A value that is not a key at all</strong>, such as a storage or cache key name that happens to contain digits.</li>
+<li>Tests, fixtures and examples that do not ship.</li>
+</ul>
+<h2 id="what-to-do-instead">What to do instead</h2>
+<p>For a secret key, rotate it at the provider, then load it from the environment or a secret manager. Deleting the line alone leaves the key in git history. Fail at startup when it is missing:</p>
+<pre data-lang="js" tabindex="0"><code class="language-js">const apiKey = process.env.PARTNER_API_KEY;
+if (!apiKey) throw new Error('PARTNER_API_KEY is not set');</code></pre>
+<p>A secret key cannot be made safe in a browser or a mobile app. Move the calls that need it to a server.</p>
+<h2 id="what-the-rule-cannot-see">What the rule cannot see</h2>
+<ul>
+<li>Values with fewer than three digits, however random they look.</li>
+<li>Values that contain a dot or other punctuation outside <code>+ / = _ -</code>, such as an API key in the form of a JWT (<code>eyJ...</code>).</li>
+<li>Names that do not end in <code>key</code>, such as <code>apiKeyId</code> or <code>apiSecret</code> (the second one is <a class="rule-ref" href="/weak-crypto-scan/rules/hard-key/"><code>HARD_KEY</code></a>'s).</li>
+<li>Unquoted values in YAML and <code>.env</code> files, and values inside XML elements, such as an Android string resource named <code>maps_api_key</code>.</li>
+</ul>
+<h2 id="what-the-rule-matches">What the rule matches</h2>
+<p>These lines come from the scanner's self-test, which runs on every release with both regex engines. The rule has to match each line in the first block and leave each line in the second block alone.</p>
+<p class="sample-label">Matched</p>
+<pre class="samples" tabindex="0"><code>const KEY = 'EXAMPLE-k3y-c0nst-4b9d2e7a'
+apiKey := "EXAMPLE1keyassign2go3value"
+'api_key' =&gt; 'EXAMPLE4php5key6assign789',
+"client_key": "EXAMPLE0json1key2assign3",
+const key = Buffer.from('EXAMPLE0buffer1from2key3value', 'hex')
+var key = Encoding.UTF8.GetBytes("EXAMPLE1csharp2getbytes3key");</code></pre>
+<p class="sample-label">Left alone</p>
+<pre class="samples" tabindex="0"><code>const cacheKey = 'user-profile-settings'
+siteKey: '6LcEXAMPLEEXAMPLE0123456789abcdef'
+const encryptionKey = 'EXAMPLE-0123456789-abcdef'
+&lt;li :key="item.id + '-' + index"&gt;</code></pre>
+<details>
+<summary>The pattern</summary>
+<pre class="regex" tabindex="0"><code>(?i)key(?&lt;!sitekey)(?&lt;!site_key)(?&lt;!publickey)(?&lt;!public_key)(?&lt;!publishablekey)(?&lt;!publishable_key)(?&lt;!privatekey)(?&lt;!private_key)(?&lt;!encryptionkey)(?&lt;!encryption_key)(?&lt;!enckey)(?&lt;!enc_key)(?&lt;!aeskey)(?&lt;!aes_key)(?&lt;!cipherkey)(?&lt;!cipher_key)(?&lt;!cryptokey)(?&lt;!crypto_key)(?&lt;!hmackey)(?&lt;!hmac_key)(?&lt;!signingkey)(?&lt;!signing_key)(?&lt;!signkey)(?&lt;!sign_key)(?&lt;!jwtkey)(?&lt;!jwt_key)(?&lt;!secretkey)(?&lt;!secret_key)&lt;Q&gt;?\s*(:=|=&gt;|[:=])\s*(\[\]byte\(\s*|Buffer\.from\(\s*|[\w.]*GetBytes\(\s*|b)?&lt;Q&gt;(?=(?:[^'\"`\d]{0,64}\d){3})[A-Za-z0-9+/=_\-]{16,}&lt;Q&gt;</code></pre>
+<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+</details>
+<h2 id="run-this-rule-alone">Run this rule alone</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules KEY_ASSIGN --out /tmp/key-assign-hits.tsv</code></pre>
+<p>Or pick its rows out of a scan you already have. The rule name is the second column of the output file:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "KEY_ASSIGN"' /tmp/weak-crypto-findings.tsv</code></pre>
+<p>All options are on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hard-key/"><code>HARD_KEY</code></a></td><td><span class="badge badge-weak">weak</span></td><td>secret / key / salt / IV-like name assigned a string literal</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-literal/"><code>KEY_LITERAL</code></a></td><td><span class="badge badge-weak">weak</span></td><td>string literal passed where a key or password belongs (createHmac, createCipheriv, jwt.sign / verify, CryptoJS, pbkdf2 / scrypt, AES.new, Fernet, SecretKeySpec, aes.NewCipher, hash_hmac, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/secret-default/"><code>SECRET_DEFAULT</code></a></td><td><span class="badge badge-weak">weak</span></td><td>secret read from the environment or configuration with a literal fallback: process.env.X || '...', os.environ.get('X', '...'), env('X', '...'), ${X:-...} in shell and compose files, Spring ${x:...} (a missing variable silently runs on a public value)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/privkey/"><code>PRIVKEY</code></a></td><td><span class="badge badge-weak">weak</span></td><td>private key header in a tracked file</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/keys-and-secrets/">Keys and secrets</a> in the triage guide. Replacements for the common weak choices are in one table: <a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html">OWASP Secrets Management Cheat Sheet</a></li>
+<li><a href="https://cwe.mitre.org/data/definitions/798.html">CWE-798: Use of Hard-coded Credentials</a></li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/hard-key/"><span>Previous</span>HARD_KEY</a>
+<a class="next" href="/weak-crypto-scan/rules/timing-good/"><span>Next</span>TIMING_GOOD</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/KEY_ASSIGN.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

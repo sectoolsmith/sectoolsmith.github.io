@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>weak-crypto-scan vs Semgrep, CodeQL, Bandit and gitleaks</title>
+<meta name="description" content="Semgrep, CodeQL, Bandit and gitleaks compared with weak-crypto-scan for weak cryptography: what each reads, how it works, its licence and when to use which.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/compare/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="weak-crypto-scan vs Semgrep, CodeQL, Bandit and gitleaks">
+<meta property="og:description" content="Semgrep, CodeQL, Bandit and gitleaks compared with weak-crypto-scan for weak cryptography: what each reads, how it works, its licence and when to use which.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/compare/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Compared with other tools","item":"https://sectoolsmith.github.io/weak-crypto-scan/compare/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"weak-crypto-scan vs Semgrep, CodeQL, Bandit and gitleaks","description":"Semgrep, CodeQL, Bandit and gitleaks compared with weak-crypto-scan for weak cryptography: what each reads, how it works, its licence and when to use which.","url":"https://sectoolsmith.github.io/weak-crypto-scan/compare/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/compare/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-doc">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li aria-current="page">Compared with other tools</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1>weak-crypto-scan compared with Semgrep, CodeQL, Bandit and gitleaks</h1>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#at-a-glance">At a glance</a></li>
+<li><a href="#semgrep">Semgrep</a></li>
+<li><a href="#codeql">CodeQL</a></li>
+<li><a href="#bandit">Bandit</a></li>
+<li><a href="#gitleaks">gitleaks</a></li>
+<li><a href="#what-to-pair-it-with">What to pair it with</a></li>
+<li><a href="#where-weak-crypto-scan-is-the-weaker-tool">Where weak-crypto-scan is the weaker tool</a></li>
+<li><a href="#sources">Sources</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p class="lead">weak-crypto-scan is a regex pass over git, plus a method for reading the hits. Semgrep, CodeQL and Bandit understand the structure of code, gitleaks specialises in leaked secrets, and each of them is better at its own job. This page draws the lines, so that you can pick the right tool or combine them.</p>
+<p>The facts about the other tools were read from each project's own documentation and repositories on 11 December 2026, and the sources are listed at the end. Tools change. If something here is wrong or out of date, please <a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">open an issue</a>.</p>
+<h2 id="at-a-glance">At a glance</h2>
+<div class="table-wrap" role="group" aria-label="Table: Tool; How it finds things; What it reads; Languages; Licence" tabindex="0"><table>
+<thead><tr><th scope="col">Tool</th><th scope="col">How it finds things</th><th scope="col">What it reads</th><th scope="col">Languages</th><th scope="col">Licence</th></tr></thead>
+<tbody>
+<tr><td>weak-crypto-scan</td><td>regular expressions on lines, then a person or an agent reads each hit</td><td>any commit of many repositories, straight from git</td><td>any text, deepest for JavaScript and TypeScript</td><td>MIT</td></tr>
+<tr><td>Semgrep Community Edition</td><td>patterns on the syntax tree, taint tracking inside one function</td><td>files on disk</td><td>more than 30</td><td>LGPL 2.1 engine, rules under their own licence</td></tr>
+<tr><td>CodeQL</td><td>queries over a database of the code, with data flow</td><td>a checked-out tree, some languages need a build</td><td>a fixed list, given below</td><td>MIT queries, the CLI is free for open source only</td></tr>
+<tr><td>Bandit</td><td>checks on the Python syntax tree</td><td>files on disk</td><td>Python</td><td>Apache-2.0</td></tr>
+<tr><td>gitleaks</td><td>regular expressions and entropy, for secrets</td><td>lines added in git history, folders</td><td>any text</td><td>MIT</td></tr>
+</tbody>
+</table></div>
+<h2 id="semgrep">Semgrep</h2>
+<p>Semgrep matches patterns that look like code against the parsed syntax tree, so a rule can tell a call from a comment and a variable from a string. It needs no build. The Community Edition analyses one function or one file at a time. Analysis across files belongs to Semgrep Code, the proprietary product, which is free for up to 10 contributors and 10 private repositories, and paid above that.</p>
+<p>Its public rule registry has cryptography rules for many languages: MD5 and SHA-1, DES and RC4, ECB mode, static IVs, hardcoded JWT and HMAC secrets, weak random number generators, the JWT <code>none</code> algorithm and decode without verify, switched-off TLS verification, and small keys. Coverage differs by language. A search of the public rules repository on 11 December 2026 found, for JavaScript, a rule for MD5 used on a password and no rule that reports every <code>createHash('md5')</code> or any <code>Math.random()</code> call. The paid rules were not checked.</p>
+<p>Semgrep writes SARIF and other formats, accepts a hit with a <code>nosemgrep</code> comment, and reports only new findings with <code>--baseline-commit</code>.</p>
+<p>The engine is LGPL 2.1. The rules that Semgrep maintains are under the Semgrep Rules License, which allows internal use and does not allow putting them into a competing product or service.</p>
+<p><strong>Reach for Semgrep when</strong> you want precise, syntax-aware matches in the code you have checked out, in CI or before a commit, with suppression comments and results that show only what a change added. It is also the tool for writing your own rule for an internal crypto wrapper, and it covers far more than cryptography.</p>
+<p><strong>weak-crypto-scan fits better when</strong> you want a quick cryptography inventory across many repositories, or across branches and tags, without checking anything out. It also applies one set of checks to every text file, including shell scripts, SQL and configuration, and comes with a written method for judging the hits.</p>
+<h2 id="codeql">CodeQL</h2>
+<p>CodeQL builds a database from the code and runs queries over it. Its security queries follow data: they can tell whether a password reaches MD5, or whether a weak random number ends up in a token.</p>
+<p>For cryptography, its standard queries cover weak ciphers, weak hashing of sensitive data, insecure randomness that flows into a security-sensitive value, missing JWT signature checks in JavaScript, Java and Go, switched-off certificate validation, and small keys. Two choices are deliberate and worth knowing:</p>
+<ul>
+<li>In most languages, the weak-hash queries report MD5 or SHA-1 only where sensitive data reaches the hash, so an MD5 cache key is not reported. Java is the exception: a medium-precision query in the security-extended suite reports any weak algorithm name that reaches a crypto API such as <code>MessageDigest.getInstance</code>.</li>
+<li>The hardcoded-credential queries for JavaScript, Python, Go, C# and Java are marked as low precision in their source, and the standard query suites leave them out. They can still be run by hand.</li>
+</ul>
+<p>CodeQL supports C and C++, C#, Go, Java and Kotlin, JavaScript and TypeScript, Python, Ruby, Rust, Swift and GitHub Actions workflows. PHP is not on the list.</p>
+<p>The query libraries are MIT-licensed. The command-line tool has its own terms: it is free for open-source codebases and for academic research, and analysing private code needs a paid GitHub licence.</p>
+<p>CodeQL analyses a source tree that is checked out. Running one query across many repositories is possible on GitHub for repositories that already have CodeQL databases.</p>
+<p><strong>Reach for CodeQL when</strong> the question is whether a weak primitive really handles sensitive data. Because its queries trace data flow, they report far fewer harmless uses than a regex does. It fits teams whose code is on GitHub and who want results in pull requests with alert tracking.</p>
+<p><strong>weak-crypto-scan fits better when</strong> you need an inventory across many repositories or many refs, with no database and no build. It also fits code in languages that CodeQL does not support, such as PHP, private code without the paid licence, and the cases where you want to see every use, including the non-sensitive MD5 calls and hardcoded credentials that the default CodeQL suite leaves out by design.</p>
+<h2 id="bandit">Bandit</h2>
+<p>Bandit is a security linter for Python, and only for Python. It parses each file into a syntax tree and runs checks on the nodes, so it understands call arguments and import aliases. Its MD5 and SHA-1 check, for example, leaves a call alone when it passes <code>usedforsecurity=False</code>.</p>
+<p>For cryptography it has checks for MD5 and SHA-1, weak ciphers and ECB mode, the <code>random</code> module, hardcoded password strings, <code>verify=False</code> in HTTP calls, old TLS versions, small RSA, DSA and elliptic-curve keys, paramiko host-key policies, and imports of the unmaintained pycrypto package. Its list of checks has none for JWT handling and none for the parameters of bcrypt, PBKDF2 or scrypt.</p>
+<p>Bandit writes SARIF, accepts a line with a <code># nosec</code> comment, and can compare against a baseline. It is under the Apache-2.0 licence.</p>
+<p><strong>Reach for Bandit when</strong> the code is Python and you want a maintained, widely used linter in CI, in a pre-commit hook or in the editor. For the patterns it covers, it is more precise than a regex.</p>
+<p><strong>weak-crypto-scan fits better when</strong> the code is not only Python, when you want to sweep one branch of many repositories in a single run, or when the question includes JWT verification and password hashing settings. Expect more raw hits to read.</p>
+<h2 id="gitleaks">gitleaks</h2>
+<p>gitleaks finds secrets: passwords, API keys, tokens and private keys. Its default configuration had 222 rules when this page was written, most of them for the token formats of specific providers. In git mode it reads the lines that each commit added, so it covers history.</p>
+<p>It has no rules for weak algorithms. MD5, DES, ECB mode, switched-off TLS verification, insecure randomness and JWT verification mistakes are outside its purpose.</p>
+<p>gitleaks writes SARIF and other formats, accepts a line with a <code>gitleaks:allow</code> comment, and supports a baseline. The tool is MIT-licensed. Its GitHub Action has a separate licence agreement. The project's README says that gitleaks is feature complete and will receive security patches only, and that its author is shifting his focus to a new scanner, Betterleaks.</p>
+<p><strong>Reach for gitleaks, or another secret scanner, when</strong> the question is whether credentials were ever committed, anywhere in history.</p>
+<p><strong>weak-crypto-scan fits better when</strong> the question is about algorithms and how cryptography is used. The two overlap only on hardcoded keys, and there a secret scanner is much broader. They complement each other: weak-crypto-scan reads one commit and says so, and points to a history scanner for the rest.</p>
+<h2 id="what-to-pair-it-with">What to pair it with</h2>
+<p>weak-crypto-scan is not a replacement for a SAST tool, a secret scanner or a dependency scanner. These cover what it leaves out:</p>
+<div class="table-wrap" role="group" aria-label="Table: Gap; Tools; Licence" tabindex="0"><table>
+<thead><tr><th scope="col">Gap</th><th scope="col">Tools</th><th scope="col">Licence</th></tr></thead>
+<tbody>
+<tr><td>Secrets in git history</td><td><a href="https://github.com/gitleaks/gitleaks">gitleaks</a>, or <a href="https://github.com/trufflesecurity/trufflehog">TruffleHog</a>, which can also check whether a secret is still live</td><td>MIT, AGPL-3.0</td></tr>
+<tr><td>Known vulnerabilities in dependencies</td><td><a href="https://github.com/google/osv-scanner">OSV-Scanner</a>, or the audit command of your package manager</td><td>Apache-2.0</td></tr>
+<tr><td>TLS as a running server offers it</td><td><a href="https://github.com/testssl/testssl.sh">testssl.sh</a> or <a href="https://github.com/nabla-c0d3/sslyze">SSLyze</a></td><td>GPLv2, AGPL</td></tr>
+<tr><td>A cryptography inventory in a standard format</td><td>the CBOM tools on the page <a href="/weak-crypto-scan/crypto-inventory/#it-is-not-a-cbom">Cryptography inventory</a></td><td></td></tr>
+</tbody>
+</table></div>
+<p>A common split: weak-crypto-scan for the wide sweep and the inventory, with the reading it needs, and Semgrep, CodeQL or Bandit as an enforced check in CI on the code that changes.</p>
+<h2 id="where-weak-crypto-scan-is-the-weaker-tool">Where weak-crypto-scan is the weaker tool</h2>
+<ul>
+<li><strong>It does not understand code.</strong> A regex matches a comment, a string and a test the same way as live code.</li>
+<li><strong>It does not follow data.</strong> It cannot tell whether the value that reaches MD5 is a password or a cache key. Reading the code closes that gap, and only where someone reads.</li>
+<li><strong>It produces many hits by design.</strong> Ten raw hits or more for every finding is usual. The <a href="/weak-crypto-scan/guide/">triage</a> is the work.</li>
+<li><strong>It has no comment that accepts one line, and no SARIF output.</strong> Paths and rules can be left out, and two scans can be <a href="/weak-crypto-scan/ci/">compared</a>.</li>
+<li><strong>Its language depth is uneven:</strong> deepest for JavaScript and TypeScript, thin for Java, C#, Go and Ruby, and no rules of their own for C, C++ and Rust.</li>
+<li><strong>It is a young project.</strong> The other tools on this page have years of use behind them.</li>
+</ul>
+<p>More on this under <a href="/weak-crypto-scan/faq/">Limits and questions</a>.</p>
+<h2 id="sources">Sources</h2>
+<p>Semgrep:</p>
+<ul>
+<li><a href="https://docs.semgrep.dev/semgrep-pro-vs-oss">Semgrep Community Edition compared with the paid products</a> and <a href="https://semgrep.dev/pricing/">pricing</a></li>
+<li><a href="https://docs.semgrep.dev/licensing">Licensing</a> and the <a href="https://semgrep.dev/legal/rules-license">Semgrep Rules License</a></li>
+<li><a href="https://docs.semgrep.dev/cli-reference">Command-line reference</a> and <a href="https://docs.semgrep.dev/ignoring-files-folders-code">ignoring files and code</a></li>
+<li><a href="https://github.com/semgrep/semgrep-rules">The public rules repository</a></li>
+</ul>
+<p>CodeQL:</p>
+<ul>
+<li><a href="https://docs.github.com/en/code-security/concepts/code-scanning/codeql/codeql-code-scanning">About code scanning with CodeQL</a></li>
+<li><a href="https://github.com/github/codeql-cli-binaries/blob/main/LICENSE.md">Terms of the CodeQL command-line tool</a> and <a href="https://docs.github.com/en/code-security/concepts/code-scanning/codeql/codeql-cli">about the CodeQL CLI</a></li>
+<li>Query help: <a href="https://codeql.github.com/codeql-query-help/python/py-weak-sensitive-data-hashing/">weak hashing of sensitive data</a>, <a href="https://codeql.github.com/codeql-query-help/javascript/js-insecure-randomness/">insecure randomness</a>, <a href="https://codeql.github.com/codeql-query-help/javascript/js-jwt-missing-verification/">missing JWT verification</a>, <a href="https://codeql.github.com/codeql-query-help/java/java-potentially-weak-cryptographic-algorithm/">a potentially weak algorithm in Java</a></li>
+<li><a href="https://docs.github.com/en/code-security/concepts/code-scanning/codeql/codeql-query-suites">Query suites</a> and the <a href="https://github.com/github/codeql/blob/main/javascript/ql/src/Security/CWE-798/HardcodedCredentials.ql">source of a hardcoded-credentials query</a></li>
+<li><a href="https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/scan-from-vs-code/run-queries-at-scale">Running queries across many repositories</a></li>
+</ul>
+<p>Bandit:</p>
+<ul>
+<li><a href="https://bandit.readthedocs.io/en/latest/plugins/index.html">The list of checks</a> and the <a href="https://bandit.readthedocs.io/en/latest/blacklists/blacklist_calls.html">call blacklist</a></li>
+<li><a href="https://bandit.readthedocs.io/en/latest/plugins/b324_hashlib.html">The hashlib check</a> and <a href="https://bandit.readthedocs.io/en/latest/config.html">configuration</a></li>
+<li><a href="https://github.com/PyCQA/bandit">The repository</a></li>
+</ul>
+<p>gitleaks:</p>
+<ul>
+<li><a href="https://github.com/gitleaks/gitleaks">The repository and README</a> and the <a href="https://github.com/gitleaks/gitleaks/blob/master/config/gitleaks.toml">default configuration</a></li>
+<li><a href="https://github.com/gitleaks/gitleaks-action">gitleaks-action</a></li>
+</ul>
+</div>
+</article>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/pages/weak-crypto-scan/compare.md">source of this page</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/" aria-current="page">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

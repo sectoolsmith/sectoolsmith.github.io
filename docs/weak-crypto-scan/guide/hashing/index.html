@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weak hashes in code: when MD5 and SHA-1 are a risk | weak-crypto-scan</title>
+<meta name="description" content="How to judge scanner hits on MD5, SHA-1 and weak HMACs. Passwords, signatures and derived tokens are findings; cache keys and checksums usually are not.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/guide/hashing/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Weak hashes in code: when MD5 and SHA-1 are a risk">
+<meta property="og:description" content="How to judge scanner hits on MD5, SHA-1 and weak HMACs. Passwords, signatures and derived tokens are findings; cache keys and checksums usually are not.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/guide/hashing/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Triage guide","item":"https://sectoolsmith.github.io/weak-crypto-scan/guide/"},{"@type":"ListItem","position":4,"name":"Hashing","item":"https://sectoolsmith.github.io/weak-crypto-scan/guide/hashing/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Weak hashes in code: when MD5 and SHA-1 are a risk","description":"How to judge scanner hits on MD5, SHA-1 and weak HMACs. Passwords, signatures and derived tokens are findings; cache keys and checksums usually are not.","url":"https://sectoolsmith.github.io/weak-crypto-scan/guide/hashing/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/guide/hashing/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-guide">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+<li aria-current="page">Hashing</li>
+</ol>
+</nav>
+<article class="doc">
+<header class="doc-head">
+<h1>Weak hashes in code: when MD5 and SHA-1 are a risk</h1>
+</header>
+<div class="prose">
+<p class="note">One chapter of the <a href="/weak-crypto-scan/guide/">triage guide</a> that ships with weak-crypto-scan 1.0.1.</p>
+<p><a class="rule-ref" href="/weak-crypto-scan/rules/hash-md5/"><code>HASH_MD5</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/hash-sha1/"><code>HASH_SHA1</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/hmac-weak/"><code>HMAC_WEAK</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/md5-call/"><code>MD5_CALL</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/cryptojs-weak/"><code>CRYPTOJS_WEAK</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/py-hash/"><code>PY_HASH</code></a> are <code>weak</code>; <a class="rule-ref" href="/weak-crypto-scan/rules/md5-lib/"><code>MD5_LIB</code></a> and <a class="rule-ref" href="/weak-crypto-scan/rules/hash-name/"><code>HASH_NAME</code></a> are <code>review</code>; <a class="rule-ref" href="/weak-crypto-scan/rules/hash-other/"><code>HASH_OTHER</code></a> is <code>inventory</code>.</p>
+<p>What makes it a finding:</p>
+<ul>
+<li><strong>Passwords, PINs, security answers</strong> hashed with MD5, SHA-1 or even one round of SHA-256. Fast hashes are brute-forced at billions of guesses per second; salting does not fix that. See <a href="/weak-crypto-scan/guide/password-hashing/">Password hashing and key derivation</a>.</li>
+<li><strong>Signatures and integrity where an attacker picks the input</strong>: MD5 or SHA-1 over a document, certificate, licence file or firmware image (collisions are practical for MD5 and demonstrated for SHA-1).</li>
+<li><strong>Tokens derived by hashing guessable inputs</strong>: <code>md5(email + timestamp)</code> as a reset token, <code>sha1(userId)</code> as an API key. The weakness is the predictable input, and a stronger hash would not save it. Report it as a predictable token.</li>
+<li><strong>Home-made MACs</strong>: <code>md5(secret + message)</code> or <code>sha1(message + secret)</code> instead of HMAC. Length-extension applies to the first form with MD5, SHA-1 and SHA-2, and the second form is only as strong as the hash is against collisions. Rate it by what a forged message would do. Whether an extended message (the original, then padding bytes, then the attacker's addition) gets past the receiver is often hard to tell from the code: Medium when you cannot show it, High when you can and the forged message does damage. A hardcoded or default secret under the construction is a finding of its own, and usually the bigger one.</li>
+</ul>
+<p><a class="rule-ref" href="/weak-crypto-scan/rules/hash-other/"><code>HASH_OTHER</code></a> lists every <code>createHash</code> / <code>createHmac</code> call so you can see what the strong hashes are used for too. The classic find here is <code>createHash('sha256')</code> or <code>sha512</code> on a password: no weak-hash rule fires, and it is still a High.</p>
+<p><a class="rule-ref" href="/weak-crypto-scan/rules/hmac-weak/"><code>HMAC_WEAK</code></a>: HMAC-MD5 and HMAC-SHA1 are not broken the way the bare hashes are, because HMAC does not rely on collision resistance. Rate it Low unless the key is also weak, and check whether a provider requires it.</p>
+<p><a class="rule-ref" href="/weak-crypto-scan/rules/md5-lib/"><code>MD5_LIB</code></a>: an import of <code>md5</code>, <code>sha1</code>, <code>object-hash</code> and the like. Follow the import to its uses, then judge those.</p>
+<p><a class="rule-ref" href="/weak-crypto-scan/rules/hash-name/"><code>HASH_NAME</code></a>: a weak hash named in a string, where the algorithm is passed as a value and no call-shaped rule can see it. Typical cases are WebCrypto (<code>crypto.subtle.digest('SHA-1', ...)</code>, <code>{ name: 'HMAC', hash: 'SHA-1' }</code>), a config constant that is later handed to <code>createHash</code>, and SQL <code>HASHBYTES('MD5', ...)</code>. Find the call that receives the name and judge that. The rule also fires when the name is only a label, such as a test title or a column name.</p>
+<p>Python's <code>hashlib.md5(..., usedforsecurity=False)</code> is the author stating there is no security purpose. Verify it, then drop it.</p>
+<h2 id="rules-in-this-chapter">Rules in this chapter</h2>
+<div class="table-wrap" role="group" aria-label="Rules in this chapter" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hash-md5/"><code>HASH_MD5</code></a></td><td><span class="badge badge-weak">weak</span></td><td>MD5 through crypto.createHash</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hash-sha1/"><code>HASH_SHA1</code></a></td><td><span class="badge badge-weak">weak</span></td><td>SHA-1 through crypto.createHash</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hmac-weak/"><code>HMAC_WEAK</code></a></td><td><span class="badge badge-weak">weak</span></td><td>HMAC-MD5 or HMAC-SHA1 through crypto.createHmac</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hash-other/"><code>HASH_OTHER</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>every createHash / createHmac call (what is each hash used for? a fast hash on a password is a finding)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/md5-lib/"><code>MD5_LIB</code></a></td><td><span class="badge badge-review">review</span></td><td>import of a standalone hash library (md5, sha1, js-sha256, object-hash, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/md5-call/"><code>MD5_CALL</code></a></td><td><span class="badge badge-weak">weak</span></td><td>bare md5( / sha1( call (JavaScript helpers, PHP built-ins, SQL) and node-forge md.md5 / md.sha1</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hash-name/"><code>HASH_NAME</code></a></td><td><span class="badge badge-review">review</span></td><td>MD5 / SHA-1 / MD4 / RIPEMD-160 named in a string literal, where the algorithm is passed as a value (WebCrypto subtle.digest('SHA-1'), { hash: 'SHA-1' }, a config constant, SQL HASHBYTES)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cryptojs-weak/"><code>CRYPTOJS_WEAK</code></a></td><td><span class="badge badge-weak">weak</span></td><td>CryptoJS MD5 / SHA1 / DES / TripleDES / RC4 / Rabbit</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/py-hash/"><code>PY_HASH</code></a></td><td><span class="badge badge-weak">weak</span></td><td>Python MD5 / SHA-1: hashlib.md5 / sha1, digestmod, cryptography hashes.MD5 / SHA1, PyCrypto MD5.new / SHA.new, Django MD5 / SHA1 password hashers</td></tr>
+</tbody>
+</table></div>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead of MD5, SHA-1, DES, ECB and Math.random</a>: replacements for the common weak choices, in one table</li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate MD5 or SHA-1 password hashes to Argon2id or bcrypt</a>: how to move stored password hashes without a mass reset</li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/guide/"><span>Previous</span>Triage guide</a>
+<a class="next" href="/weak-crypto-scan/guide/password-hashing/"><span>Next</span>Password hashing and key derivation</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.1/skills/weak-crypto-scan/references/triage.md">source of this page</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/" class="active">Triage guide</a>
+<ul>
+<li><a href="/weak-crypto-scan/guide/hashing/" aria-current="page">Hashing</a></li>
+<li><a href="/weak-crypto-scan/guide/password-hashing/">Password hashing and key derivation</a></li>
+<li><a href="/weak-crypto-scan/guide/ciphers/">Ciphers</a></li>
+<li><a href="/weak-crypto-scan/guide/keys-and-secrets/">Keys and secrets</a></li>
+<li><a href="/weak-crypto-scan/guide/randomness/">Randomness</a></li>
+<li><a href="/weak-crypto-scan/guide/jwt/">JWT</a></li>
+<li><a href="/weak-crypto-scan/guide/signatures/">Signatures and comparisons</a></li>
+<li><a href="/weak-crypto-scan/guide/public-key/">Public-key crypto</a></li>
+<li><a href="/weak-crypto-scan/guide/transport/">Transport</a></li>
+<li><a href="/weak-crypto-scan/guide/other-languages/">Other languages and tools</a></li>
+<li><a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a></li>
+</ul></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

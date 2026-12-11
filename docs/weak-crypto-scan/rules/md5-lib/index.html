@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>require('md5'), object-hash and other JS hash packages</title>
+<meta name="description" content="require(&#x27;md5&#x27;), sha1, object-hash and js-sha256 in JavaScript: how to follow the import to its calls, when the hash is a finding, and the node:crypto fix.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/md5-lib/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="require(&#x27;md5&#x27;), object-hash and other JS hash packages">
+<meta property="og:description" content="require(&#x27;md5&#x27;), sha1, object-hash and js-sha256 in JavaScript: how to follow the import to its calls, when the hash is a finding, and the node:crypto fix.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/md5-lib/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"MD5_LIB","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/md5-lib/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"require('md5'), object-hash and other JS hash packages","description":"require('md5'), sha1, object-hash and js-sha256 in JavaScript: how to follow the import to its calls, when the hash is a finding, and the node:crypto fix.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/md5-lib/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/md5-lib/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">MD5_LIB</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">MD5_LIB</span><span class="visually-hidden">: </span>require('md5'), object-hash and other JS hash packages</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-review">review</span> depends on what the value is used for</dd></div>
+<div><dt>What a hit means</dt><dd>import of a standalone hash library (md5, sha1, js-sha256, object-hash, ...)</dd></div>
+<div><dt>Languages</dt><dd>JavaScript, TypeScript</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/hashing/">Hashing</a></dd></div>
+<div><dt>Weakness</dt><dd><a href="https://cwe.mitre.org/data/definitions/328.html">CWE-328</a>: Use of Weak Hash</dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#when-a-hit-is-a-finding">When a hit is a finding</a></li>
+<li><a href="#when-it-is-harmless">When it is harmless</a></li>
+<li><a href="#what-to-do-instead">What to do instead</a></li>
+<li><a href="#what-the-rule-cannot-see">What the rule cannot see</a></li>
+<li><a href="#what-the-rule-matches">What the rule matches</a></li>
+<li><a href="#run-this-rule-alone">Run this rule alone</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>MD5_LIB</code> finds <code>require(...)</code> and <code>import ... from</code> lines, such as <code>require('md5')</code>, for standalone hash packages: <code>md5</code>, <code>js-md5</code>, <code>blueimp-md5</code>, <code>md5-hex</code>, <code>md5-file</code>, <code>crypto-md5</code>, <code>sha1</code>, <code>js-sha1</code>, <code>object-hash</code>, <code>hash.js</code>, <code>sha.js</code> and <code>js-sha256</code>. The rule's kind is <code>review</code>. An import says nothing about what is hashed, so follow it to the calls and judge those. The question is the same as for any hash: what does the code trust the value for?</p>
+<h2 id="when-a-hit-is-a-finding">When a hit is a finding</h2>
+<ul>
+<li><strong>The library hashes passwords, PINs or security answers.</strong> A fast hash can be tried billions of times a second, and a salt does not change that. This holds for <code>js-sha256</code> too.</li>
+<li><strong>It signs or checks something an attacker can influence</strong>, such as a download, a licence file or a document, with MD5 or SHA-1.</li>
+<li><strong>It builds a token from guessable input</strong>, such as the hash of an email address and a timestamp. Report it as a predictable token: a stronger hash would not fix it.</li>
+<li><strong>It forms a home-made MAC</strong>: the hash of a secret joined to a message.</li>
+</ul>
+<h2 id="when-it-is-harmless">When it is harmless</h2>
+<ul>
+<li>Cache keys, ETags, file de-duplication, Gravatar URLs and change detection, where nobody gains from a collision.</li>
+<li><code>object-hash</code> used to compare or index objects. Its own documentation says the SHA-1 it uses by default is not considered secure, so check that the value is not used as a signature or a token.</li>
+<li>Tests and build scripts that do not ship.</li>
+</ul>
+<h2 id="what-to-do-instead">What to do instead</h2>
+<p>In Node.js, the built-in module covers what these packages do, with SHA-256:</p>
+<pre data-lang="js" tabindex="0"><code class="language-js">const { createHash } = require('node:crypto');
+
+const etag = createHash('sha256').update(body).digest('hex');</code></pre>
+<p>In a browser, use <code>crypto.subtle.digest('SHA-256', bytes)</code>. For passwords, use Argon2id, scrypt or bcrypt through a maintained library, and re-hash at the next login. For tokens, use <code>crypto.randomBytes</code> or <code>crypto.getRandomValues</code>. When a stored hash format changes, accept both for a period, write only the new one, then remove the old.</p>
+<h2 id="what-the-rule-cannot-see">What the rule cannot see</h2>
+<ul>
+<li><strong>The calls.</strong> The rule matches the import line only. A bare <code>md5(</code> or <code>sha1(</code> call fires <a class="rule-ref" href="/weak-crypto-scan/rules/md5-call/"><code>MD5_CALL</code></a>, so the uses of <code>md5</code> and <code>sha1</code> usually show up there.</li>
+<li><strong>Other forms of import.</strong> A dynamic <code>await import('md5')</code> does not fire this rule, though <a class="rule-ref" href="/weak-crypto-scan/rules/hash-name/"><code>HASH_NAME</code></a> picks up the quoted name. Packages outside the list, and a dependency entry in <code>package.json</code>, are not matched.</li>
+<li><strong>Duplicates.</strong> <code>require('md5')</code> and <code>import sha1 from 'sha1'</code> also fire <a class="rule-ref" href="/weak-crypto-scan/rules/hash-name/"><code>HASH_NAME</code></a>.</li>
+</ul>
+<h2 id="what-the-rule-matches">What the rule matches</h2>
+<p>These lines come from the scanner's self-test, which runs on every release with both regex engines. The rule has to match each line in the first block.</p>
+<p class="sample-label">Matched</p>
+<pre class="samples" tabindex="0"><code>const md5 = require('md5')
+import sha1 from 'sha1'</code></pre>
+<details>
+<summary>The pattern</summary>
+<pre class="regex" tabindex="0"><code>(require\(\s*&lt;Q&gt;|from\s+&lt;Q&gt;)(md5|js-md5|blueimp-md5|md5-hex|md5-file|sha1|js-sha1|crypto-md5|object-hash|hash\.js|sha\.js|js-sha256)&lt;Q&gt;</code></pre>
+<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+</details>
+<h2 id="run-this-rule-alone">Run this rule alone</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules MD5_LIB --out /tmp/md5-lib-hits.tsv</code></pre>
+<p>Or pick its rows out of a scan you already have. The rule name is the second column of the output file:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "MD5_LIB"' /tmp/weak-crypto-findings.tsv</code></pre>
+<p>All options are on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/md5-call/"><code>MD5_CALL</code></a></td><td><span class="badge badge-weak">weak</span></td><td>bare md5( / sha1( call (JavaScript helpers, PHP built-ins, SQL) and node-forge md.md5 / md.sha1</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hash-md5/"><code>HASH_MD5</code></a></td><td><span class="badge badge-weak">weak</span></td><td>MD5 through crypto.createHash</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hash-name/"><code>HASH_NAME</code></a></td><td><span class="badge badge-review">review</span></td><td>MD5 / SHA-1 / MD4 / RIPEMD-160 named in a string literal, where the algorithm is passed as a value (WebCrypto subtle.digest('SHA-1'), { hash: 'SHA-1' }, a config constant, SQL HASHBYTES)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cryptojs-weak/"><code>CRYPTOJS_WEAK</code></a></td><td><span class="badge badge-weak">weak</span></td><td>CryptoJS MD5 / SHA1 / DES / TripleDES / RC4 / Rabbit</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hash-other/"><code>HASH_OTHER</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>every createHash / createHmac call (what is each hash used for? a fast hash on a password is a finding)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/kdf/"><code>KDF</code></a></td><td><span class="badge badge-review">review</span></td><td>password hashing and key derivation: pbkdf2, scrypt, argon2, bcrypt cost / salt rounds, PBEKeySpec, SecretKeyFactory, *PasswordEncoder, Rfc2898DeriveBytes (check the algorithm and the work factor)</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/hashing/">Hashing</a> in the triage guide. Replacements for the common weak choices are in one table: <a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://github.com/puleos/object-hash">object-hash documentation</a></li>
+<li><a href="https://nodejs.org/api/crypto.html">Node.js crypto module documentation</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest">MDN: SubtleCrypto.digest()</a></li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/hash-other/"><span>Previous</span>HASH_OTHER</a>
+<a class="next" href="/weak-crypto-scan/rules/md5-call/"><span>Next</span>MD5_CALL</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/MD5_LIB.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

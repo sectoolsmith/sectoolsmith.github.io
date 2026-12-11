@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ciphers: DES, RC4, ECB, fixed IVs and modes without integrity</title>
+<meta name="description" content="How to judge hits on legacy ciphers, ECB mode, createCipher, constant IVs, CryptoJS passphrases and base64 passed off as encryption.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/guide/ciphers/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Ciphers: DES, RC4, ECB, fixed IVs and modes without integrity">
+<meta property="og:description" content="How to judge hits on legacy ciphers, ECB mode, createCipher, constant IVs, CryptoJS passphrases and base64 passed off as encryption.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/guide/ciphers/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Triage guide","item":"https://sectoolsmith.github.io/weak-crypto-scan/guide/"},{"@type":"ListItem","position":4,"name":"Ciphers","item":"https://sectoolsmith.github.io/weak-crypto-scan/guide/ciphers/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Ciphers: DES, RC4, ECB, fixed IVs and modes without integrity","description":"How to judge hits on legacy ciphers, ECB mode, createCipher, constant IVs, CryptoJS passphrases and base64 passed off as encryption.","url":"https://sectoolsmith.github.io/weak-crypto-scan/guide/ciphers/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/guide/ciphers/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-guide">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+<li aria-current="page">Ciphers</li>
+</ol>
+</nav>
+<article class="doc">
+<header class="doc-head">
+<h1>Ciphers: DES, RC4, ECB, fixed IVs and modes without integrity</h1>
+</header>
+<div class="prose">
+<p class="note">One chapter of the <a href="/weak-crypto-scan/guide/">triage guide</a> that ships with weak-crypto-scan 1.0.1.</p>
+<p><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-noiv/"><code>CIPHER_NOIV</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/ecb/"><code>ECB</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/basic-b64/"><code>BASIC_B64</code></a> are <code>weak</code>; <a class="rule-ref" href="/weak-crypto-scan/rules/cipher-algo/"><code>CIPHER_ALGO</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/cryptojs-aes/"><code>CRYPTOJS_AES</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/static-iv/"><code>STATIC_IV</code></a> are <code>review</code>; <a class="rule-ref" href="/weak-crypto-scan/rules/cipher-iv/"><code>CIPHER_IV</code></a> is <code>inventory</code>.</p>
+<ul>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-noiv/"><code>CIPHER_NOIV</code></a></strong>: Node's <code>createCipher</code> / <code>createDecipher</code> derive the key from the password with one round of MD5 and use no IV. Deprecated for years and removed in current Node releases. Always a finding when it protects anything; also a reliability risk on upgrade.</li>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-algo/"><code>CIPHER_ALGO</code></a></strong>: a cipher name in a string. DES, 3DES, RC4, RC2, Blowfish and IDEA are legacy. For AES, look at the mode:
+<ul>
+<li><code>ecb</code>: a finding (also fires <a class="rule-ref" href="/weak-crypto-scan/rules/ecb/"><code>ECB</code></a>). Identical blocks encrypt identically, so structure leaks.</li>
+<li><code>cbc</code>, <code>ctr</code>, <code>cfb</code>, <code>ofb</code>: no integrity. Ask what happens if an attacker flips bits. Without a MAC over IV and ciphertext it is malleable, and CBC with distinguishable padding errors is a padding oracle. Usually Medium, High when the ciphertext comes back from an untrusted party (cookies, URL parameters, tokens).</li>
+<li><code>gcm</code>, <code>ccm</code>, <code>chacha20-poly1305</code>: good choices. Check the nonce is unique per message and the auth tag is actually verified on decrypt (<code>setAuthTag</code> in Node).</li>
+</ul></li>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-iv/"><code>CIPHER_IV</code></a></strong>: every <code>createCipheriv</code> / <code>createDecipheriv</code>. For each, find where the key comes from (config, KMS, or a literal) and where the IV comes from.</li>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/static-iv/"><code>STATIC_IV</code></a></strong>: an IV or nonce that is all zeros, an empty buffer, read from configuration, or cut from the key. A fixed IV makes CBC deterministic and leaks equal prefixes; a repeated nonce in GCM or CTR is far worse, because it lets an attacker recover the keystream and forge tags. False positives: a buffer that is allocated and then filled from a CSPRNG on the next line, and nonces that are not cryptographic at all (CSP nonces read from a request context).</li>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/cryptojs-aes/"><code>CRYPTOJS_AES</code></a></strong>: <code>CryptoJS.AES.encrypt(text, "passphrase")</code> with a string key runs an MD5-based key derivation with one iteration. In browser code, also ask what the encryption is for: a key that ships to the browser protects nothing from the user who holds it.</li>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/basic-b64/"><code>BASIC_B64</code></a></strong>: a function called encrypt or decrypt that only encodes. It is a finding when callers rely on it for confidentiality.</li>
+<li><strong><a class="rule-ref" href="/weak-crypto-scan/rules/ecb/"><code>ECB</code></a></strong> also fires on Python's <code>MODE_ECB</code> and on names such as <code>aes-128-ecb</code>. ECB to encrypt a single random block (a key-wrap step inside a vetted construction) is the rare legitimate use.</li>
+</ul>
+<p>Encrypting passwords instead of hashing them is its own finding even with a good cipher: whoever holds the key reads every password.</p>
+<h2 id="rules-in-this-chapter">Rules in this chapter</h2>
+<div class="table-wrap" role="group" aria-label="Rules in this chapter" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-noiv/"><code>CIPHER_NOIV</code></a></td><td><span class="badge badge-weak">weak</span></td><td>crypto.createCipher / createDecipher (deprecated: MD5 key derivation, no IV)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-iv/"><code>CIPHER_IV</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>createCipheriv / createDecipheriv (check algorithm, where the key and IV come from, auth tag)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-algo/"><code>CIPHER_ALGO</code></a></td><td><span class="badge badge-review">review</span></td><td>cipher name in a string literal (des, 3des, rc4, blowfish, aes-*-ecb/cbc/gcm, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/ecb/"><code>ECB</code></a></td><td><span class="badge badge-weak">weak</span></td><td>ECB mode</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cryptojs-aes/"><code>CRYPTOJS_AES</code></a></td><td><span class="badge badge-review">review</span></td><td>CryptoJS AES and its mode / padding / KDF helpers (passphrase mode derives the key with MD5; a key shipped to the browser protects nothing)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/static-iv/"><code>STATIC_IV</code></a></td><td><span class="badge badge-review">review</span></td><td>IV or nonce that looks constant: all zeros, an empty fixed-size buffer, read from configuration, or sliced from the key (it must be random or unique per message)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/basic-b64/"><code>BASIC_B64</code></a></td><td><span class="badge badge-weak">weak</span></td><td>'encrypt' / 'decrypt' that is really base64 encoding</td></tr>
+</tbody>
+</table></div>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead of MD5, SHA-1, DES, ECB and Math.random</a>: replacements for the common weak choices, in one table</li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/guide/password-hashing/"><span>Previous</span>Password hashing and key derivation</a>
+<a class="next" href="/weak-crypto-scan/guide/keys-and-secrets/"><span>Next</span>Keys and secrets</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.1/skills/weak-crypto-scan/references/triage.md">source of this page</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/" class="active">Triage guide</a>
+<ul>
+<li><a href="/weak-crypto-scan/guide/hashing/">Hashing</a></li>
+<li><a href="/weak-crypto-scan/guide/password-hashing/">Password hashing and key derivation</a></li>
+<li><a href="/weak-crypto-scan/guide/ciphers/" aria-current="page">Ciphers</a></li>
+<li><a href="/weak-crypto-scan/guide/keys-and-secrets/">Keys and secrets</a></li>
+<li><a href="/weak-crypto-scan/guide/randomness/">Randomness</a></li>
+<li><a href="/weak-crypto-scan/guide/jwt/">JWT</a></li>
+<li><a href="/weak-crypto-scan/guide/signatures/">Signatures and comparisons</a></li>
+<li><a href="/weak-crypto-scan/guide/public-key/">Public-key crypto</a></li>
+<li><a href="/weak-crypto-scan/guide/transport/">Transport</a></li>
+<li><a href="/weak-crypto-scan/guide/other-languages/">Other languages and tools</a></li>
+<li><a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a></li>
+</ul></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

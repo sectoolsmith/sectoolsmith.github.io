@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CryptoJS.MD5, SHA1, DES and RC4: replacing crypto-js</title>
+<meta name="description" content="CryptoJS.MD5, CryptoJS.SHA1, TripleDES, RC4 and Rabbit in crypto-js, a library no longer maintained: when a hit is a finding, and what to use instead.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/cryptojs-weak/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="CryptoJS.MD5, SHA1, DES and RC4: replacing crypto-js">
+<meta property="og:description" content="CryptoJS.MD5, CryptoJS.SHA1, TripleDES, RC4 and Rabbit in crypto-js, a library no longer maintained: when a hit is a finding, and what to use instead.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/cryptojs-weak/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"CRYPTOJS_WEAK","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/cryptojs-weak/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"CryptoJS.MD5, SHA1, DES and RC4: replacing crypto-js","description":"CryptoJS.MD5, CryptoJS.SHA1, TripleDES, RC4 and Rabbit in crypto-js, a library no longer maintained: when a hit is a finding, and what to use instead.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/cryptojs-weak/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/cryptojs-weak/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">CRYPTOJS_WEAK</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">CRYPTOJS_WEAK</span><span class="visually-hidden">: </span>CryptoJS.MD5, SHA1, DES and RC4: replacing crypto-js</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-weak">weak</span> usually a real problem, or needs a stated reason</dd></div>
+<div><dt>What a hit means</dt><dd>CryptoJS MD5 / SHA1 / DES / TripleDES / RC4 / Rabbit</dd></div>
+<div><dt>Languages</dt><dd>JavaScript, TypeScript</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/hashing/">Hashing</a></dd></div>
+<div><dt>Weakness</dt><dd><a href="https://cwe.mitre.org/data/definitions/327.html">CWE-327</a>: Use of a Broken or Risky Cryptographic Algorithm<br><a href="https://cwe.mitre.org/data/definitions/328.html">CWE-328</a>: Use of Weak Hash</dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#when-a-hit-is-a-finding">When a hit is a finding</a></li>
+<li><a href="#when-it-is-harmless">When it is harmless</a></li>
+<li><a href="#what-to-do-instead">What to do instead</a></li>
+<li><a href="#what-the-rule-cannot-see">What the rule cannot see</a></li>
+<li><a href="#what-the-rule-matches">What the rule matches</a></li>
+<li><a href="#run-this-rule-alone">Run this rule alone</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>CRYPTOJS_WEAK</code> finds the legacy algorithms of the <code>crypto-js</code> library: <code>CryptoJS.MD5</code>, <code>CryptoJS.SHA1</code>, <code>CryptoJS.HmacMD5</code>, <code>CryptoJS.HmacSHA1</code>, <code>CryptoJS.DES</code>, <code>CryptoJS.TripleDES</code>, <code>CryptoJS.RC4</code>, <code>CryptoJS.Rabbit</code> and their variants, and imports such as <code>crypto-js/md5</code> or <code>crypto-js/tripledes</code>. The rule's kind is <code>weak</code>. The library's own README says it is no longer maintained, so every hit is also a dependency to retire. For each hit, ask what the hash or the ciphertext protects.</p>
+<h2 id="when-a-hit-is-a-finding">When a hit is a finding</h2>
+<ul>
+<li><strong>MD5 or SHA1 on passwords, PINs or security answers.</strong> A fast hash can be tried billions of times a second, and a salt does not change that.</li>
+<li><strong>MD5 or SHA1 for signatures, integrity checks over input an attacker picks, or tokens</strong> made from guessable input. Report a hashed email or timestamp as a predictable token: a stronger hash would not fix it.</li>
+<li><strong>DES, TripleDES, RC4 or Rabbit protecting data.</strong> DES, TripleDES and RC4 are legacy ciphers, and none of these calls checks integrity, so ask what happens if an attacker changes the ciphertext.</li>
+<li><strong>Encryption in browser code.</strong> A key that ships to the browser protects nothing from the user who holds it. A literal key also fires <a class="rule-ref" href="/weak-crypto-scan/rules/key-literal/"><code>KEY_LITERAL</code></a>.</li>
+</ul>
+<p><code>HmacMD5</code> and <code>HmacSHA1</code> are milder: HMAC does not rely on collision resistance. Rate them Low unless the key is also weak. Both also fire <a class="rule-ref" href="/weak-crypto-scan/rules/sig-alg-weak/"><code>SIG_ALG_WEAK</code></a>: report each call once.</p>
+<h2 id="when-it-is-harmless">When it is harmless</h2>
+<ul>
+<li>MD5 or SHA1 as a cache key, ETag or change check, where nobody gains from a collision.</li>
+<li>An algorithm a third party dictates. Report it as forced by a third party and name the provider.</li>
+<li>Tests and examples that do not ship.</li>
+</ul>
+<h2 id="what-to-do-instead">What to do instead</h2>
+<p>Use the platform's own crypto. For hashes, <code>crypto.createHash('sha256')</code> in Node.js and <code>crypto.subtle.digest('SHA-256', data)</code> in a browser. For encryption, AES-256-GCM with a fresh random IV for each message:</p>
+<pre data-lang="js" tabindex="0"><code class="language-js">const crypto = require('node:crypto');
+const key = Buffer.from(process.env.DATA_KEY, 'base64'); // 32 bytes
+function encrypt(plaintext) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const data = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
+  return Buffer.concat([iv, cipher.getAuthTag(), data]).toString('base64');
+}
+function decrypt(blob) {
+  const buf = Buffer.from(blob, 'base64');
+  const decipher = crypto.createDecipheriv('aes-256-gcm', key, buf.subarray(0, 12), { authTagLength: 16 });
+  decipher.setAuthTag(buf.subarray(12, 28));
+  return Buffer.concat([decipher.update(buf.subarray(28)), decipher.final()]).toString('utf8');
+}</code></pre>
+<p>Pass <code>authTagLength: 16</code> when you decrypt: Node.js releases before v26 accept a shorter tag, and a short tag is easy to forge. The new code is still listed under <a class="rule-ref" href="/weak-crypto-scan/rules/cipher-algo/"><code>CIPHER_ALGO</code></a>, <a class="rule-ref" href="/weak-crypto-scan/rules/cipher-iv/"><code>CIPHER_IV</code></a> and <a class="rule-ref" href="/weak-crypto-scan/rules/crypto-fn/"><code>CRYPTO_FN</code></a>, and its IV line under <a class="rule-ref" href="/weak-crypto-scan/rules/csprng-good/"><code>CSPRNG_GOOD</code></a>. That is expected: those rules list cipher calls, helpers named <code>encrypt</code> or <code>decrypt</code>, and secure random calls. Records encrypted the old way need a migration: decrypt with the old scheme on read, write only the new format, then remove the old code.</p>
+<h2 id="what-the-rule-cannot-see">What the rule cannot see</h2>
+<ul>
+<li><code>import { MD5 } from 'crypto-js'</code> followed by <code>MD5(text)</code>: the call fires <a class="rule-ref" href="/weak-crypto-scan/rules/md5-call/"><code>MD5_CALL</code></a> instead.</li>
+<li><code>CryptoJS.algo.SHA1.create()</code> and other routes through <code>CryptoJS.algo</code>.</li>
+<li><code>CryptoJS.AES</code> with a passphrase, which is under <a class="rule-ref" href="/weak-crypto-scan/rules/cryptojs-aes/"><code>CRYPTOJS_AES</code></a>.</li>
+</ul>
+<h2 id="what-the-rule-matches">What the rule matches</h2>
+<p>These lines come from the scanner's self-test, which runs on every release with both regex engines. The rule has to match each line in the first block.</p>
+<p class="sample-label">Matched</p>
+<pre class="samples" tabindex="0"><code>CryptoJS.MD5(text).toString()
+import tripledes from 'crypto-js/tripledes'</code></pre>
+<details>
+<summary>The pattern</summary>
+<pre class="regex" tabindex="0"><code>CryptoJS\.(MD5|SHA1|HmacMD5|HmacSHA1|DES|TripleDES|RC4|RC4Drop|Rabbit|RabbitLegacy)\b|crypto-js/(md5|sha1|hmac-md5|hmac-sha1|tripledes|rc4|rabbit)</code></pre>
+<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+</details>
+<h2 id="run-this-rule-alone">Run this rule alone</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules CRYPTOJS_WEAK --out /tmp/cryptojs-weak-hits.tsv</code></pre>
+<p>Or pick its rows out of a scan you already have. The rule name is the second column of the output file:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "CRYPTOJS_WEAK"' /tmp/weak-crypto-findings.tsv</code></pre>
+<p>All options are on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cryptojs-aes/"><code>CRYPTOJS_AES</code></a></td><td><span class="badge badge-review">review</span></td><td>CryptoJS AES and its mode / padding / KDF helpers (passphrase mode derives the key with MD5; a key shipped to the browser protects nothing)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hash-md5/"><code>HASH_MD5</code></a></td><td><span class="badge badge-weak">weak</span></td><td>MD5 through crypto.createHash</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-algo/"><code>CIPHER_ALGO</code></a></td><td><span class="badge badge-review">review</span></td><td>cipher name in a string literal (des, 3des, rc4, blowfish, aes-*-ecb/cbc/gcm, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-literal/"><code>KEY_LITERAL</code></a></td><td><span class="badge badge-weak">weak</span></td><td>string literal passed where a key or password belongs (createHmac, createCipheriv, jwt.sign / verify, CryptoJS, pbkdf2 / scrypt, AES.new, Fernet, SecretKeySpec, aes.NewCipher, hash_hmac, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/md5-call/"><code>MD5_CALL</code></a></td><td><span class="badge badge-weak">weak</span></td><td>bare md5( / sha1( call (JavaScript helpers, PHP built-ins, SQL) and node-forge md.md5 / md.sha1</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/md5-lib/"><code>MD5_LIB</code></a></td><td><span class="badge badge-review">review</span></td><td>import of a standalone hash library (md5, sha1, js-sha256, object-hash, ...)</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/hashing/">Hashing</a> in the triage guide. Replacements for the common weak choices are in one table: <a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://github.com/brix/crypto-js">crypto-js README</a></li>
+<li><a href="https://nodejs.org/api/crypto.html">Node.js crypto module documentation</a></li>
+<li><a href="https://nodejs.org/api/deprecations.html#dep0182-short-gcm-authentication-tags-without-explicit-authtaglength">Node.js deprecations: DEP0182</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest">MDN: SubtleCrypto.digest()</a></li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/hash-name/"><span>Previous</span>HASH_NAME</a>
+<a class="next" href="/weak-crypto-scan/rules/cryptojs-aes/"><span>Next</span>CRYPTOJS_AES</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/CRYPTOJS_WEAK.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

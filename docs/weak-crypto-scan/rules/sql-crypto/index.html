@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AES_ENCRYPT in MySQL and gen_salt('md5') in pgcrypto</title>
+<meta name="description" content="AES_ENCRYPT, DES_ENCRYPT and pgcrypto gen_salt(&#x27;md5&#x27;) in SQL: when crypto inside the database is a finding, when it is harmless, and what to do instead.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/sql-crypto/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="AES_ENCRYPT in MySQL and gen_salt(&#x27;md5&#x27;) in pgcrypto">
+<meta property="og:description" content="AES_ENCRYPT, DES_ENCRYPT and pgcrypto gen_salt(&#x27;md5&#x27;) in SQL: when crypto inside the database is a finding, when it is harmless, and what to do instead.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/sql-crypto/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"SQL_CRYPTO","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/sql-crypto/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"AES_ENCRYPT in MySQL and gen_salt('md5') in pgcrypto","description":"AES_ENCRYPT, DES_ENCRYPT and pgcrypto gen_salt('md5') in SQL: when crypto inside the database is a finding, when it is harmless, and what to do instead.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/sql-crypto/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/sql-crypto/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">SQL_CRYPTO</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">SQL_CRYPTO</span><span class="visually-hidden">: </span>AES_ENCRYPT in MySQL and gen_salt('md5') in pgcrypto</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-review">review</span> depends on what the value is used for</dd></div>
+<div><dt>What a hit means</dt><dd>SQL crypto functions: MySQL AES_ENCRYPT / AES_DECRYPT (ECB unless block_encryption_mode says otherwise, key often a literal), DES_ENCRYPT, OLD_PASSWORD, pgcrypto gen_salt('md5' / 'des'), Oracle DBMS_OBFUSCATION_TOOLKIT and legacy DBMS_CRYPTO modes</dd></div>
+<div><dt>Languages</dt><dd>SQL</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/other-languages/">Other languages and tools</a></dd></div>
+<div><dt>Weakness</dt><dd><a href="https://cwe.mitre.org/data/definitions/327.html">CWE-327</a>: Use of a Broken or Risky Cryptographic Algorithm<br><a href="https://cwe.mitre.org/data/definitions/916.html">CWE-916</a>: Use of Password Hash With Insufficient Computational Effort</dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#when-a-hit-is-a-finding">When a hit is a finding</a></li>
+<li><a href="#when-it-is-harmless">When it is harmless</a></li>
+<li><a href="#what-to-do-instead">What to do instead</a></li>
+<li><a href="#what-the-rule-cannot-see">What the rule cannot see</a></li>
+<li><a href="#what-the-rule-matches">What the rule matches</a></li>
+<li><a href="#run-this-rule-alone">Run this rule alone</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>SQL_CRYPTO</code> finds cryptography done inside the database: MySQL's <code>AES_ENCRYPT</code>, <code>AES_DECRYPT</code>, <code>DES_ENCRYPT</code>, <code>DES_DECRYPT</code> and <code>OLD_PASSWORD</code>, pgcrypto's <code>gen_salt</code> with <code>md5</code>, <code>des</code> or <code>xdes</code>, Oracle's <code>DBMS_OBFUSCATION_TOOLKIT</code>, and legacy <code>DBMS_CRYPTO</code> constants. It matches in <code>.sql</code> files and in query strings inside application code. The rule's kind is <code>review</code>: ask what the data is and where the key lives.</p>
+<h2 id="when-a-hit-is-a-finding">When a hit is a finding</h2>
+<ul>
+<li><strong><code>AES_ENCRYPT</code> with the default mode.</strong> MySQL's documentation gives <code>aes-128-ecb</code> as the default of <code>block_encryption_mode</code>, so equal values give equal ciphertext unless another mode is set.</li>
+<li><strong>A key that is a literal</strong> in the query or in application config. Judge it as <a class="rule-ref" href="/weak-crypto-scan/rules/key-literal/"><code>KEY_LITERAL</code></a>.</li>
+<li><strong>A key that travels in the query text.</strong> MySQL's documentation warns that values passed to its encryption functions appear in any logs they are written to.</li>
+<li><strong><code>DES_ENCRYPT</code> and <code>OLD_PASSWORD</code></strong>, both legacy.</li>
+<li><strong>pgcrypto <code>gen_salt('md5')</code>, <code>gen_salt('des')</code> or <code>gen_salt('xdes')</code> for passwords.</strong> These are weak password hashes, and pgcrypto's own table shows <code>des</code> and <code>xdes</code> using at most eight characters of the password.</li>
+<li><strong><code>DBMS_OBFUSCATION_TOOLKIT</code></strong>, which Oracle's documentation says <code>DBMS_CRYPTO</code> replaces, and <code>DBMS_CRYPTO</code> with DES, 3DES or RC4. MD4, MD5 and SHA-1 hashes follow the hashing rules: a finding when they protect passwords or signatures.</li>
+</ul>
+<h2 id="when-it-is-harmless">When it is harmless</h2>
+<ul>
+<li><code>gen_salt('bf', cost)</code>. That is bcrypt: fine with a reasonable cost.</li>
+<li>Migration code that decrypts the old format to re-encrypt it.</li>
+<li>Test fixtures and seed data.</li>
+</ul>
+<h2 id="what-to-do-instead">What to do instead</h2>
+<p>For passwords in PostgreSQL, use bcrypt and check against the stored hash:</p>
+<pre data-lang="sql" tabindex="0"><code class="language-sql">UPDATE users SET pw = crypt($1, gen_salt('bf', 12)) WHERE id = $2;
+SELECT pw = crypt($1, pw) AS ok FROM users WHERE id = $2;</code></pre>
+<p>The password still reaches the server in the clear. pgcrypto's documentation says to connect locally or over SSL and trust the administrators, or do the work in the application. Statement logging can write it to the server log: <code>log_parameter_max_length = 0</code> hides bind parameters, but not a password that the driver merged into the statement text, as psycopg2 does. Rehash each password at the next login, and drop the old hashes once no account uses them. For field encryption, move the work out of the database: encrypt in the application with AES-GCM and a key from a secret manager, so the key never appears in SQL. Existing rows need a migration: read both formats, write only the new one, then remove the old.</p>
+<h2 id="what-the-rule-cannot-see">What the rule cannot see</h2>
+<ul>
+<li><code>SET block_encryption_mode</code> does not fire this rule, so a hit cannot tell you which mode is in force. Look in session code and server configuration. A quoted mode name shows up under <a class="rule-ref" href="/weak-crypto-scan/rules/cipher-algo/"><code>CIPHER_ALGO</code></a>, except for <code>cfb1</code> and <code>cfb128</code>.</li>
+<li>pgcrypto's <code>crypt(</code> call is listed under <a class="rule-ref" href="/weak-crypto-scan/rules/php-crypto/"><code>PHP_CRYPTO</code></a>, whose pattern matches the name.</li>
+<li>pgcrypto's raw <code>encrypt(</code> and <code>encrypt_iv(</code> fire no rule unless the cipher name also fires <a class="rule-ref" href="/weak-crypto-scan/rules/ecb/"><code>ECB</code></a> or <a class="rule-ref" href="/weak-crypto-scan/rules/cipher-algo/"><code>CIPHER_ALGO</code></a>. pgcrypto's documentation says they use the key directly and have no integrity check, so treat them like <code>AES_ENCRYPT</code>. <code>pgp_sym_encrypt</code> and SQL Server's <code>ENCRYPTBYPASSPHRASE</code> are not matched either. <code>HASHBYTES('MD5', ...)</code> shows up under <a class="rule-ref" href="/weak-crypto-scan/rules/hash-name/"><code>HASH_NAME</code></a>, and <code>MD5(</code> and <code>SHA1(</code> under <a class="rule-ref" href="/weak-crypto-scan/rules/md5-call/"><code>MD5_CALL</code></a>.</li>
+<li>With masking on, a query string in application code can be masked in full: open the file.</li>
+</ul>
+<h2 id="what-the-rule-matches">What the rule matches</h2>
+<p>These lines come from the scanner's self-test, which runs on every release with both regex engines. The rule has to match each line in the first block and leave each line in the second block alone.</p>
+<p class="sample-label">Matched</p>
+<pre class="samples" tabindex="0"><code>db.query("UPDATE users SET card = AES_ENCRYPT(?, 'EXAMPLEsqlkey8') WHERE id = ?", [card])
+SELECT DES_DECRYPT(secret_col) FROM legacy
+UPDATE users SET pw = crypt($1, gen_salt('md5'))</code></pre>
+<p class="sample-label">Left alone</p>
+<pre class="samples" tabindex="0"><code>UPDATE users SET pw = crypt($1, gen_salt('bf', 12))</code></pre>
+<details>
+<summary>The pattern</summary>
+<pre class="regex" tabindex="0"><code>(?i)\b(AES|DES)_(EN|DE)CRYPT\s*\(|\bOLD_PASSWORD\s*\(|\bgen_salt\(\s*&lt;Q&gt;(md5|des|xdes)&lt;Q&gt;|\bDBMS_OBFUSCATION_TOOLKIT\b|\bDBMS_CRYPTO\.(HASH_(MD4|MD5|SH1)|ENCRYPT_(DES|3DES\w*|RC4)\w*|DES3?_CBC_PKCS5)</code></pre>
+<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+</details>
+<h2 id="run-this-rule-alone">Run this rule alone</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules SQL_CRYPTO --out /tmp/sql-crypto-hits.tsv</code></pre>
+<p>Or pick its rows out of a scan you already have. The rule name is the second column of the output file:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "SQL_CRYPTO"' /tmp/weak-crypto-findings.tsv</code></pre>
+<p>All options are on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hash-name/"><code>HASH_NAME</code></a></td><td><span class="badge badge-review">review</span></td><td>MD5 / SHA-1 / MD4 / RIPEMD-160 named in a string literal, where the algorithm is passed as a value (WebCrypto subtle.digest('SHA-1'), { hash: 'SHA-1' }, a config constant, SQL HASHBYTES)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/md5-call/"><code>MD5_CALL</code></a></td><td><span class="badge badge-weak">weak</span></td><td>bare md5( / sha1( call (JavaScript helpers, PHP built-ins, SQL) and node-forge md.md5 / md.sha1</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-literal/"><code>KEY_LITERAL</code></a></td><td><span class="badge badge-weak">weak</span></td><td>string literal passed where a key or password belongs (createHmac, createCipheriv, jwt.sign / verify, CryptoJS, pbkdf2 / scrypt, AES.new, Fernet, SecretKeySpec, aes.NewCipher, hash_hmac, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/ecb/"><code>ECB</code></a></td><td><span class="badge badge-weak">weak</span></td><td>ECB mode</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/kdf/"><code>KDF</code></a></td><td><span class="badge badge-review">review</span></td><td>password hashing and key derivation: pbkdf2, scrypt, argon2, bcrypt cost / salt rounds, PBEKeySpec, SecretKeyFactory, *PasswordEncoder, Rfc2898DeriveBytes (check the algorithm and the work factor)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-algo/"><code>CIPHER_ALGO</code></a></td><td><span class="badge badge-review">review</span></td><td>cipher name in a string literal (des, 3des, rc4, blowfish, aes-*-ecb/cbc/gcm, ...)</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/other-languages/">Other languages and tools</a> in the triage guide. Replacements for the common weak choices are in one table: <a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://dev.mysql.com/doc/refman/en/encryption-functions.html">Encryption and Compression Functions, MySQL Reference Manual</a></li>
+<li><a href="https://www.postgresql.org/docs/current/pgcrypto.html">pgcrypto, PostgreSQL documentation</a></li>
+<li><a href="https://www.postgresql.org/docs/current/runtime-config-logging.html">Logging settings, PostgreSQL documentation</a></li>
+<li><a href="https://www.psycopg.org/psycopg3/docs/basic/from_pg2.html">Differences from psycopg2, Psycopg documentation</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/arpls/DBMS_CRYPTO.html">DBMS_CRYPTO, Oracle Database documentation</a></li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/openssl-cli/"><span>Previous</span>OPENSSL_CLI</a>
+<a class="next" href="/weak-crypto-scan/rules/basic-b64/"><span>Next</span>BASIC_B64</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/SQL_CRYPTO.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

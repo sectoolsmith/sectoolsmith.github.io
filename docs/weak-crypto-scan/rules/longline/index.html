@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minified bundles in weak-crypto-scan: the LONGLINE row</title>
+<meta name="description" content="A match on a line over 1500 bytes is shown only as its length and rule names. Why, how to tell a minified bundle, and how to exclude it or read the match.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/longline/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Minified bundles in weak-crypto-scan: the LONGLINE row">
+<meta property="og:description" content="A match on a line over 1500 bytes is shown only as its length and rule names. Why, how to tell a minified bundle, and how to exclude it or read the match.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/longline/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"LONGLINE","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/longline/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Minified bundles in weak-crypto-scan: the LONGLINE row","description":"A match on a line over 1500 bytes is shown only as its length and rule names. Why, how to tell a minified bundle, and how to exclude it or read the match.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/longline/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/longline/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">LONGLINE</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">LONGLINE</span><span class="visually-hidden">: </span>Minified bundles in weak-crypto-scan: the LONGLINE row</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-review">review</span> a marker the scanner adds itself, not a rule of the pack</dd></div>
+<div><dt>What a hit means</dt><dd>a rule matched on a line longer than 1500 characters (minified or generated file): open the file, or exclude it</dd></div>
+<div><dt>Languages</dt><dd>Any</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/#pseudo-rules">Pseudo-rules</a></dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#what-a-hit-tells-you">What a hit tells you</a></li>
+<li><a href="#what-to-check">What to check</a></li>
+<li><a href="#what-the-rule-cannot-see">What the rule cannot see</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>LONGLINE</code> is not a rule of the pack. The scanner adds it itself when a rule matches on a line longer than 1500 bytes, which is usually minified or generated code. Text in a non-Latin script takes two or three bytes a character, so a shorter line of such text can be listed too. It does not print such a line. The row gives the line's length and the names of the rules that matched, for example <code>[line of 3243 chars] matched: HASH_MD5, HASH_OTHER</code>, where the length is in bytes. Treat it as <code>review</code>: the hit says where to look, not what was found.</p>
+<h2 id="what-a-hit-tells-you">What a hit tells you</h2>
+<ul>
+<li><strong>The file is probably not hand-written.</strong> A line that long is nearly always a minified bundle, generated code or embedded data, unless it holds text in a non-Latin script.</li>
+<li><strong>Which rules fired.</strong> The rule names in the row are the leads inside that line. They are reported in this one row, not as rows of their own.</li>
+<li><strong>On a very long line, nothing more.</strong> Above a much larger size the rules are not named at all, and the row reads <code>matched: not checked</code>.</li>
+</ul>
+<p>A private key header on a long line is the exception: it is reported as <a class="rule-ref" href="/weak-crypto-scan/rules/privkey/"><code>PRIVKEY</code></a>, with the key material not shown.</p>
+<h2 id="what-to-check">What to check</h2>
+<ol>
+<li><strong>Find out what the file is.</strong> Look at its path, its first characters and whether a build step writes it.</li>
+<li><strong>If it is third-party or generated, exclude it and run the scan again.</strong> The default exclusions already leave out <code>*.min.js</code>, <code>*.bundle.js</code>, <code>dist/</code> and source maps, so a <code>LONGLINE</code> hit is usually a file in a place the defaults do not know, such as a build folder under another name.</li>
+<li><strong>If it is the team's own code in one long line, open it and search around the named rules.</strong> Print a short window around the match instead of the whole line:</li>
+</ol>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">grep -o ".\{0,80\}createHash('md5').\{0,80\}" public/app.js
+python3 scan_weak_crypto.py ~/work/app --exclude '**/public/build/**' --out hits.tsv</code></pre>
+<p><code>--list-excludes</code> shows what is left out by default.</p>
+<h2 id="what-the-rule-cannot-see">What the rule cannot see</h2>
+<ul>
+<li><code>--skip-rules LONGLINE</code> is refused, because it is not a rule of the pack. Leave the file out with <code>--exclude</code> instead.</li>
+<li><code>--rules</code> still applies: with <code>--rules RAND_CALL</code>, a long line that only matches <a class="rule-ref" href="/weak-crypto-scan/rules/hash-md5/"><code>HASH_MD5</code></a> gives no <code>LONGLINE</code> row.</li>
+<li>The text of the line is not in the output, so any finding in it has to be read in the file itself.</li>
+</ul>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/privkey/"><code>PRIVKEY</code></a></td><td><span class="badge badge-weak">weak</span></td><td>private key header in a tracked file</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/hash-md5/"><code>HASH_MD5</code></a></td><td><span class="badge badge-weak">weak</span></td><td>MD5 through crypto.createHash</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/math-random/"><code>MATH_RANDOM</code></a></td><td><span class="badge badge-review">review</span></td><td>Math.random() (a finding only when the value is a token, OTP, code, password or key)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/crypto-fn/"><code>CRYPTO_FN</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>home-made encrypt / decrypt / hashPassword / generateToken / generateOtp / randomString style function (best place to start reading)</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/#pseudo-rules">Pseudo-rules</a> in the triage guide.</p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/basic-b64/"><span>Previous</span>BASIC_B64</a>
+<a class="next" href="/weak-crypto-scan/rules/unlabeled/"><span>Next</span>UNLABELED</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/LONGLINE.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

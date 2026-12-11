@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jwt.sign: expiry, algorithm and key of every JWT you issue</title>
+<meta name="description" content="jwt.sign and jose&#x27;s SignJWT mint the tokens your services trust. When a call is weak or fine: expiry, algorithm, key source, payload, and a safe example.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/jwt-sign/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="jwt.sign: expiry, algorithm and key of every JWT you issue">
+<meta property="og:description" content="jwt.sign and jose&#x27;s SignJWT mint the tokens your services trust. When a call is weak or fine: expiry, algorithm, key source, payload, and a safe example.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/jwt-sign/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"JWT_SIGN","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/jwt-sign/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"jwt.sign: expiry, algorithm and key of every JWT you issue","description":"jwt.sign and jose's SignJWT mint the tokens your services trust. When a call is weak or fine: expiry, algorithm, key source, payload, and a safe example.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/jwt-sign/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/jwt-sign/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">JWT_SIGN</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">JWT_SIGN</span><span class="visually-hidden">: </span>jwt.sign: expiry, algorithm and key of every JWT you issue</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-inventory">inventory</span> neutral: shows where crypto happens</dd></div>
+<div><dt>What a hit means</dt><dd>JWT signing (check algorithm, expiry, where the secret comes from)</dd></div>
+<div><dt>Languages</dt><dd>JavaScript, TypeScript</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/jwt/">JWT</a></dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#what-to-check">What to check</a></li>
+<li><a href="#what-the-rule-cannot-see">What the rule cannot see</a></li>
+<li><a href="#what-the-rule-matches">What the rule matches</a></li>
+<li><a href="#run-this-rule-alone">Run this rule alone</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>JWT_SIGN</code> lists the calls that mint JSON Web Tokens: <code>jwt.sign(</code> from the <code>jsonwebtoken</code> package, any <code>.sign(</code> on a name that contains <code>jwt</code>, and <code>new SignJWT</code> from <code>jose</code>. The rule's kind is <code>inventory</code>, so a hit is not a problem in itself. It shows where the tokens your services trust are made, which is where their lifetime, algorithm and key are decided.</p>
+<h2 id="what-to-check">What to check</h2>
+<ol>
+<li><strong>Tokens expire.</strong> In <code>jsonwebtoken</code> that is the <code>expiresIn</code> option, in <code>jose</code> it is <code>setExpirationTime</code>. A token without an <code>exp</code> claim carries no end date, so a leaked one keeps working until the key changes.</li>
+<li><strong>The algorithm suits the trust model.</strong> With an HMAC algorithm (<code>HS256</code> and friends) every service that verifies holds the same secret, so any of them can mint tokens for all of them. With <code>RS256</code>, <code>PS256</code> or <code>ES256</code> only the issuer holds the private key and the others get the public key. When no <code>algorithm</code> option is given, <code>jsonwebtoken</code> signs with <code>HS256</code>.</li>
+<li><strong>Where the key comes from.</strong> A string literal in the call also fires <a class="rule-ref" href="/weak-crypto-scan/rules/key-literal/"><code>KEY_LITERAL</code></a>, and an environment variable with a literal fallback fires <a class="rule-ref" href="/weak-crypto-scan/rules/secret-default/"><code>SECRET_DEFAULT</code></a>. A literal key lets anyone with the source mint tokens, and a literal fallback does the same whenever the variable is unset.</li>
+<li><strong>Nothing sensitive is in the payload.</strong> A signed token is encoded, not encrypted. Whoever holds the token can read every claim in it, so leave out personal data and internal details the client does not need.</li>
+</ol>
+<p>A signing call that covers all four, with the key loaded from the environment:</p>
+<pre data-lang="js" tabindex="0"><code class="language-js">const privateKey = process.env.JWT_PRIVATE_KEY;
+const token = jwt.sign({ sub: user.id }, privateKey, {
+  algorithm: 'ES256',
+  expiresIn: '15m',
+  issuer: 'https://accounts.example',
+  audience: 'orders-api',
+});</code></pre>
+<p>Changing the algorithm or the key changes what verifiers must accept. Roll it out as a migration: verifiers accept the old and the new form for a period, issuers sign only the new one, then the old one is removed.</p>
+<h2 id="what-the-rule-cannot-see">What the rule cannot see</h2>
+<ul>
+<li><strong>Other languages.</strong> PyJWT's <code>jwt.encode(</code> and java-jwt's <code>JWT.create()...sign(</code> are not matched, and neither is <code>new jose.SignJWT</code> written with a namespace.</li>
+<li><strong>What the helper does.</strong> A project's own <code>jwtUtil.sign(user)</code> matches by name. Open it and check the four points inside.</li>
+<li><strong>Token lifetime set elsewhere.</strong> An <code>exp</code> claim built into the payload by hand does the same job as <code>expiresIn</code>, so read the payload before you report a missing expiry.</li>
+</ul>
+<h2 id="what-the-rule-matches">What the rule matches</h2>
+<p>These lines come from the scanner's self-test, which runs on every release with both regex engines. The rule has to match each line in the first block.</p>
+<p class="sample-label">Matched</p>
+<pre class="samples" tabindex="0"><code>jwt.sign(payload, secret)</code></pre>
+<details>
+<summary>The pattern</summary>
+<pre class="regex" tabindex="0"><code>(?i)jwt\w*\.sign\(|jsonwebtoken\w*\.sign\(|new SignJWT</code></pre>
+<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+</details>
+<h2 id="run-this-rule-alone">Run this rule alone</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules JWT_SIGN --out /tmp/jwt-sign-hits.tsv</code></pre>
+<p>Or pick its rows out of a scan you already have. The rule name is the second column of the output file:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "JWT_SIGN"' /tmp/weak-crypto-findings.tsv</code></pre>
+<p>All options are on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-verify/"><code>JWT_VERIFY</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>JWT verification (is there an algorithms allow-list? where does the secret come from?)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-alg/"><code>JWT_ALG</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>algorithm settings (algorithms: [...], alg: '...')</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/key-literal/"><code>KEY_LITERAL</code></a></td><td><span class="badge badge-weak">weak</span></td><td>string literal passed where a key or password belongs (createHmac, createCipheriv, jwt.sign / verify, CryptoJS, pbkdf2 / scrypt, AES.new, Fernet, SecretKeySpec, aes.NewCipher, hash_hmac, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/secret-default/"><code>SECRET_DEFAULT</code></a></td><td><span class="badge badge-weak">weak</span></td><td>secret read from the environment or configuration with a literal fallback: process.env.X || '...', os.environ.get('X', '...'), env('X', '...'), ${X:-...} in shell and compose files, Spring ${x:...} (a missing variable silently runs on a public value)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-ignore-exp/"><code>JWT_IGNORE_EXP</code></a></td><td><span class="badge badge-weak">weak</span></td><td>expiry or signature checks switched off (ignoreExpiration, verify_signature: False, ValidateLifetime = false, RequireSignedTokens = false)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/jwt-none/"><code>JWT_NONE</code></a></td><td><span class="badge badge-weak">weak</span></td><td>'none' algorithm set or accepted</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/jwt/">JWT</a> in the triage guide. If a hit turns out to be a weak choice, the common replacements are in one table: <a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://github.com/auth0/node-jsonwebtoken/blob/master/README.md">jsonwebtoken README</a></li>
+<li><a href="https://github.com/panva/jose/blob/main/docs/jwt/sign/classes/SignJWT.md">jose: SignJWT</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8725.html">RFC 8725: JSON Web Token Best Current Practices</a></li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/jwt-decode/"><span>Previous</span>JWT_DECODE</a>
+<a class="next" href="/weak-crypto-scan/rules/jwt-alg/"><span>Next</span>JWT_ALG</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/JWT_SIGN.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

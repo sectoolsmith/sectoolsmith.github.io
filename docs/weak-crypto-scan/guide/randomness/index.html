@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insecure randomness in code: tokens, OTPs, IDs and draws</title>
+<meta name="description" content="One question for every random value: is it a secret, or does someone gain by predicting it? Tokens, OTPs and codes are findings; jitter and sampling are not.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/guide/randomness/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Insecure randomness in code: tokens, OTPs, IDs and draws">
+<meta property="og:description" content="One question for every random value: is it a secret, or does someone gain by predicting it? Tokens, OTPs and codes are findings; jitter and sampling are not.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/guide/randomness/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Triage guide","item":"https://sectoolsmith.github.io/weak-crypto-scan/guide/"},{"@type":"ListItem","position":4,"name":"Randomness","item":"https://sectoolsmith.github.io/weak-crypto-scan/guide/randomness/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Insecure randomness in code: tokens, OTPs, IDs and draws","description":"One question for every random value: is it a secret, or does someone gain by predicting it? Tokens, OTPs and codes are findings; jitter and sampling are not.","url":"https://sectoolsmith.github.io/weak-crypto-scan/guide/randomness/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/guide/randomness/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-guide">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+<li aria-current="page">Randomness</li>
+</ol>
+</nav>
+<article class="doc">
+<header class="doc-head">
+<h1>Insecure randomness in code: tokens, OTPs, IDs and draws</h1>
+</header>
+<div class="prose">
+<p class="note">One chapter of the <a href="/weak-crypto-scan/guide/">triage guide</a> that ships with weak-crypto-scan 1.0.1.</p>
+<p><a class="rule-ref" href="/weak-crypto-scan/rules/pseudo-random/"><code>PSEUDO_RANDOM</code></a> is <code>weak</code>; <a class="rule-ref" href="/weak-crypto-scan/rules/math-random/"><code>MATH_RANDOM</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/random-lib/"><code>RANDOM_LIB</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/uuid-v1/"><code>UUID_V1</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/lodash-random/"><code>LODASH_RANDOM</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/date-token/"><code>DATE_TOKEN</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/rand-call/"><code>RAND_CALL</code></a> <a class="rule-ref" href="/weak-crypto-scan/rules/py-random/"><code>PY_RANDOM</code></a> are <code>review</code>; <a class="rule-ref" href="/weak-crypto-scan/rules/csprng-good/"><code>CSPRNG_GOOD</code></a> is <code>good</code>.</p>
+<p>The question is always: <strong>is the value a secret, or does someone gain by predicting it?</strong> If yes, it must come from a CSPRNG.</p>
+<p>Findings:</p>
+<ul>
+<li>OTPs, verification and reset codes, session or CSRF tokens, API keys, password generation, invite and referral codes, voucher or gift-card codes with money value, temporary passwords, filenames or URLs that act as the only access control ("unguessable link").</li>
+<li>IDs that double as authorisation, where knowing the ID is enough to read the record.</li>
+<li>Tokens built from time (<a class="rule-ref" href="/weak-crypto-scan/rules/date-token/"><code>DATE_TOKEN</code></a>): <code>Date.now()</code>, <code>uniqid()</code>, a timestamp plus a counter, or a hash of any of these, as in <code>md5(uniqid())</code> or <code>sha256(email + Date.now())</code>. Guessable to within a small window, and hashing does not widen it. The rule also fires on hashes that only have to be unique, such as a file name or a cache-busting key.</li>
+<li><a class="rule-ref" href="/weak-crypto-scan/rules/uuid-v1/"><code>UUID_V1</code></a> used as a secret: v1 embeds a timestamp and node ID, so neighbours are predictable. As a plain database key it is fine.</li>
+<li>Shuffles and draws with money or fairness at stake (prize draws, lotteries, card games).</li>
+</ul>
+<p>Not findings: jitter, sampling, A/B bucketing, animation, test data, load balancing, non-secret request IDs.</p>
+<p><a class="rule-ref" href="/weak-crypto-scan/rules/random-lib/"><code>RANDOM_LIB</code></a>: check the library and the installed version. Some generators are built to be unguessable (<code>nanoid</code>, <code>uuid</code> v4, <code>crypto-random-string</code>), some only promise uniqueness and say so (<code>shortid</code>, <code>uniqid</code>, <code>cuid</code>), some are plain pseudo-random generators (<code>chance</code>, <code>random-js</code>), and some changed their source of randomness between versions. Read the version in the lock file and the library's own documentation before you call it either way.</p>
+<p>A short code is a second weakness on top of the generator. Six digits from a perfect CSPRNG still fall to brute force if nothing limits attempts. When you report an OTP generator, check for an attempt limit and expiry and mention their absence, but keep it as a note unless it was in scope.</p>
+<p><a class="rule-ref" href="/weak-crypto-scan/rules/csprng-good/"><code>CSPRNG_GOOD</code></a> shows where the safe primitive is used. When the same repo has both, the fix is a one-line change and you can say so.</p>
+<h2 id="rules-in-this-chapter">Rules in this chapter</h2>
+<div class="table-wrap" role="group" aria-label="Rules in this chapter" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/math-random/"><code>MATH_RANDOM</code></a></td><td><span class="badge badge-review">review</span></td><td>Math.random() (a finding only when the value is a token, OTP, code, password or key)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/random-lib/"><code>RANDOM_LIB</code></a></td><td><span class="badge badge-review">review</span></td><td>import of a random / id / OTP generator library (is its generator a CSPRNG in the installed version?)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/uuid-v1/"><code>UUID_V1</code></a></td><td><span class="badge badge-review">review</span></td><td>UUID v1 (timestamp + MAC address: guessable when used as a token)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/lodash-random/"><code>LODASH_RANDOM</code></a></td><td><span class="badge badge-review">review</span></td><td>lodash random / sample / shuffle (Math.random underneath)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/date-token/"><code>DATE_TOKEN</code></a></td><td><span class="badge badge-review">review</span></td><td>token / OTP / secret-like name assigned from a timestamp, or a hash fed with the clock: md5(uniqid()), sha256(email + Date.now()) (predictable when the result is used as a token)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/rand-call/"><code>RAND_CALL</code></a></td><td><span class="badge badge-review">review</span></td><td>bare rand( / srand( call (PHP, Ruby, C, Perl, SQL: not a CSPRNG; a finding only when the value is a token, OTP, code, password or key)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/pseudo-random/"><code>PSEUDO_RANDOM</code></a></td><td><span class="badge badge-weak">weak</span></td><td>crypto.pseudoRandomBytes (deprecated)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/py-random/"><code>PY_RANDOM</code></a></td><td><span class="badge badge-review">review</span></td><td>Python random module (not a CSPRNG; the secrets module is)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/csprng-good/"><code>CSPRNG_GOOD</code></a></td><td><span class="badge badge-good">good</span></td><td>CSPRNG in use: randomBytes / randomInt / randomUUID / getRandomValues, SecureRandom, Python secrets / os.urandom, Go crypto/rand, PHP random_bytes / random_int, .NET RandomNumberGenerator</td></tr>
+</tbody>
+</table></div>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead of MD5, SHA-1, DES, ECB and Math.random</a>: replacements for the common weak choices, in one table</li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/guide/keys-and-secrets/"><span>Previous</span>Keys and secrets</a>
+<a class="next" href="/weak-crypto-scan/guide/jwt/"><span>Next</span>JWT</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/v1.0.1/skills/weak-crypto-scan/references/triage.md">source of this page</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/" class="active">Triage guide</a>
+<ul>
+<li><a href="/weak-crypto-scan/guide/hashing/">Hashing</a></li>
+<li><a href="/weak-crypto-scan/guide/password-hashing/">Password hashing and key derivation</a></li>
+<li><a href="/weak-crypto-scan/guide/ciphers/">Ciphers</a></li>
+<li><a href="/weak-crypto-scan/guide/keys-and-secrets/">Keys and secrets</a></li>
+<li><a href="/weak-crypto-scan/guide/randomness/" aria-current="page">Randomness</a></li>
+<li><a href="/weak-crypto-scan/guide/jwt/">JWT</a></li>
+<li><a href="/weak-crypto-scan/guide/signatures/">Signatures and comparisons</a></li>
+<li><a href="/weak-crypto-scan/guide/public-key/">Public-key crypto</a></li>
+<li><a href="/weak-crypto-scan/guide/transport/">Transport</a></li>
+<li><a href="/weak-crypto-scan/guide/other-languages/">Other languages and tools</a></li>
+<li><a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a></li>
+</ul></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

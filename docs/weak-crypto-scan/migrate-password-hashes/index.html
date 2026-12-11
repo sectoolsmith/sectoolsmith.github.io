@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migrate MD5 or SHA-1 password hashes to Argon2id or bcrypt</title>
+<meta name="description" content="How to move stored MD5 or SHA-1 password hashes to a real password hash without a mass reset: re-hash at login, or wrap every old hash now.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/migrate-password-hashes/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Migrate MD5 or SHA-1 password hashes to Argon2id or bcrypt">
+<meta property="og:description" content="How to move stored MD5 or SHA-1 password hashes to a real password hash without a mass reset: re-hash at login, or wrap every old hash now.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/migrate-password-hashes/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Migrate password hashes","item":"https://sectoolsmith.github.io/weak-crypto-scan/migrate-password-hashes/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Migrate MD5 or SHA-1 password hashes to Argon2id or bcrypt","description":"How to move stored MD5 or SHA-1 password hashes to a real password hash without a mass reset: re-hash at login, or wrap every old hash now.","url":"https://sectoolsmith.github.io/weak-crypto-scan/migrate-password-hashes/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/migrate-password-hashes/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-doc">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li aria-current="page">Migrate password hashes</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1>Migrate MD5 or SHA-1 password hashes to Argon2id or bcrypt</h1>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#two-ways-to-migrate">Two ways to migrate</a></li>
+<li><a href="#what-goes-wrong-in-practice">What goes wrong in practice</a></li>
+<li><a href="#steps">Steps</a></li>
+<li><a href="#example-verify-and-upgrade-at-login">Example: verify and upgrade at login</a></li>
+<li><a href="#which-scanner-hits-lead-here">Which scanner hits lead here</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p class="lead">This page applies when a hit on MD5, SHA-1 or another fast hash turns out to be password storage: hashes that a login compares against. Anyone with a copy can test guesses against a fast hash at great speed. The fix is a password hash such as Argon2id, scrypt or bcrypt, and it can be rolled out without asking every user for a new password.</p>
+<h2 id="two-ways-to-migrate">Two ways to migrate</h2>
+<p><strong>Re-hash at the next successful login.</strong> At login the application has the password in hand. Check it against the old hash, and if it matches, write the new hash over the old one. No batch job is needed, but each old hash stays until its user logs in again.</p>
+<p><strong>Wrap every stored hash now.</strong> A one-off job computes the new password hash over each stored old hash, for example <code>scrypt(md5_hex)</code>, and replaces the old value. At login, hash the password with the old function, check the result with the new one, and on a match store a direct hash of the password. No bare fast hash is left in the live table. The Django documentation shows the same pattern with PBKDF2 over MD5, and warns that the job takes minutes for a few thousand users. OWASP notes that layering "can make the hashes easier to crack", which is why wrapped values are replaced at the next login.</p>
+<p><strong>Accounts that never log in again</strong> keep their old or wrapped hash either way. OWASP describes the remedy: after a long inactivity, delete the stored hash and require a password reset. Users and support staff may read a mass expiry as a sign of a breach.</p>
+<h2 id="what-goes-wrong-in-practice">What goes wrong in practice</h2>
+<ul>
+<li><strong>No record of the scheme.</strong> Each row has to say how it was hashed, in a separate column or a prefix such as Django's <code>&lt;algorithm&gt;$&lt;iterations&gt;$&lt;salt&gt;$&lt;hash&gt;</code>.</li>
+<li><strong>The cost is not stored.</strong> Keep the algorithm and parameters in the stored value, as the PHC string format does, so that raising the cost later is another re-hash at login.</li>
+<li><strong>A late write overwrites a newer hash.</strong> A user can change their password while the wrapping job runs, or between the check and the write of a re-hash at login. If a value made from the old password is then written over the new hash, the old password works again and the new one does not. In both places, replace a row only if it still holds the value that was read, for example with <code>UPDATE users SET pw = ? WHERE id = ? AND pw = ?</code>.</li>
+<li><strong>The login path rebuilds a different value.</strong> The job wraps the stored text as it stands, so the login path has to recompute exactly that text: the same encoding, the same letter case and any old salt. Upper-case hex, base64 or a salted <code>md5(salt + password)</code> each need their own handling. Test the job and a login on a copy of real rows first.</li>
+<li><strong>Raw bytes fed to bcrypt.</strong> Most bcrypt implementations read at most 72 bytes, and the original bcrypt takes the password as a null-terminated string, so a raw binary hash is cut at its first zero byte. OWASP advises printable encoding such as base64. A hex MD5 (32 characters) or SHA-1 (40 characters) fits within 72 bytes.</li>
+<li><strong>Password shucking.</strong> When the inner hash is unsalted, an attacker holding a leaked MD5 or SHA-1 of the same password from another breach can test it directly against the wrapped value. Cracking the password then comes down to cracking the inner hash. OWASP names a pepper, a secret kept outside the database, as the mitigation.</li>
+<li><strong>Memory under load.</strong> A memory-hard hash takes its memory on every login: scrypt with N=2^17 and r=8 needs 128 MiB while it runs. Size the setting against peak concurrent logins and the memory limit of the process, and rate-limit the login endpoint. OWASP warns that a work factor set too high lets an attacker exhaust the server with login attempts.</li>
+<li><strong>Comparisons that leak timing.</strong> Compare hashes with Python's <code>hmac.compare_digest</code> or Node's <code>crypto.timingSafeEqual</code>, not with <code>==</code>. Django also warns that logins for users on an old algorithm take a different time from logins for unknown users, which can reveal which accounts exist.</li>
+<li><strong>Copies of the old hashes.</strong> Converting the live table changes nothing in backups, replicas, exports, logs or analytics copies that already hold them. Find those and remove or expire them too.</li>
+</ul>
+<h2 id="steps">Steps</h2>
+<ol>
+<li>Choose the algorithm and its parameters. At the time of writing, the OWASP cheat sheet recommends Argon2id with at least 19 MiB of memory, two iterations and one degree of parallelism, then scrypt with N=2^17, r=8 and p=1, and bcrypt with a work factor of at least 10 only for legacy systems where Argon2 and scrypt are not available. Check the current version.</li>
+<li>Mark the scheme on every row, and let the login accept both schemes.</li>
+<li>Write only the new scheme for new passwords and password changes.</li>
+<li>Re-hash at login, or run the wrapping job and then re-hash at login.</li>
+<li>Count the rows left on an old scheme, and once the number stops falling, decide on resets.</li>
+<li>Remove the old verification code, and deal with the copies listed above.</li>
+</ol>
+<h2 id="example-verify-and-upgrade-at-login">Example: verify and upgrade at login</h2>
+<p>This example uses only Python's standard library (<code>hashlib.scrypt</code>). In production a maintained Argon2id or bcrypt library is the usual choice. The parameters follow the OWASP scrypt minimum. OpenSSL refuses them under its default memory limit of 32 MiB, hence <code>maxmem</code>. At the time of writing, the <code>/usr/bin/python3</code> of Apple's developer tools is built against LibreSSL and has no <code>hashlib.scrypt</code>, so the example stops there with <code>AttributeError</code>.</p>
+<pre data-lang="python" tabindex="0"><code class="language-python">import hashlib, hmac, os
+
+COST = (2**17, 8, 1)                # scrypt N, r, p: the minimum named by OWASP at the time of writing
+CAP = 1024**3                       # the most memory one hash may take: 1 GiB. This COST takes 128 MiB
+
+def scrypt(data, salt, cost):
+    n, r, p = cost
+    return hashlib.scrypt(data, salt=salt, n=n, r=r, p=p, maxmem=CAP)
+
+def make(scheme, data):             # stored value: scheme$n,r,p$salt$hash
+    salt = os.urandom(16)
+    return "$".join((scheme, "%d,%d,%d" % COST, salt.hex(), scrypt(data, salt, COST).hex()))
+
+def wrap_md5(md5_hex):              # the one-off job run over every legacy row
+    return make("scrypt-md5", md5_hex.lower().encode())
+
+def login(stored, password):
+    scheme, cost, salt, digest = stored.split("$")
+    if scheme not in ("scrypt", "scrypt-md5"):
+        return False, stored
+    cost = tuple(int(part) for part in cost.split(","))
+    data = password.encode()
+    if scheme == "scrypt-md5":
+        data = hashlib.md5(data).hexdigest().encode()
+    ok = hmac.compare_digest(scrypt(data, bytes.fromhex(salt), cost).hex(), digest)
+    if ok and (scheme, cost) != ("scrypt", COST):
+        stored = make("scrypt", password.encode())   # save it only if the row is unchanged
+    return ok, stored</code></pre>
+<p>A wrapped old row, a new row and a wrong password, in the same file:</p>
+<pre data-lang="python" tabindex="0"><code class="language-python">old = wrap_md5(hashlib.md5(b"EXAMPLE-old-password").hexdigest())
+new = make("scrypt", b"EXAMPLE-new-password")
+for row, attempt in ((old, "EXAMPLE-old-password"), (new, "EXAMPLE-new-password"),
+                     (old, "EXAMPLE-wrong-password")):
+    ok, saved = login(row, attempt)
+    print(row.split("$")[0], ok, "now stored as", saved.split("$")[0], saved == row)</code></pre>
+<p>It prints <code>scrypt-md5 True now stored as scrypt False</code>, <code>scrypt True now stored as scrypt True</code> and <code>scrypt-md5 False now stored as scrypt-md5 True</code>: the old row is replaced, the new row is kept, and a wrong password changes nothing. Changing <code>COST</code> later makes <code>login</code> re-hash each row stored at another cost. <code>CAP</code> bounds the memory that a cost read from a stored value can take. A cost that needs more raises <code>ValueError</code> on every call, so raise <code>CAP</code> together with <code>COST</code>: each doubling of N doubles the memory. Keep <code>CAP</code> below the memory one login may use in your process; <code>hashlib</code> refuses a limit of 2 GiB or more. <code>wrap_md5</code> puts the old value in lower case because <code>login</code> rebuilds it as lower-case hex. A stored value that does not parse raises an exception, usually <code>ValueError</code>. The caller should treat any exception from <code>login</code> as a failed login and log only its type, because the arguments of an exception can hold the password.</p>
+<h2 id="which-scanner-hits-lead-here">Which scanner hits lead here</h2>
+<p>A hit leads here when the hashed value is a stored password:</p>
+<ul>
+<li><a class="rule-ref" href="/weak-crypto-scan/rules/hash-md5/"><code>HASH_MD5</code></a> and <a class="rule-ref" href="/weak-crypto-scan/rules/hash-sha1/"><code>HASH_SHA1</code></a>: <code>crypto.createHash('md5')</code> and <code>crypto.createHash('sha1')</code> in JavaScript.</li>
+<li><a class="rule-ref" href="/weak-crypto-scan/rules/md5-call/"><code>MD5_CALL</code></a>: bare <code>md5(</code> and <code>sha1(</code> calls, such as PHP's.</li>
+<li><a class="rule-ref" href="/weak-crypto-scan/rules/py-hash/"><code>PY_HASH</code></a>: <code>hashlib.md5</code> and <code>hashlib.sha1</code> in Python.</li>
+<li><a class="rule-ref" href="/weak-crypto-scan/rules/php-crypto/"><code>PHP_CRYPTO</code></a>: <code>crypt(</code> and <code>hash('md5', ...)</code> in PHP.</li>
+<li><a class="rule-ref" href="/weak-crypto-scan/rules/kdf/"><code>KDF</code></a>: password hashing calls whose cost needs checking.</li>
+</ul>
+<p>The old verification path stays a hit after the migration: the <code>hashlib.md5</code> line above is reported as <a class="rule-ref" href="/weak-crypto-scan/rules/py-hash/"><code>PY_HASH</code></a>. The <a href="/weak-crypto-scan/guide/password-hashing/">password hashing chapter</a> of the guide says how to judge these hits.</p>
+<h2 id="references">References</h2>
+<ul>
+<li>OWASP: <a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">Password Storage Cheat Sheet</a>, the sections "Upgrading Legacy Hashes", "Upgrading the Work Factor" and "Pre-Hashing Passwords with bcrypt"</li>
+<li>Django: <a href="https://docs.djangoproject.com/en/stable/topics/auth/passwords/">Password management in Django</a>, "Password upgrading" and "Password upgrading without requiring a login"</li>
+<li>C2SP: <a href="https://github.com/C2SP/C2SP/blob/main/phc-strings.md">PHC string format</a></li>
+<li>Python: <a href="https://docs.python.org/3/library/hashlib.html#hashlib.scrypt">hashlib.scrypt</a> and <a href="https://docs.python.org/3/library/hmac.html#hmac.compare_digest">hmac.compare_digest</a></li>
+<li>Node.js: <a href="https://nodejs.org/api/crypto.html#cryptotimingsafeequala-b">crypto.timingSafeEqual</a></li>
+</ul>
+</div>
+</article>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/pages/weak-crypto-scan/migrate-password-hashes.md">source of this page</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/" aria-current="page">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

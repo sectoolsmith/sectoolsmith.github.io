@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is 'aes-256-cbc' secure? DES, RC4 and cipher names in code</title>
+<meta name="description" content="Is &#x27;aes-256-cbc&#x27;, &#x27;des-ede3-cbc&#x27; or &#x27;rc4&#x27; in your code a problem? Which cipher names are findings, which are harmless, and what to use instead.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/cipher-algo/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Is &#x27;aes-256-cbc&#x27; secure? DES, RC4 and cipher names in code">
+<meta property="og:description" content="Is &#x27;aes-256-cbc&#x27;, &#x27;des-ede3-cbc&#x27; or &#x27;rc4&#x27; in your code a problem? Which cipher names are findings, which are harmless, and what to use instead.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/cipher-algo/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"CIPHER_ALGO","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/cipher-algo/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Is 'aes-256-cbc' secure? DES, RC4 and cipher names in code","description":"Is 'aes-256-cbc', 'des-ede3-cbc' or 'rc4' in your code a problem? Which cipher names are findings, which are harmless, and what to use instead.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/cipher-algo/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/cipher-algo/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">CIPHER_ALGO</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">CIPHER_ALGO</span><span class="visually-hidden">: </span>Is 'aes-256-cbc' secure? DES, RC4 and cipher names in code</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-review">review</span> depends on what the value is used for</dd></div>
+<div><dt>What a hit means</dt><dd>cipher name in a string literal (des, 3des, rc4, blowfish, aes-*-ecb/cbc/gcm, ...)</dd></div>
+<div><dt>Languages</dt><dd>JavaScript, TypeScript, Python, PHP, Java, Ruby, SQL, YAML, Config files</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/ciphers/">Ciphers</a></dd></div>
+<div><dt>Weakness</dt><dd><a href="https://cwe.mitre.org/data/definitions/327.html">CWE-327</a>: Use of a Broken or Risky Cryptographic Algorithm</dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#when-a-hit-is-a-finding">When a hit is a finding</a></li>
+<li><a href="#when-it-is-harmless">When it is harmless</a></li>
+<li><a href="#when-there-are-many-hits">When there are many hits</a></li>
+<li><a href="#what-to-do-instead">What to do instead</a></li>
+<li><a href="#what-the-rule-cannot-see">What the rule cannot see</a></li>
+<li><a href="#what-the-rule-matches">What the rule matches</a></li>
+<li><a href="#run-this-rule-alone">Run this rule alone</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>CIPHER_ALGO</code> finds a cipher name written as a quoted string: <code>'des-ede3-cbc'</code>, <code>"DESede"</code>, <code>'rc4'</code>, <code>'blowfish'</code>, <code>'aes-256-cbc'</code>, <code>'aes-256-gcm'</code>, <code>'chacha20-poly1305'</code> and similar. Good choices are listed as well as weak ones, which is why the rule's kind is <code>review</code>. The question for each hit is which algorithm and mode it names, and what the encryption protects. In short: <code>'aes-256-cbc'</code> is sound only with a MAC over the IV and ciphertext, AES-GCM and ChaCha20-Poly1305 are the usual choice, and DES, 3DES and RC4 are legacy ciphers to replace.</p>
+<h2 id="when-a-hit-is-a-finding">When a hit is a finding</h2>
+<ul>
+<li><strong>DES, 3DES, RC4, RC2, Blowfish or IDEA</strong>: legacy ciphers.</li>
+<li><strong>Any <code>-ecb</code> mode.</strong> Identical plaintext blocks encrypt to identical ciphertext blocks, so structure leaks. <a class="rule-ref" href="/weak-crypto-scan/rules/ecb/"><code>ECB</code></a> fires on the same line.</li>
+<li><strong>AES-CBC, CTR, CFB or OFB with no MAC over the IV and ciphertext.</strong> The data is malleable, and CBC with distinguishable padding errors is a padding oracle. Usually Medium, and High when the ciphertext comes back from an untrusted party, such as a cookie, a URL parameter or a token.</li>
+<li><strong>AES-GCM, AES-CCM or ChaCha20-Poly1305</strong> are good choices. They are only a finding when the nonce repeats under one key or the authentication tag is never checked on decrypt.</li>
+</ul>
+<h2 id="when-it-is-harmless">When it is harmless</h2>
+<ul>
+<li>The name sits in a deny-list, a comment, or migration code that exists to move away from it.</li>
+<li>A third party dictates the cipher. Report it as forced by a third party and name the provider.</li>
+<li>Tests and fixtures, and plain words that happen to match, such as a <code>'des'</code> string in a French or Spanish label.</li>
+</ul>
+<h2 id="when-there-are-many-hits">When there are many hits</h2>
+<p>Pull out legacy ciphers and ECB first:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "CIPHER_ALGO"' hits.tsv | grep -iE "[\"'](des|3des|des3|desede|tripledes|rc[24]|blowfish|bf|idea|seed)\b|ecb"</code></pre>
+<p>Then read each CBC or CTR hit for a MAC, and each GCM hit for the nonce and the tag check.</p>
+<h2 id="what-to-do-instead">What to do instead</h2>
+<p>Use AES-256-GCM or ChaCha20-Poly1305 with a fresh random nonce for every message and the tag verified. In Node.js that is <code>crypto.createCipheriv('aes-256-gcm', key, crypto.randomBytes(12))</code>, with <code>getAuthTag()</code> on encrypt and <code>setAuthTag()</code> on decrypt. In PHP, <code>openssl_encrypt</code> with <code>'aes-256-gcm'</code> returns the tag through its <code>$tag</code> argument. On decrypt, check that the tag is 16 bytes long before you pass it to <code>openssl_decrypt</code>, which does not check its length. In Python, the <code>cryptography</code> package's <code>AESGCM</code> takes a nonce from <code>os.urandom(12)</code>. A vetted high-level API such as libsodium secretbox, Fernet or Tink also works.</p>
+<p>Stored ciphertext changes format, so plan a migration: read both for a period, write only the new one, then remove the old one.</p>
+<h2 id="what-the-rule-cannot-see">What the rule cannot see</h2>
+<p>The name has to be in quotes and spelled the OpenSSL way, and not every OpenSSL name is on the list: <code>'idea'</code> on its own, <code>'cast5-cbc'</code> and plain <code>'chacha20'</code>, which has no MAC, are not listed. Search for those by hand. Java's <code>"AES/CBC/PKCS5Padding"</code>, an unquoted YAML value such as <code>cipher: aes-256-cbc</code> and <code>openssl enc -aes-256-cbc</code> on a command line are not listed here.</p>
+<h2 id="what-the-rule-matches">What the rule matches</h2>
+<p>These lines come from the scanner's self-test, which runs on every release with both regex engines. The rule has to match each line in the first block and leave each line in the second block alone.</p>
+<p class="sample-label">Matched</p>
+<pre class="samples" tabindex="0"><code>const algo = 'des-ede3-cbc'
+cipher = "AES-256-ECB"
+SecretKeySpec k = new SecretKeySpec(keyBytes, "DES");</code></pre>
+<p class="sample-label">Left alone</p>
+<pre class="samples" tabindex="0"><code>const mode = 'design'
+const months = ['Okt', 'Nov', 'Des']
+"BF": "Burkina Faso",
+"seed": "node scripts/seed.js",
+UPDATE users SET pw = crypt($1, gen_salt('bf', 12))</code></pre>
+<details>
+<summary>The pattern</summary>
+<pre class="regex" tabindex="0"><code>&lt;Q&gt;(?&lt;!gen_salt\(&lt;Q&gt;)((?i:des-ede3?(-cbc|-ecb|-cfb|-ofb)?|des-(cbc|ecb|cfb|ofb)|des3|3des|desede|tripledes|rc4|rc2[-a-z0-9]*|bf-(cbc|ecb|cfb|ofb)|blowfish|aes-?(128|192|256)(-(ecb|cbc|ctr|gcm|ccm|cfb|cfb8|ofb|xts))?|chacha20-poly1305|(idea|seed)-(cbc|ecb|cfb|ofb)|camellia[-0-9a-z]*)|des|DES|bf)&lt;Q&gt;</code></pre>
+<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+</details>
+<h2 id="run-this-rule-alone">Run this rule alone</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules CIPHER_ALGO --out /tmp/cipher-algo-hits.tsv</code></pre>
+<p>Or pick its rows out of a scan you already have. The rule name is the second column of the output file:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "CIPHER_ALGO"' /tmp/weak-crypto-findings.tsv</code></pre>
+<p>All options are on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/ecb/"><code>ECB</code></a></td><td><span class="badge badge-weak">weak</span></td><td>ECB mode</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-iv/"><code>CIPHER_IV</code></a></td><td><span class="badge badge-inventory">inventory</span></td><td>createCipheriv / createDecipheriv (check algorithm, where the key and IV come from, auth tag)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/static-iv/"><code>STATIC_IV</code></a></td><td><span class="badge badge-review">review</span></td><td>IV or nonce that looks constant: all zeros, an empty fixed-size buffer, read from configuration, or sliced from the key (it must be random or unique per message)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-noiv/"><code>CIPHER_NOIV</code></a></td><td><span class="badge badge-weak">weak</span></td><td>crypto.createCipher / createDecipher (deprecated: MD5 key derivation, no IV)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/java-dotnet-crypto/"><code>JAVA_DOTNET_CRYPTO</code></a></td><td><span class="badge badge-review">review</span></td><td>Java / Kotlin / C#: MD5 or SHA-1 digests, DES / RC4 / ECB / default-mode ciphers, java.util.Random / ThreadLocalRandom / RandomStringUtils / System.Random, trust-all TLS and custom hostname verifiers, old protocol versions, ASP.NET machineKey algorithms (new Random( also matches JavaScript PRNG libraries)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/php-crypto/"><code>PHP_CRYPTO</code></a></td><td><span class="badge badge-review">review</span></td><td>PHP mcrypt_*, openssl_encrypt / decrypt, password_hash, crypt, mt_rand, uniqid, str_shuffle, crc32, hash('md5' / 'sha1', ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/ruby-crypto/"><code>RUBY_CRYPTO</code></a></td><td><span class="badge badge-review">review</span></td><td>Ruby (and Perl Digest::*): Digest::MD5 / SHA1, DES / RC4 / Blowfish / ECB ciphers, VERIFY_NONE</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/ciphers/">Ciphers</a> in the triage guide. Replacements for the common weak choices are in one table: <a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html">OWASP Cryptographic Storage Cheat Sheet</a></li>
+<li><a href="https://www.php.net/manual/en/function.openssl-encrypt.php">PHP openssl_encrypt</a></li>
+<li><a href="https://www.php.net/manual/en/function.openssl-decrypt.php">PHP openssl_decrypt</a></li>
+<li><a href="https://cryptography.io/en/latest/hazmat/primitives/aead/">cryptography: authenticated encryption</a></li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/cipher-iv/"><span>Previous</span>CIPHER_IV</a>
+<a class="next" href="/weak-crypto-scan/rules/ecb/"><span>Next</span>ECB</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/CIPHER_ALGO.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>weak-crypto-scan changelog: rules and options by release</title>
+<meta name="description" content="What changed in each release of weak-crypto-scan: the scanner&#x27;s rules and options, the Claude skill and the repository around them.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/changelog/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="weak-crypto-scan changelog: rules and options by release">
+<meta property="og:description" content="What changed in each release of weak-crypto-scan: the scanner&#x27;s rules and options, the Claude skill and the repository around them.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/changelog/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Changelog","item":"https://sectoolsmith.github.io/weak-crypto-scan/changelog/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"weak-crypto-scan changelog: rules and options by release","description":"What changed in each release of weak-crypto-scan: the scanner's rules and options, the Claude skill and the repository around them.","url":"https://sectoolsmith.github.io/weak-crypto-scan/changelog/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/changelog/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-doc">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li aria-current="page">Changelog</li>
+</ol>
+</nav>
+<article class="doc">
+<header class="doc-head">
+<h1>weak-crypto-scan changelog</h1>
+</header>
+<div class="prose">
+<p>Release dates are on the <a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">releases page</a>.</p>
+<h2 id="1-0-1">1.0.1</h2>
+<p><strong>Scanner</strong></p>
+<ul>
+<li><a class="rule-ref" href="/weak-crypto-scan/rules/key-size/"><code>KEY_SIZE</code></a> now flags RSA, DSA and DH keys under 2048 bits. Before, it matched only 512, 768 and 1024, so a 1536-bit key showed up only under the general <a class="rule-ref" href="/weak-crypto-scan/rules/rsa/"><code>RSA</code></a> rule.</li>
+<li><a class="rule-ref" href="/weak-crypto-scan/rules/key-size/"><code>KEY_SIZE</code></a> also flags elliptic curves under 224 bits by name: <code>secp112*</code> to <code>secp192*</code> (including <code>secp192r1</code> / <code>prime192v1</code> / P-192), the binary curves <code>sect113*</code> to <code>sect193*</code>, and <code>brainpoolP160</code> / <code>brainpoolP192</code>.</li>
+<li>Sample lines for both, so <code>--self-test</code> checks them with each regex engine. Still 56 rules.</li>
+</ul>
+<p><strong>Docs</strong></p>
+<ul>
+<li>The README and <code>references/triage.md</code> describe the new thresholds.</li>
+</ul>
+<h2 id="1-0-0">1.0.0</h2>
+<p>First public release.</p>
+<p><strong>Scanner</strong> (<code>skills/weak-crypto-scan/scripts/scan_weak_crypto.py</code>)</p>
+<ul>
+<li>56 regex rules in four kinds (<code>weak</code>, <code>review</code>, <code>inventory</code>, <code>good</code>): hashing, password hashing, ciphers and modes, keys and secrets, randomness, JWT, signatures, public-key sizes and padding, TLS and SSH settings. Deepest for JavaScript and TypeScript, solid for Python and PHP, one catch-all rule each for Java / Kotlin / C#, Go, Ruby and Swift / Objective-C, plus <code>openssl</code> command lines and SQL crypto functions.</li>
+<li>Scans one repository, a folder of repositories, a folder inside a repository or a plain folder. Reads any branch, tag or commit straight from git objects without checking anything out. By default it reads each repository's remote default branch as last fetched.</li>
+<li><code>--worktree</code> for the files on disk, <code>--fetch</code> to update remote-tracking refs first, <code>--only</code> / <code>--skip</code> to pick repositories, <code>--rules</code> / <code>--skip-rules</code> to pick rules, <code>--exclude</code> for paths.</li>
+<li>Two regex engines with the same results: <code>git grep -P</code>, and a built-in Python engine for machines where git has no PCRE support.</li>
+<li>Secret-looking values are masked in the output (<code>&lt;redacted:N&gt;</code>). <code>--mask</code> prints a whole file with such values masked, for reading the code around a hit.</li>
+<li><code>--diff</code> compares two scans, for example two branches.</li>
+<li><code>--self-test</code> checks every rule with both engines on the machine it runs on.</li>
+<li>Python 3.9 or newer and git. No other dependencies and no network access.</li>
+</ul>
+<p><strong>Skill</strong> (<code>skills/weak-crypto-scan/</code>)</p>
+<ul>
+<li><code>SKILL.md</code>: how to scope the work, run the scanner, verify each lead and match the effort to the request, from a quick answer to a full report.</li>
+<li>A library the team maintains itself and pulls in as a dependency is scanned at the commit the service's lock file pins, not at the library's default branch, and its findings are reported under the library's name. The scanner leaves dependency folders out, so without this step a service can look clean while the code that signs its tokens was never read.</li>
+<li><code>references/triage.md</code>: how to judge the hits of every rule, what is usually harmless, and how to rate what is left.</li>
+<li><code>references/report-template.md</code>: the report structure.</li>
+</ul>
+<p><strong>Repository</strong></p>
+<ul>
+<li>Plugin and marketplace manifests for Claude Code.</li>
+<li>A demo project that is vulnerable on purpose under <code>demo/legacy-app</code>. The picture in the README is the scanner's real output for it, built by <code>tools/make_demo.py</code>.</li>
+<li>Four test cases with deliberately vulnerable sample projects under <code>evals/</code>, and four unedited example answers under <code>examples/</code>.</li>
+<li>Tests on Linux, macOS and Windows.</li>
+</ul>
+</div>
+</article>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/CHANGELOG.md">source of this page</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/" aria-current="page">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>

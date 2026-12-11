@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mt_rand, uniqid, crypt() and mcrypt: weak crypto in PHP</title>
+<meta name="description" content="mt_rand, uniqid, crypt() and mcrypt in PHP: when a hit is a real token, password or encryption problem, when it is harmless, and the random_bytes fix.">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sectoolsmith.github.io/weak-crypto-scan/rules/php-crypto/">
+<link rel="stylesheet" href="/assets/site.ff04edf8b0.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="mt_rand, uniqid, crypt() and mcrypt: weak crypto in PHP">
+<meta property="og:description" content="mt_rand, uniqid, crypt() and mcrypt in PHP: when a hit is a real token, password or encryption problem, when it is harmless, and the random_bytes fix.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sectoolsmith.github.io/weak-crypto-scan/rules/php-crypto/">
+<meta property="og:site_name" content="sectoolsmith">
+<meta property="og:image" content="https://sectoolsmith.github.io/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="weak-crypto-scan: find weak, legacy and misused cryptography in your code, and report only what holds up. The scanner finds the leads, the Claude skill verifies them.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sectoolsmith.github.io/"},{"@type":"ListItem","position":2,"name":"weak-crypto-scan","item":"https://sectoolsmith.github.io/weak-crypto-scan/"},{"@type":"ListItem","position":3,"name":"Rules","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/"},{"@type":"ListItem","position":4,"name":"PHP_CRYPTO","item":"https://sectoolsmith.github.io/weak-crypto-scan/rules/php-crypto/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"mt_rand, uniqid, crypt() and mcrypt: weak crypto in PHP","description":"mt_rand, uniqid, crypt() and mcrypt in PHP: when a hit is a real token, password or encryption problem, when it is harmless, and the random_bytes fix.","url":"https://sectoolsmith.github.io/weak-crypto-scan/rules/php-crypto/","mainEntityOfPage":"https://sectoolsmith.github.io/weak-crypto-scan/rules/php-crypto/","inLanguage":"en-GB","dateModified":"2026-12-11","author":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"publisher":{"@type":"Organization","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"isPartOf":{"@type":"WebSite","name":"sectoolsmith","url":"https://sectoolsmith.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"weak-crypto-scan","codeRepository":"https://github.com/sectoolsmith/weak-crypto-scan"}}</script>
+</head>
+<body class="kind-rule">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><img src="/assets/favicon.svg" width="22" height="22" alt="">sectoolsmith</a>
+<nav class="top-nav" aria-label="Site">
+<a href="/weak-crypto-scan/">weak-crypto-scan</a>
+<a href="/weak-crypto-scan/rules/">Rules</a>
+<a href="/weak-crypto-scan/guide/">Triage guide</a>
+<a href="https://github.com/sectoolsmith/weak-crypto-scan">GitHub</a>
+</nav>
+<a class="menu-link" href="#site-nav">Menu</a>
+</div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/weak-crypto-scan/">weak-crypto-scan</a></li>
+<li><a href="/weak-crypto-scan/rules/">Rules</a></li>
+<li aria-current="page">PHP_CRYPTO</li>
+</ol>
+</nav>
+<article class="doc has-toc">
+<header class="doc-head">
+<h1><span class="rule-id">PHP_CRYPTO</span><span class="visually-hidden">: </span>mt_rand, uniqid, crypt() and mcrypt: weak crypto in PHP</h1>
+<dl class="facts">
+<div><dt>Kind</dt><dd><span class="badge badge-review">review</span> depends on what the value is used for</dd></div>
+<div><dt>What a hit means</dt><dd>PHP mcrypt_*, openssl_encrypt / decrypt, password_hash, crypt, mt_rand, uniqid, str_shuffle, crc32, hash('md5' / 'sha1', ...)</dd></div>
+<div><dt>Languages</dt><dd>PHP</dd></div>
+<div><dt>Rule group</dt><dd><a href="/weak-crypto-scan/guide/other-languages/">Other languages and tools</a></dd></div>
+<div><dt>Weakness</dt><dd><a href="https://cwe.mitre.org/data/definitions/327.html">CWE-327</a>: Use of a Broken or Risky Cryptographic Algorithm<br><a href="https://cwe.mitre.org/data/definitions/338.html">CWE-338</a>: Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG)<br><a href="https://cwe.mitre.org/data/definitions/916.html">CWE-916</a>: Use of Password Hash With Insufficient Computational Effort</dd></div>
+</dl>
+</header>
+<nav class="toc" aria-label="On this page">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#when-a-hit-is-a-finding">When a hit is a finding</a></li>
+<li><a href="#when-it-is-harmless">When it is harmless</a></li>
+<li><a href="#what-to-do-instead">What to do instead</a></li>
+<li><a href="#what-the-rule-cannot-see">What the rule cannot see</a></li>
+<li><a href="#what-the-rule-matches">What the rule matches</a></li>
+<li><a href="#run-this-rule-alone">Run this rule alone</a></li>
+<li><a href="#related-rules">Related rules</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<div class="prose">
+<p><code>PHP_CRYPTO</code> is the catch-all rule for PHP. It flags <code>mcrypt_*</code>, <code>crypt()</code>, <code>openssl_encrypt</code> and <code>openssl_decrypt</code>, <code>password_hash</code>, the generators <code>mt_rand</code>, <code>mt_srand</code>, <code>lcg_value</code>, <code>uniqid</code>, <code>str_shuffle</code> and <code>array_rand</code>, <code>crc32</code>, and the <code>hash*()</code> functions with <code>md2</code>, <code>md4</code>, <code>md5</code>, <code>sha1</code>, <code>crc32</code> or <code>adler32</code>. The rule's kind is <code>review</code>: it mixes weak calls with sound ones, so ask of each hit what the value protects.</p>
+<h2 id="when-a-hit-is-a-finding">When a hit is a finding</h2>
+<ul>
+<li><strong><code>mcrypt_*</code> in code that still runs.</strong> The extension was deprecated in PHP 7.1 and moved out of core in PHP 7.2, so this is a finding wherever it is reached.</li>
+<li><strong><code>crypt()</code> used to hash new passwords.</strong> The PHP manual says none of its algorithms suits new passwords: the standard DES, extended DES and MD5 (<code>$1$</code>) variants are far too fast to resist offline cracking, and the run time of SHA-256 and SHA-512 crypt grows with the square of the input length. A <code>crypt()</code> call that only checks old hashes during a migration is fine.</li>
+<li><strong><code>mt_rand</code>, <code>uniqid</code>, <code>str_shuffle</code>, <code>lcg_value</code> or <code>array_rand</code> making a secret</strong>: an OTP, a reset or session token, an API key, a voucher code. The manual says <code>mt_rand</code> and <code>uniqid</code> must not be used where values have to be unguessable. Hashing the result, as in <code>md5(uniqid())</code>, does not help.</li>
+<li><strong><code>hash('md5' | 'sha1', ...)</code> on passwords</strong>, or over content an attacker chooses where the hash serves as a signature. <code>crc32</code> is a checksum, so it proves nothing against someone who can change the data.</li>
+<li><strong><code>openssl_encrypt</code></strong> with ECB, CBC without a MAC, or a literal key. There is no key derivation: a short key is padded with zero bytes without a warning.</li>
+<li><strong><code>password_hash</code></strong> with a bcrypt cost below 10.</li>
+</ul>
+<h2 id="when-it-is-harmless">When it is harmless</h2>
+<ul>
+<li><code>password_hash</code> with <code>PASSWORD_DEFAULT</code> or a reasonable cost.</li>
+<li><code>mt_rand</code> and <code>array_rand</code> for shuffling, sampling or test data, and <code>uniqid</code> for a name that only has to be unique.</li>
+<li><code>crc32</code> and MD5 for cache keys and sharding.</li>
+<li>HMAC-SHA1 that a provider dictates: report it as forced by a third party.</li>
+</ul>
+<h2 id="what-to-do-instead">What to do instead</h2>
+<p>Use <code>password_hash</code> and <code>password_verify</code>, and <code>random_bytes</code> or <code>random_int</code> for anything secret. Moving stored hashes is a migration: verify with the old scheme at login, write the new hash, and remove the old code once no account needs it.</p>
+<pre data-lang="php" tabindex="0"><code class="language-php">$hash = password_hash($password, PASSWORD_DEFAULT);
+$ok = password_verify($password, $hash);
+$token = bin2hex(random_bytes(32));
+$otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);</code></pre>
+<p>For encryption, use <code>openssl_encrypt</code> with <code>aes-256-gcm</code>, a 32-byte key from configuration, a fresh IV from <code>random_bytes</code>, and the 16-byte tag stored with the ciphertext. Before <code>openssl_decrypt</code>, reject any tag that is not 16 bytes: the manual says the function does not check its length.</p>
+<h2 id="what-the-rule-cannot-see">What the rule cannot see</h2>
+<p><code>md5()</code> and <code>sha1()</code> called directly appear under <a class="rule-ref" href="/weak-crypto-scan/rules/md5-call/"><code>MD5_CALL</code></a>, <code>rand()</code> under <a class="rule-ref" href="/weak-crypto-scan/rules/rand-call/"><code>RAND_CALL</code></a>. A method named <code>crypt</code>, as in <code>$this-&gt;crypt(</code>, is skipped. Loose <code>==</code> on hashes in PHP is a finding of its own. <a class="rule-ref" href="/weak-crypto-scan/rules/sig-compare/"><code>SIG_COMPARE</code></a> reports some shapes, such as <code>md5($p) == $row['password']</code>, but <code>$hash == $stored</code> fires no rule.</p>
+<h2 id="what-the-rule-matches">What the rule matches</h2>
+<p>These lines come from the scanner's self-test, which runs on every release with both regex engines. The rule has to match each line in the first block and leave each line in the second block alone.</p>
+<p class="sample-label">Matched</p>
+<pre class="samples" tabindex="0"><code>$x = mcrypt_encrypt(MCRYPT_DES, $key, $data, MCRYPT_MODE_ECB);
+$h = hash('md5', $password);
+$token = uniqid();
+$h = crypt($password);
+$code = str_shuffle('0123456789');</code></pre>
+<p class="sample-label">Left alone</p>
+<pre class="samples" tabindex="0"><code>$h = hash('sha256', $password);
+$h = $this-&gt;crypt($x);
+$c = encrypt($x);</code></pre>
+<details>
+<summary>The pattern</summary>
+<pre class="regex" tabindex="0"><code>\b(mcrypt_\w+|openssl_(en|de)crypt|password_hash|mt_rand|crc32)\s*\(|\b(mt_srand|lcg_value|uniqid|str_shuffle|array_rand)\s*\(|\bhash(_hmac|_file|_init)?\(\s*&lt;Q&gt;(md2|md4|md5|sha1|crc32b?|adler32)&lt;Q&gt;|(?&lt;![\w.$&gt;:])crypt\s*\(</code></pre>
+<p>A regular expression, as it stands in the rule pack of version 1.0.1. <code>&lt;Q&gt;</code> stands for one quote character: <code>'</code>, <code>"</code> or a backtick. The scanner runs it with <code>git grep -P</code> or with Python's <code>re</code> module, and both give the same hits on the sample lines above.</p>
+</details>
+<h2 id="run-this-rule-alone">Run this rule alone</h2>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --rules PHP_CRYPTO --out /tmp/php-crypto-hits.tsv</code></pre>
+<p>Or pick its rows out of a scan you already have. The rule name is the second column of the output file:</p>
+<pre data-lang="bash" tabindex="0"><code class="language-bash">awk -F'\t' '$2 == "PHP_CRYPTO"' /tmp/weak-crypto-findings.tsv</code></pre>
+<p>All options are on the page <a href="/weak-crypto-scan/usage/">Use the scanner</a>.</p>
+<h2 id="related-rules">Related rules</h2>
+<div class="table-wrap" role="group" aria-label="Related rules" tabindex="0"><table class="rule-table">
+<thead><tr><th scope="col">Rule</th><th scope="col">Kind</th><th scope="col">What a hit means, in the scanner's words</th></tr></thead>
+<tbody>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/md5-call/"><code>MD5_CALL</code></a></td><td><span class="badge badge-weak">weak</span></td><td>bare md5( / sha1( call (JavaScript helpers, PHP built-ins, SQL) and node-forge md.md5 / md.sha1</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/rand-call/"><code>RAND_CALL</code></a></td><td><span class="badge badge-review">review</span></td><td>bare rand( / srand( call (PHP, Ruby, C, Perl, SQL: not a CSPRNG; a finding only when the value is a token, OTP, code, password or key)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/date-token/"><code>DATE_TOKEN</code></a></td><td><span class="badge badge-review">review</span></td><td>token / OTP / secret-like name assigned from a timestamp, or a hash fed with the clock: md5(uniqid()), sha256(email + Date.now()) (predictable when the result is used as a token)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/sig-compare/"><code>SIG_COMPARE</code></a></td><td><span class="badge badge-review">review</span></td><td>signature / HMAC / hash compared with ==, ===, .equals(, strcmp( or bytes.Equal( (not constant time; also check the signature is verified at all)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/kdf/"><code>KDF</code></a></td><td><span class="badge badge-review">review</span></td><td>password hashing and key derivation: pbkdf2, scrypt, argon2, bcrypt cost / salt rounds, PBEKeySpec, SecretKeyFactory, *PasswordEncoder, Rfc2898DeriveBytes (check the algorithm and the work factor)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/cipher-algo/"><code>CIPHER_ALGO</code></a></td><td><span class="badge badge-review">review</span></td><td>cipher name in a string literal (des, 3des, rc4, blowfish, aes-*-ecb/cbc/gcm, ...)</td></tr>
+<tr><td><a class="rule-ref" href="/weak-crypto-scan/rules/csprng-good/"><code>CSPRNG_GOOD</code></a></td><td><span class="badge badge-good">good</span></td><td>CSPRNG in use: randomBytes / randomInt / randomUUID / getRandomValues, SecureRandom, Python secrets / os.urandom, Go crypto/rand, PHP random_bytes / random_int, .NET RandomNumberGenerator</td></tr>
+</tbody>
+</table></div>
+<p>How to judge hits of this group of rules: <a href="/weak-crypto-scan/guide/other-languages/">Other languages and tools</a> in the triage guide. Replacements for the common weak choices are in one table: <a href="/weak-crypto-scan/guide/what-to-use-instead/">What to use instead</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://www.php.net/manual/en/function.crypt.php">crypt, PHP manual</a></li>
+<li><a href="https://www.php.net/manual/en/function.openssl-encrypt.php">openssl_encrypt, PHP manual</a></li>
+<li><a href="https://www.php.net/manual/en/function.mt-rand.php">mt_rand, PHP manual</a></li>
+<li><a href="https://www.php.net/manual/en/function.uniqid.php">uniqid, PHP manual</a></li>
+<li><a href="https://www.php.net/manual/en/function.openssl-decrypt.php">openssl_decrypt, PHP manual</a></li>
+<li><a href="https://www.php.net/manual/en/migration71.deprecated.php">Deprecated features in PHP 7.1.x, PHP manual</a></li>
+<li><a href="https://www.php.net/manual/en/migration72.other-changes.php">Other changes in PHP 7.2.x, PHP manual</a></li>
+</ul>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next page">
+<a class="prev" href="/weak-crypto-scan/rules/py-crypto/"><span>Previous</span>PY_CRYPTO</a>
+<a class="next" href="/weak-crypto-scan/rules/java-dotnet-crypto/"><span>Next</span>JAVA_DOTNET_CRYPTO</a>
+</nav>
+<p class="page-meta">Last changed <time datetime="2026-12-11">11 December 2026</time> · describes weak-crypto-scan 1.0.1 · <a href="https://github.com/sectoolsmith/sectoolsmith.github.io/blob/main/src/rules/PHP_CRYPTO.md">source of this page</a> · <a href="/weak-crypto-scan/rules/#about-these-pages">how these pages are written</a></p>
+</main>
+<nav id="site-nav" class="sidebar" aria-label="weak-crypto-scan">
+<p class="nav-heading">weak-crypto-scan</p>
+<ul>
+<li><a href="/weak-crypto-scan/">Overview</a></li>
+<li><a href="/weak-crypto-scan/install/">Install</a></li>
+<li><a href="/weak-crypto-scan/usage/">Use the scanner</a></li>
+<li><a href="/weak-crypto-scan/claude-skill/">Use it with Claude</a></li>
+<li><a href="/weak-crypto-scan/example-report/">Example report</a></li>
+<li><a href="/weak-crypto-scan/ci/">Check pull requests</a></li>
+</ul>
+<p class="nav-heading">Reference</p>
+<ul>
+<li><a href="/weak-crypto-scan/rules/" class="active">Rules <span class="count">56</span></a></li>
+<li><a href="/weak-crypto-scan/guide/">Triage guide</a></li>
+</ul>
+<p class="nav-heading">Background</p>
+<ul>
+<li><a href="/weak-crypto-scan/crypto-inventory/">Cryptography inventory</a></li>
+<li><a href="/weak-crypto-scan/migrate-password-hashes/">Migrate password hashes</a></li>
+<li><a href="/weak-crypto-scan/compare/">Compared with other tools</a></li>
+<li><a href="/weak-crypto-scan/faq/">Limits and questions</a></li>
+<li><a href="/weak-crypto-scan/changelog/">Changelog</a></li>
+</ul>
+<p class="nav-heading">Project</p>
+<ul>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan">Source on GitHub</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/releases">Releases</a></li>
+<li><a href="https://github.com/sectoolsmith/weak-crypto-scan/issues">Report a problem</a></li>
+</ul>
+</nav>
+</div>
+<footer class="site-footer">
+<div class="wrap">
+<p><a href="https://github.com/sectoolsmith/weak-crypto-scan">weak-crypto-scan</a> is free software under the <a href="https://github.com/sectoolsmith/weak-crypto-scan/blob/main/LICENSE">MIT licence</a>. Maintained by <a href="https://github.com/sk-gupta">@sk-gupta</a>.</p>
+<p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs visitors' IP addresses</a>. The pages are built from <a href="https://github.com/sectoolsmith/sectoolsmith.github.io">this repository</a>.</p>
+</div>
+</footer>
+</body>
+</html>
